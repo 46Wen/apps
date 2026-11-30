@@ -1113,6 +1113,7 @@
     }
   ],
   "config": {
+    "nice": 10,
     "target": "panel",
     "statusName": "Cluster",
     "socketPath": "/dev/shm/cluster-render/render.sock",

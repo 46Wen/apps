@@ -2,7 +2,7 @@
   "id": "ambient_config",
   "title": "Ambient config",
   "description": "Any colour on the ambient light, animations, and a look for each driving mode (46Wen: lighter animations)",
-  "version": "2.8.506",
+  "version": "2.8.507",
   "vendor": "custom",
   "loggingId": "OAA4",
   "iconGlyph": "ambient",

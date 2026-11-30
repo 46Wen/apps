@@ -7,7 +7,7 @@
  * I/O class make the scheduler give the car's own work the CPU and the flash first; the app only gets what is left.
  * Nothing changes while the unit has CPU to spare.
  *
- *   app.json  "config": { "nice": 19 }     0..19, default 10; 0 leaves the app as it is
+ *   app.json  "config": { "nice": 10 }     0..19, default 19 (the lowest: CarPlay always first); 0 leaves the app as it is
  *             "config": { "ioIdle": false } keeps the normal I/O class (default: idle)
  *
  * Linux keeps the nice value per thread, so every thread in /proc/self/task is changed; threads made later inherit
@@ -22,7 +22,7 @@ const { execFile } = require('child_process');
 
 function lower(log, cfg) {
     cfg = cfg || {};
-    const nice = Math.max(0, Math.min(19, cfg.nice == null ? 10 : Number(cfg.nice) || 0));
+    const nice = Math.max(0, Math.min(19, cfg.nice == null ? 19 : Number(cfg.nice) || 0));
     const ioIdle = cfg.ioIdle !== false;
     if (!nice && !ioIdle) return;
     let tids = [String(process.pid)];

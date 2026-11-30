@@ -5,9 +5,9 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
 
 | Carpeta | Origen | Commit | Licencia | Apps |
 |---|---|---|---|---|
-| `idrive7-apps/` | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | `c7497ca` | MIT | redline 2.1.5, draggy 2.7.8, dyno 1.6.11, ambient_config 2.8.5 (aquí 2.1.501, 2.7.801, 1.6.11, 2.8.506) |
+| `idrive7-apps/` | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | `c7497ca` | MIT | redline 2.1.5, draggy 2.7.8, dyno 1.6.11, ambient_config 2.8.5 (aquí 2.1.502, 2.7.802, 1.6.11, 2.8.507) |
 | `justanotherpu/` | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | `4cf52ef` | MIT | jap_sysmon 1.0.6 |
-| `ridetube/` | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | `3aa3667` | GPL-3.0 | jap_ridetube 0.7.0 (aquí 0.7.1) |
+| `ridetube/` | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | `3aa3667` | GPL-3.0 | jap_ridetube 0.7.0 (aquí 0.7.2) |
 | `robertnisipeanu/` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | `0eda11c` | GPL-3.0 (cliente de cluster-render: MPL-2.0) | robertn_waze_cluster 0.6.20 |
 
 ## Qué se ha cambiado respecto al original
@@ -28,8 +28,8 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
 - `idrive7-apps/kit/localization/diagnostic-full.*.json` (25 MB, solo los usa el Fault Scanner) no se
   han traído: el coche descarga `kit/` en cada compilación.
 - `ridetube/kit/tools/.font-cache/` (una caché de 17 MB para hornear fuentes) no se ha traído.
-- **Prioridad baja en cada kit** (`<origen>/kit/runtime/priority.js`, nuestro, y dos líneas en su
-  `kit/runtime/mgu.js` justo después de `new OnlineApp()`): las apps corren con nice 10 y E/S en clase
+- **Prioridad mínima en cada kit** (`<origen>/kit/runtime/priority.js`, nuestro, y dos líneas en su
+  `kit/runtime/mgu.js` justo después de `new OnlineApp()`): las apps corren con nice 19 (el mínimo; M Cluster y Cluster Themes con 10 para que el cuadro no dé tirones) y E/S en clase
   *idle*, por debajo de CarPlay y del HMI. `scripts/vendor_sync.py` lo vuelve a aplicar tras cada
   actualización (`kit_low_priority`).
 - Nada más: el resto es el código de sus autores tal cual.

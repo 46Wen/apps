@@ -13,6 +13,13 @@ Newest first. Dates are when the build was pushed.
   0.5.901 (0.5.9: reconnects when the car says the sound is already connected; started only when RideTube is opened,
   as before). Our patches for Redline (it now has shift timing pages after HUD looks) and RideTube were fitted to the
   new code.
+- **Even lighter for CarPlay (everything now on main):** every app of every kit runs at **nice 19**, the lowest CPU
+  priority, so CarPlay and the HMI always go first (M Cluster and Cluster Themes keep nice 10 so the cluster stays
+  smooth; Copiloto de voz and Fuel Link were at 19 already): Redline 2.1.502, Draggy 2.7.802, Ambient config 2.8.507,
+  RideTube 0.7.2 (Dyno and iDrive Monitor take it with their next update). **Waze on Cluster 0.14.2301** without its
+  journal keeper: a Node process that followed the whole system journal (the kernel's, CarPlay's, systemd's lines)
+  from 10 s after boot until the unit slept, only to keep logs for bug reports; the map, the CarPlay patch and the
+  boot recovery do not use it (`touch /var/opt/waze-on-cluster/journal-on` brings it back).
 - **Lighter for CarPlay:** Redline no longer starts with the head unit (without a HUD it only sat in memory as a whole
   Node process until opened); it starts when its tile is opened, like Draggy and Dyno. M Cluster 0.2.3 and Cluster
   Themes 0.22.4 carry cluster-render's new client (one buffer per frame instead of two, less garbage for Node) and ask

@@ -1,6 +1,6 @@
 # Prueba en el coche: todo lo del 25 al 30 de noviembre (unos 25 minutos)
 
-Todo está en la rama **pruebas** de `46Wen/apps`. Nada de esto se ha probado todavía en el coche. Marca cada punto
+Todo está en la rama **main** de `46Wen/apps` (en el Store: origen `46Wen/apps`, canal **branch**, sin rama). Nada de esto se ha probado todavía en el coche. Marca cada punto
 con sí / no y haz las fotos marcadas con 📷.
 
 ## 1. Instalar (10 min, coche arrancado)
@@ -12,10 +12,10 @@ con sí / no y haz las fotos marcadas con 📷.
 |---|---|
 | M Cluster | 0.2.3 |
 | Copiloto de voz | 0.8.3 |
-| Ambient config | 2.8.506 |
-| RideTube | 0.7.1, servicio 0.5.901 |
-| Redline / Draggy / Dyno | 2.1.501 / 2.7.801 / 1.6.11 |
-| Maps on cluster | 0.6.20 (Waze on Cluster 0.14.23, cluster-render 0.8.18) |
+| Ambient config | 2.8.507 |
+| RideTube | 0.7.2, servicio 0.5.901 |
+| Redline / Draggy / Dyno | 2.1.502 / 2.7.802 / 1.6.11 |
+| Maps on cluster | 0.6.20 (Waze on Cluster 0.14.2301, cluster-render 0.8.18) |
 
    Si aún tienes **DPF Monitor**, **Audio probe** (app y herramienta) o **Music level**, desinstálalos: ya no están en
    el repositorio.

@@ -119,7 +119,7 @@ def redline_no_hud(app_dir):
     # 46Wen: not started with the head unit. Autostart was for the HUD; without it Redline only waited in memory
     # (a whole Node process) until its tile was opened. Now it starts when opened, as Draggy and Dyno do.
     a['autostart'] = False
-    mark_version(a, 1)
+    mark_version(a, 2)
     keep = {'hudLead', 'hudTempUnit', 'hudTorqueUnit', 'hudPowerUnit', 'hudBoostUnit', 'hudFuelUnit', 'hudTyreUnit'}
     for st in a['settings']:
         if st['key'] == 'hud' or (st['key'].startswith('hud') and st['key'] not in keep):
@@ -173,7 +173,7 @@ def draggy_idle_hidden(app_dir):
     p = os.path.join(app_dir, 'app.json')
     a = json.load(open(p, encoding='utf-8'))
     a['description'] = a['description'] + ' (46Wen: idle when not shown)'
-    mark_version(a, 1)
+    mark_version(a, 2)
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
 
 
@@ -183,7 +183,7 @@ def ambient_pace(app_dir):
     than the original's next one. (PATCH_REV 1-5 also carried a Music wave, taken out on Nov 28 2026: the lights take
     about 2.5 colours a second through the gateway, too few to follow a beat; a look saved as 'music' becomes the
     Colour wave.) Fails (PatchError) when Ambient config's code moved so far that the edits no longer fit."""
-    PATCH_REV = 6
+    PATCH_REV = 7   # 7: the kit at nice 19 (Nov 30 2026)
 
     def edit(name, pairs):
         p = os.path.join(app_dir, name)
@@ -277,7 +277,7 @@ def ridetube_on_demand(app_dir):
     # the tool as patched here (tools-prebuilt): its 'quit' and its path unit
     tc = json.load(open(os.path.join(ROOT, 'tools-prebuilt', 'jap-ridetube-d', 'component.json'), encoding='utf-8'))
     a.setdefault('requires', {})['jap-ridetube-d'] = tc['version']
-    mark_version(a, 1)
+    mark_version(a, 2)
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
 
 
@@ -340,7 +340,32 @@ def ridetube_d_on_demand(tool_dir):
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(c, indent=2, ensure_ascii=False) + '\n')
 
 
-TOOL_PATCHES = {'jap-ridetube-d': ridetube_d_on_demand}
+def woc_no_journal(tool_dir):
+    """Waze on Cluster without its journal keeper (46Wen): waze-on-cluster-journal.timer is no longer enabled, so the
+    Node process that follows the whole journal (the kernel's, CarPlay's, systemd's) from 10 s after boot until the
+    unit sleeps is not started. It only keeps logs for a bug report; the map, the patch and the boot recovery do
+    not use it. The version as x.y.(z*100+1)."""
+    p = os.path.join(tool_dir, 'component.json')
+    c = json.load(open(p, encoding='utf-8'))
+    n = len(c.get('enable', []))
+    c['enable'] = [e for e in c.get('enable', []) if e.get('unit') != 'waze-on-cluster-journal.timer']
+    if len(c['enable']) != n - 1:
+        raise PatchError('waze-on-cluster component.json: the journal timer is not enabled there any more')
+    # a unit that had the timer enabled before keeps it: the service itself starts only when this file exists
+    # (touch it to have the journal keeper back), and a condition not met is no failure and no restart loop
+    u = os.path.join(tool_dir, 'units', 'waze-on-cluster-journal.service')
+    us = open(u, encoding='utf-8').read()
+    if us.count('[Unit]\n') != 1:
+        raise PatchError('waze-on-cluster-journal.service: no [Unit] section')
+    us = us.replace('[Unit]\n', '[Unit]\n# 46Wen: off unless this file exists (the journal keeper only keeps logs)\n'
+                    'ConditionPathExists=/var/opt/waze-on-cluster/journal-on\n', 1)
+    open(u, 'w', encoding='utf-8', newline='\n').write(us)
+    c['description'] = c['description'] + ' (46Wen: without the journal keeper)'
+    mark_version(c, 1)
+    open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(c, indent=2, ensure_ascii=False) + '\n')
+
+
+TOOL_PATCHES = {'jap-ridetube-d': ridetube_d_on_demand, 'waze-on-cluster': woc_no_journal}
 
 
 PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand}

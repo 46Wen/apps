@@ -27,7 +27,7 @@ Componentes nativos que se instalan solos con las apps que los necesitan (`tools
 
 ## Instalar
 
-1. En el Store: **Settings, Add source**, `46Wen/apps`, canal **branch** (o `branch:mgu-bundle` mientras pruebas esta rama).
+1. En el Store: **Settings, Add source**, `46Wen/apps`, canal **branch** (la rama `main`; si tenías puesto `branch:pruebas` o `branch:mgu-bundle`, cámbialo a **branch**).
 2. Para RideTube, añade también `JustAnotherPU/mgu-apps` (Releases), por `jap-node22`.
 3. Si tenías instaladas estas apps desde sus orígenes originales (bimmer-lab, cauliflowermossgrape, robertnisipeanu, JustAnotherPU), desinstálalas de allí o quita esos orígenes, para que cada app y cada componente venga de un solo sitio.
 4. El reloj de la unidad va en UTC: en Cluster Themes pon **Settings, Time zone (clock)** a tu zona una vez.
