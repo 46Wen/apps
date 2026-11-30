@@ -26,13 +26,13 @@ const MEDIA_FILES = ['audio.m4a', 'index.bin', 'video.h264'];
 const VIDEO_DIR_MODE = 0o711;
 // thumb.rgba length -> [w, h]: 160x90 in caches from older proxies, 320x180 since 0.1.6
 const THUMB_SIZES = { 57600: [160, 90], 230400: [320, 180] };
-const VERSION = '0.5.4';   // component.json's (test_ytd.js checks): sent with a log report
+const VERSION = '0.5.9';   // component.json's (test_ytd.js checks): sent with a log report
 // the day this build was released (UTC), bumped with VERSION at each release (tools/release.py refuses one in the
 // future). A head unit clock before it is provably wrong: only then does TLS skip the certificate dates (certTime)
-const BUILT = '2026-11-21';
+const BUILT = '2026-11-29';
 // what `hello` says this build answers for real. The frozen names: health, related, hist (feed hist|liked), ytdlp,
 // remote, proxy, stream, download (library, download, remove, auto_download). A package adds its name here (through the integrator) once its command works
-const CAPS = ['related', 'hist', 'health', 'remote', 'ytdlp', 'download', 'proxy'];
+const CAPS = ['related', 'hist', 'health', 'remote', 'ytdlp', 'download', 'proxy', 'loop', 'comments', 'summary', 'ask'];
 const LANG_RE = /^[a-z]{2}$/, REGION_RE = /^[A-Z]{2}$/;   // hello's lang ("ru") and region ("RU")
 // the log relay (send_logs posts <REPORT_URL>/v1/report): the only place reports go. MGU_YT_REPORT_URL or opts.reportUrl override it
 const REPORT_URL = 'https://ridetube-logs.ridetube-relay.workers.dev';
@@ -90,6 +90,7 @@ function defaults() {
         headMarginMs: 1500,  // on the head file: wait for audio.m4a this close to the head's end
         audioRetryMs: 1000,  // the audio start (connect + playFile) failed: tried once more after this
         underrunWaitMs: 500, // the player ran dry (underrun): started again at the clock after this
+        unplayableWaitMs: 2000, // ITEM_UNPLAYABLE before the first tick: the file given to the player once more after this
         thumbMax: 150,
         ytTimeoutMs: 10000,
         keep: 0,             // played videos kept in the cache besides the downloads (0: deleted once played)
@@ -209,6 +210,13 @@ function readMeta(dir, id) {
         const m = JSON.parse(b.toString('utf8'));
         return { id: id, title: m.title || id, channel: m.channel || '', duration_s: m.duration_s || null };
     } catch (e) { return { id: id, title: id, channel: '', duration_s: null }; }
+}
+// play's `next` from the app -> [{id, title, channel}]: video ids only, at most HUD_NEXT, the texts one line of 200 at most
+const HUD_NEXT = 5;
+const hudText = (s) => String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
+function hudNext(next) {
+    return (Array.isArray(next) ? next : []).filter((x) => x && typeof x === 'object' && isVid(x.id)).slice(0, HUD_NEXT)
+        .map((x) => ({ id: x.id, title: hudText(x.title) || x.id, channel: hudText(x.channel) }));
 }
 // enough to start without a fetch. No video.h264.part: play() stops any fetcher first, so a .part is a
 // dead fetch's leftover that would never complete (fetched again instead)
@@ -1228,7 +1236,7 @@ Audio.prototype.dropLeftovers = async function () {
     const ours = (Array.isArray(list) ? list : []).filter((c) => c && c.sourceID === SOURCE_ID);
     for (const c of ours) {
         const r = await this.cc.callMethod('disconnect', { mainConnectionID: c.mainConnectionID }, 5000).catch((e) => String(e));
-        this.opts.log('leftover connection ' + c.mainConnectionID + ' disconnect ' + JSON.stringify(r));
+        this.opts.log('leftover connection ' + c.mainConnectionID + (c.connectionState ? ' (' + c.connectionState + ')' : '') + ' disconnect ' + JSON.stringify(r));
     }
     return ours.length;
 };
@@ -1241,18 +1249,34 @@ Audio.prototype.play = function (file) {
 Audio.prototype.playNow = async function (file) {
     await this.init();
     await this.waitAvailable();
-    const r = await this.cc.callMethod('connect', { sourceID: SOURCE_ID, sinkID: SINK_ID }, 5000);
-    this.opts.log('connect ' + JSON.stringify(r));
+    const connect = async () => {
+        const x = await this.cc.callMethod('connect', { sourceID: SOURCE_ID, sinkID: SINK_ID }, 5000);
+        this.opts.log('connect ' + JSON.stringify(x));
+        return x;
+    };
+    let r = await connect();
+    if (r && r.amError === 'E_ALREADY_EXISTS') {
+        // 7CHD6S: after a pause the car kept our source on a connection of its own, and playFile on it played nothing
+        // until the user played again (a fresh connect): so that connection goes and ours is made anew
+        await this.dropLeftovers();
+        r = await connect();
+    }
     if (!r || (r.amError !== 'E_OK' && r.amError !== 'E_ALREADY_EXISTS')) throw new Error('audio connect: ' + (r && r.amError));
     this.connId = r.mainConnectionID;
     if (this.connId === undefined || this.connId === null) this.connId = -1; // id unknown: release sweeps by source
+    await this.beforePlayFile();
     const p = await this.mp.callMethod('playFile', { path: file, languageCode: 7695972 }, 5000);
     this.opts.log('playFile ' + JSON.stringify(p));
     if (!p || p.EntError !== 'OK') throw new Error('playFile: ' + (p && p.EntError));
 };
+// the daemon's hook run just before each playFile (the cluster's list, Daemon.hudList); never fails a play
+Audio.prototype.beforePlayFile = function () {
+    if (typeof this.preList !== 'function') return Promise.resolve();
+    return Promise.resolve().then(() => this.preList()).catch((e) => this.opts.log('before playFile: ' + (e && e.message || e)));
+};
 // playFile again on the live connection: after a STOP the player needs the file, not PLAY
 Audio.prototype.replay = function (file) {
-    const p = this.mp.callMethod('playFile', { path: file, languageCode: 7695972 }, 5000).then((r) => {
+    const p = this.beforePlayFile().then(() => this.mp.callMethod('playFile', { path: file, languageCode: 7695972 }, 5000)).then((r) => {
         this.opts.log('replay ' + JSON.stringify(r));
         if (!r || r.EntError !== 'OK') throw new Error('playFile: ' + (r && r.EntError));
     });
@@ -1306,6 +1330,7 @@ function redactLog(text, k, salt, cacheDir) {
     const ids = k.ids || {};
     longest(Object.keys(ids), 10).forEach((x) => { s = s.split(x).join(tag(ids[x], x)); });
     // the Store's proxy by context, at any length and whichever it was: "through socks5 <host:port>", "proxy <host:port>:"
+    s = s.replace(/AIza[0-9A-Za-z_-]{30,}/g, '[secret]');   // a Gemini key, whichever (the daemon's own is in secrets too)
     s = s.replace(/(\bnetwork: through \w+ |\bproxy )(\[[0-9a-f:.]+\]|[^\s:\[\]]+):\d{1,5}\b/gi, '$1[proxy]');
     // tokens, cookies, e-mails
     s = s.replace(/\b(Bearer|OAuth)\s+[\w.~+\/-]+=*/gi, '$1 [secret]')
@@ -1388,6 +1413,7 @@ function Daemon(o) {
     this.elapsed = 0;
     this.total = 0;
     this.stoppedAt = null;
+    this.loop = false;     // `loop` (the app's Repeat): at the audio's end the video plays again from 0 (loopAgain), no `ended`
     this.lastTimeEv = 0;
     this.sawPlay = false;
     this.ticking = false;
@@ -1414,13 +1440,15 @@ function Daemon(o) {
         state: (v) => this.onPlayerState(v),
         error: (v) => this.onPlaybackError(v)
     });
+    this.audio.preList = () => this.hudList();
+    this.hudOff = false;   // the player refused the list once (older firmware): not asked again until a restart
     this.childFetch = !this.opts.ytRequest;
     if (this.childFetch) this.opts.ytRequest = (m, u, h, b, t) => this.fetch({ method: m, url: u, headers: h, body: b, timeoutMs: t });
     this.fetchUid = null;
     this.webUid = null;    // the phone remote's server (remote.js), picked when it is first turned on
     this.rc = new (require('./remote.js').Remote)(this.opts, {
         log: this.log, emit: (o) => this.emit(o), hasApp: () => !!this.client, shared: () => this.sockShared(), idRe: ID_RE,
-        uid: () => this.remoteUid(),
+        uid: () => this.remoteUid(), geminiKey: (k) => this.setGeminiKey(k),
         status: () => ({ state: this.state, id: this.cur ? this.cur.id : null, title: this.cur ? this.cur.title : null, elapsed: this.elapsed, total: this.total })
     });
     this.account = new Account(this.opts, (o) => this.emit(o), () => tvClient(this.hl, this.gl));
@@ -1437,10 +1465,10 @@ Daemon.prototype.uid = function () {
 // Node 8 has no way to skip only the certificate dates, and rejectUnauthorized:false would skip the whole check
 Daemon.prototype.fetch = function (req) {
     try {
-        // sign-in (refresh token, client secret) never crosses date-unchecked TLS: it fails with the clock error
-        // instead, which is not invalid_grant, so the account stays signed in for when the clock is set
+        // sign-in (refresh token, client secret) and the Gemini key never cross date-unchecked TLS: they fail with the
+        // clock error instead, which is not invalid_grant, so the account stays signed in for when the clock is set
         const env = { childEnv: this.proxyEnv() };
-        if (/^https:\/\/[^/]+\/o\/oauth2\//.test(String(req.url || '')) || !this.certTime()) return fetchRequest(Object.assign({}, this.opts, env), this.uid(), req);
+        if (/^https:\/\/([^/]+\/o\/oauth2\/|generativelanguage\.googleapis\.com\/)/.test(String(req.url || '')) || !this.certTime()) return fetchRequest(Object.assign({}, this.opts, env), this.uid(), req);
         const o = Object.assign({}, this.opts, env, { fetchCmd: this.opts.fetcher.concat(['request', '--no-cert-time', '--cache-dir', this.ytc(), '--lease', this.opts.leaseFile]) });
         return fetchRequest(o, this.uid(), Object.assign({}, req, { headers: Object.assign({ 'User-Agent': TV_UA }, req.headers || {}) }));
     } catch (e) { return Promise.reject(e); }
@@ -1978,6 +2006,9 @@ Daemon.prototype.onClient = function (c) {
     }
     this.client = c;
     this.hl = this.gl = null;   // hello's lang and region hold for this connection only
+    // so does `loop`: the app says it again after hello. A client replacing another mid-video carries it over until
+    // then ('carried'), so the video does not end in between; a carried loop ends with that video (stop)
+    this.loop = this.loop && this.cur ? 'carried' : false;
     this.clockSaid = undefined; // what hello (then `clock`) told this connection about the clock; undefined: no hello yet
     c.setEncoding('utf8');
     let buf = '';
@@ -2013,17 +2044,18 @@ Daemon.prototype.onLine = function (line) {
     switch (m.cmd) {
     case 'prefetch': return this.prefetch(m.id);
     case 'positions': return this.sendPositions();
-    case 'status': this.sendState(); if (this.total) this.emit({ ev: 'time', elapsed: this.elapsed, total: this.total }); return undefined;
+    case 'status': this.sendState(); if (this.total) this.emit({ ev: 'time', elapsed: this.elapsed, total: this.total }); this.sendExtras(); return undefined;   // (a restarted app: the playing video's chapters too)
     case 'ytdlp': return typeof m.auto === 'boolean' ? this.setYtdlpAuto(m.auto) : this.sendYtdlp();
     case 'search': return this.search(m.q);
     case 'thumb': return this.thumb(m.id);
-    case 'play': return this.play(m.id, m.rect, !!m.fill, m.at, m.quality, m.skip);
+    case 'play': return this.play(m.id, m.rect, !!m.fill, m.at, m.quality, m.skip, undefined, m.noUpscale === true, m.next);
     case 'pause': return this.pause();
     case 'resume': return this.resume();
     case 'seek': return this.seek(m.ms);
     case 'stop': return this.stop('idle');
     case 'video': return this.setVideo(!!m.on);
     case 'fill': return this.setFill(!!m.on);
+    case 'loop': this.loop = !!m.on; this.log('loop ' + (this.loop ? 'on' : 'off')); return undefined;
     case 'quality': return this.requality(m.quality);
     case 'auth': return this.account.start();
     case 'auth_status': return this.emit(this.account.status());
@@ -2037,6 +2069,14 @@ Daemon.prototype.onLine = function (line) {
     case 'hello': return this.hello(m);
     case 'health': return this.health();
     case 'related': return this.related(m.id);
+    case 'comments': return this.comments(m.id, m.sort);
+    case 'replies': return this.replies(m.id, m.c, m.sort);
+    case 'avatar': return this.avatar(m.u);
+    case 'moments': return this.moments(m.id);
+    case 'summary': return this.summary(m.id);
+    case 'ask': return this.ask(m.id);
+    case 'ask_chip': return this.askChip(m.id, m.i);
+    case 'gemini_key': return m.key === null ? this.setGeminiKey(null) : this.emit({ ev: 'error', cmd: 'gemini_key', msg: 'only null (the phone page sets a key)' });
     case 'remote': return this.remote(m.on, m.lang);   // 0.4.1
     case 'proxy': return this.proxy(m.mode);
     case 'library': return this.sendLibrary();   // 0.5.0
@@ -2058,7 +2098,8 @@ Daemon.prototype.hello = function (m) {
     if (clk) this.log('clock wrong (' + clk + '): certificate dates not checked');
     // WP8: `stream` only where the videos go to RAM (a car without a tmpfs keeps them on flash, as before)
     const caps = CAPS.slice().concat(this.ram ? ['stream'] : []);
-    return this.emit(Object.assign({ ev: 'hello', service: VERSION, caps: caps }, clk ? { clock: clk } : {}));
+    this.emit(Object.assign({ ev: 'hello', service: VERSION, caps: caps }, clk ? { clock: clk } : {}));
+    return this.emit({ ev: 'gemini', set: !!this.geminiKey() });
 };
 // commands of the frozen protocol whose package has not landed: each answers this until its package replaces the body
 Daemon.prototype.notImplemented = function (cmd) { return this.emit({ ev: 'error', cmd: cmd, msg: 'not implemented ' + cmd }); };
@@ -2088,6 +2129,429 @@ Daemon.prototype.related = async function (id) {
     Object.keys(c).forEach((x) => { if (Date.now() - c[x].t >= RELATED_KEEP) delete c[x]; });   // old ones go: no unbounded map
     c[key] = { t: Date.now(), g: g, items: items };
     return this.emit({ ev: 'related', id: id, items: items });
+};
+// `comments` {id, sort} -> comments{id, sort, items:[{a: author, t: text, l: likes "1.2K", r: replies, w: when, i: its
+// id, p: its author's picture}], count} or comments{id, error}: the watch page's comments, as the WEB client reads
+// them (the TV client has none): top ones, or sort 'new' the newest (the sort menu's second item). Anonymous, in
+// hello's language; kept 10 min per video, language and sort, with each thread's replies continuation (`replies`).
+// Only lengths are logged (a report carries the log)
+const WEB_CLIENT = { clientName: 'WEB', clientVersion: '2.20261120.01.00' };
+const WEB_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const COMMENTS_MAX = 40, COMMENT_CHARS = 600, KEEP_MAX = 30, REPLIES_MAX = 20;
+const COMMENT_ID_RE = /^[\w-]{10,60}$/;
+// a commenter's picture as the comments answer gives it (YouTube's image hosts only: `avatar` fetches it)
+const AVATAR_RE = /^https:\/\/yt[34]\.(?:ggpht|googleusercontent)\.com\/[\w\-/.=~]{1,300}$/;
+// the comments' continuation token in a /next answer: the comment section's continuation item
+// the comment count the watch page shows ("556", "2,4 k"), in the comments panel's header; '' when none
+function commentsCount(j) {
+    let n = '';
+    (function walk(o, inPanel) {
+        if (n || !o || typeof o !== 'object') return;
+        const here = inPanel || o.panelIdentifier === 'engagement-panel-comments-section';
+        if (here && o.contextualInfo) { n = ((o.contextualInfo.runs || []).map((r) => (r && r.text) || '').join('') || String(o.contextualInfo.simpleText || '')).trim().slice(0, 12); return; }
+        Object.keys(o).forEach((k) => walk(o[k], here));
+    })(j, false);
+    return n;
+}
+function commentsToken(j) {
+    let tok = null;
+    const walk = (o, d) => {
+        if (tok || !o || typeof o !== 'object' || d > 40) return;
+        if (o.sectionIdentifier === 'comment-item-section' && Array.isArray(o.contents)) {
+            o.contents.forEach((c) => {
+                const t = c && c.continuationItemRenderer && c.continuationItemRenderer.continuationEndpoint;
+                const k = t && t.continuationCommand && t.continuationCommand.token;
+                if (!tok && typeof k === 'string') tok = k;
+            });
+        }
+        (Array.isArray(o) ? o : Object.keys(o).map((k) => o[k])).forEach((v) => walk(v, d + 1));
+    };
+    walk(j, 0);
+    return tok;
+}
+// the comments of a continuation answer (frameworkUpdates' commentEntityPayload, in YouTube's order)
+function commentItems(j) {
+    const ms = (((j || {}).frameworkUpdates || {}).entityBatchUpdate || {}).mutations;
+    const out = [];
+    (Array.isArray(ms) ? ms : []).forEach((m) => {
+        const p = m && m.payload && m.payload.commentEntityPayload;
+        if (!p || out.length >= COMMENTS_MAX) return;
+        const t = String(((p.properties || {}).content || {}).content || '').replace(/\r/g, '').trim().slice(0, COMMENT_CHARS);
+        if (!t) return;
+        const tb = p.toolbar || {}, cid = String((p.properties || {}).commentId || ''), av = String((p.author || {}).avatarThumbnailUrl || '');
+        out.push({ a: String((p.author || {}).displayName || '').slice(0, 60), t: t, l: String(tb.likeCountNotliked || '').trim().slice(0, 12),
+            r: String(tb.replyCount || '').trim().slice(0, 12), w: String((p.properties || {}).publishedTime || '').trim().slice(0, 40),
+            i: COMMENT_ID_RE.test(cid) ? cid : '', p: AVATAR_RE.test(av) ? av : '' });
+    });
+    return out;
+}
+// the sort menu's continuations in a comments answer (0: top, 1: newest); [] when it has none
+function commentsSorts(j) {
+    let out = null;
+    (function walk(o) {
+        if (out || !o || typeof o !== 'object') return;
+        const m = o.sortFilterSubMenuRenderer;
+        if (m && Array.isArray(m.subMenuItems)) { out = m.subMenuItems.map((x) => (((x || {}).serviceEndpoint || {}).continuationCommand || {}).token || null); return; }
+        Object.keys(o).forEach((k) => walk(o[k]));
+    })(j);
+    return out || [];
+}
+// each thread's replies continuation in a comments answer, by its comment's id
+function commentReplies(j) {
+    const out = Object.create(null);   // (keyed by ids the answer gives)
+    (function walk(o) {
+        if (!o || typeof o !== 'object') return;
+        const th = o.commentThreadRenderer;
+        if (th) {
+            const cid = ((th.commentViewModel || {}).commentViewModel || {}).commentId;
+            const tok = ((((th.replies || {}).commentRepliesRenderer || {}).contents) || [])
+                .map((x) => ((((x || {}).continuationItemRenderer || {}).continuationEndpoint || {}).continuationCommand || {}).token).filter((x) => typeof x === 'string')[0];
+            if (COMMENT_ID_RE.test(String(cid)) && tok) out[cid] = tok;
+            return;
+        }
+        Object.keys(o).forEach((k) => walk(o[k]));
+    })(j);
+    return out;
+}
+// a kept answer cache (comments, summary): at most KEEP_MAX, each for ms
+function kept(c, key, ms) { const k = c[key]; return k && Date.now() - k.t < ms ? k : null; }
+function keep(c, key, v, ms) {
+    Object.keys(c).forEach((x) => { if (Date.now() - c[x].t >= ms) delete c[x]; });
+    const ks = Object.keys(c);
+    if (ks.length >= KEEP_MAX) delete c[ks[0]];
+    c[key] = Object.assign({ t: Date.now() }, v);
+}
+// the WEB client's /next, anonymous, in hello's language
+Daemon.prototype.webNext = function (b) {
+    const client = Object.assign({}, WEB_CLIENT, this.hl ? { hl: this.hl } : {}, this.gl ? { gl: this.gl } : {});
+    return this.account.json('POST', YT + '/youtubei/v1/next', Object.assign({ context: { client: client } }, b), { 'User-Agent': WEB_UA });
+};
+// id's comments in sort's order -> {items, count, reps: {comment id: replies continuation}, replies: {}} (kept so)
+Daemon.prototype.commentsFetch = async function (id, sort) {
+    const r = await this.webNext({ videoId: id });
+    if (r.status !== 200 || !r.j) throw new Error('next ' + r.status);
+    const count = commentsCount(r.j), tok = commentsToken(r.j);
+    if (!tok) return { items: [], count: count, reps: Object.create(null), replies: Object.create(null) };   // comments turned off, or none
+    let r2 = await this.webNext({ continuation: tok });
+    if (r2.status !== 200 || !r2.j) throw new Error('comments ' + r2.status);
+    const nt = sort === 'new' && commentsSorts(r2.j)[1];
+    if (sort === 'new' && !nt) this.log('comments: no newest order, the top ones');
+    if (nt) {
+        r2 = await this.webNext({ continuation: nt });
+        if (r2.status !== 200 || !r2.j) throw new Error('comments ' + r2.status);
+    }
+    return { items: commentItems(r2.j), count: count, reps: commentReplies(r2.j), replies: Object.create(null) };
+};
+const commentsSort = (s) => (s === 'new' ? 'new' : 'top');
+Daemon.prototype.commentsKey = function (id, sort) { return id + '/' + (this.hl || '') + '/' + (this.gl || '') + '/' + sort; };
+Daemon.prototype.comments = async function (id, sort) {
+    sort = commentsSort(sort);
+    if (!ID_RE.test(String(id))) return this.emit({ ev: 'comments', id: String(id), error: 'bad id' });
+    const key = this.commentsKey(id, sort), c = this.commentsKept || (this.commentsKept = {});
+    let k = kept(c, key, RELATED_KEEP);
+    if (!k) {
+        try { keep(c, key, await this.commentsFetch(id, sort), RELATED_KEEP); } catch (e) {
+            this.log('comments: ' + e.message);
+            return this.emit({ ev: 'comments', id: id, sort: sort, error: e.noUid ? e.message : 'comments offline' });
+        }
+        k = c[key];
+        this.log('comments: ' + k.items.length);
+    }
+    return this.emit({ ev: 'comments', id: id, sort: sort, items: k.items, count: k.count });
+};
+// `replies` {id, c, sort} -> replies{id, c, items} (comment c's first replies, ≤ REPLIES_MAX, the comments' item
+// shape) or replies{id, c, error: none|offline|bad id}: the continuation the kept comments (of that sort) hold for
+// it, the comments asked again when they are gone. Kept with them
+Daemon.prototype.replies = async function (id, cid, sort) {
+    sort = commentsSort(sort);
+    if (!ID_RE.test(String(id)) || !COMMENT_ID_RE.test(String(cid))) return this.emit({ ev: 'replies', id: String(id), c: String(cid).slice(0, 60), error: 'bad id' });
+    const key = this.commentsKey(id, sort), c = this.commentsKept || (this.commentsKept = {});
+    try {
+        let k = kept(c, key, RELATED_KEEP);
+        if (!k) { keep(c, key, await this.commentsFetch(id, sort), RELATED_KEEP); k = c[key]; }
+        if (!k.replies[cid]) {
+            const tok = k.reps[cid];
+            if (!tok) return this.emit({ ev: 'replies', id: id, c: cid, error: 'none' });
+            const r = await this.webNext({ continuation: tok });
+            if (r.status !== 200 || !r.j) throw new Error('replies ' + r.status);
+            k.replies[cid] = commentItems(r.j).slice(0, REPLIES_MAX);
+            this.log('replies: ' + k.replies[cid].length);
+        }
+        return this.emit({ ev: 'replies', id: id, c: cid, items: k.replies[cid] });
+    } catch (e) {
+        this.log('replies: ' + e.message);
+        return this.emit({ ev: 'replies', id: id, c: cid, error: e.noUid ? e.message : 'offline' });
+    }
+};
+// `avatar` {u} -> avatar{u, w: 64, h: 64, rgba} (a comment's `p`: thumb.js --avatar, as the fetch uid, kept in
+// avatars/, the newest AVATARS_MAX) or nothing (the app keeps the initial). Only YouTube's image hosts (AVATAR_RE):
+// another URL is logged and dropped (no error event: the app would show it as a playback error)
+const AVATAR_PX = 64, AVATAR_BYTES = AVATAR_PX * AVATAR_PX * 4, AVATARS_MAX = 300;
+Daemon.prototype.avatar = async function (u) {
+    if (typeof u !== 'string' || !AVATAR_RE.test(u)) { this.log('avatar: not a YouTube picture'); return undefined; }
+    const dir = path.join(this.opts.cacheDir, 'avatars'), f = path.join(dir, crypto.createHash('sha256').update(u).digest('hex').slice(0, 32) + '.rgba');
+    let data = null;
+    try { data = fs.readFileSync(f); if (data.length !== AVATAR_BYTES) data = null; } catch (e) { /* not kept */ }
+    if (!data) {
+        const i = this.thumbN++ % this.thumbQ.length;   // (the thumbs' queues: at most 3 helpers at once)
+        const p = this.thumbQ[i].then(() => this.thumbFetch(['--avatar', u], AVATAR_BYTES));
+        this.thumbQ[i] = p.catch(() => {});
+        try { data = await p; } catch (e) { this.log('avatar: ' + String(e.message).replace(/https?:\S+/g, '<url>').slice(0, 120)); return undefined; }
+        try {
+            mkdirp(dir); fs.chmodSync(dir, 0o700); fs.writeFileSync(f, data, { mode: 0o600 });
+            const names = list(dir);
+            if (names.length > AVATARS_MAX) {
+                names.map((n) => { try { return { n: n, t: fs.statSync(path.join(dir, n)).mtime.getTime() }; } catch (e) { return { n: n, t: 0 }; } })
+                    .sort((x, y) => y.t - x.t).slice(AVATARS_MAX).forEach((x) => { try { fs.unlinkSync(path.join(dir, x.n)); } catch (e) { /* gone */ } });
+            }
+        } catch (e) { this.log('avatar cache: ' + e.message); }
+    }
+    return this.emit({ ev: 'avatar', u: u, w: AVATAR_PX, h: AVATAR_PX, rgba: data.toString('base64') });
+};
+// `summary` {id} -> summary{id, text, from: youtube|gemini} or summary{id, error: nokey|noask|badkey|quota|failed|offline}:
+// YouTube's Ask on the signed-in account, else Gemini watches the video (its YouTube link) on the user's own Gemini API
+// key (state/gemini.json, 0600, pasted on the phone page: never in the app, a log line or a report). Hello's language;
+// one ask per video at a time, kept 1 h (a failure 5 min)
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+const GEMINI_KEY_RE = /^AIza[0-9A-Za-z_-]{35}$/;
+const SUMMARY_KEEP = 3600000, SUMMARY_FAIL_KEEP = 300000, SUMMARY_MS = 120000, SUMMARY_CHARS = 4000;
+const LANG_NAMES = { en: 'English', fr: 'French', nl: 'Dutch', de: 'German', es: 'Spanish', it: 'Italian', pt: 'Portuguese', ru: 'Russian', zh: 'Simplified Chinese', ko: 'Korean' };
+Daemon.prototype.geminiKey = function () {
+    if (this.gkey === undefined) { const s = readJson(path.join(this.opts.stateDir, 'gemini.json')); this.gkey = s && GEMINI_KEY_RE.test(s.key) ? s.key : null; }
+    return this.gkey;
+};
+// a key from the phone page (remote.js checked its shape), or null (the app's Remove key): saved, told to the app
+Daemon.prototype.setGeminiKey = function (k) {
+    if (k !== null && !GEMINI_KEY_RE.test(String(k))) return false;
+    if (k === this.geminiKey()) return true;   // (pasted again: no rewrite, no new ask)
+    const f = path.join(this.opts.stateDir, 'gemini.json'), tmp = f + '.tmp';
+    try {
+        if (!fs.existsSync(this.opts.stateDir)) { mkdirp(path.dirname(this.opts.stateDir)); fs.mkdirSync(this.opts.stateDir, 0o700); }
+        if (k === null) { try { fs.unlinkSync(f); } catch (e) { /* none */ } } else {
+            try { fs.unlinkSync(tmp); } catch (e) { /* none */ }
+            const fd = fs.openSync(tmp, 'wx', 0o600);
+            try { fs.writeSync(fd, JSON.stringify({ key: k }) + '\n'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+            fs.renameSync(tmp, f);
+        }
+    } catch (e) { this.log('gemini key: ' + e.message); return false; }
+    this.gkey = k;
+    this.summaryKept = {}; this.summaryBusy = {};   // (the old key's answers and asks are not the new one's: the app asks again)
+    this.log('gemini key ' + (k ? 'saved' : 'removed'));
+    this.emit({ ev: 'gemini', set: !!k });
+    return true;
+};
+// Gemini's text for a car screen: no markdown marks, bullets as "- ", at most SUMMARY_CHARS
+function plainSummary(t) {
+    return String(t).replace(/\r/g, '').split('\n').map((l) => l.replace(/^\s*#+\s*/, '').replace(/^\s*[*•]\s+/, '- ').replace(/\*\*|__|`/g, '').trimRight())
+        .join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, SUMMARY_CHARS);
+}
+// YouTube's own Ask (Gemini) on the signed-in account, as its TV app: /next carries the Ask panel's suggested chips
+// (the first sums the video up, in hello's language), get_panel on its continuation gives the answer's parts, each
+// with the moment it is about. -> {text} | {error: 'noask'} (not offered for this video or account) | null (signed out)
+function askChip(j) {
+    let chip = null;
+    (function walk(o) {
+        if (chip || !o || typeof o !== 'object') return;
+        const cs = o.suggestedChips && ((((o.suggestedChips.youChatItemViewModel || {}).chipsData) || {}).chipData);
+        if (Array.isArray(cs) && cs.length) { const c = cs.filter((x) => /^0/.test(String(x && x.id)))[0] || cs[0]; chip = c && typeof c.continuation === 'string' ? c.continuation : null; return; }
+        Object.keys(o).forEach((k) => walk(o[k]));
+    })(j);
+    return chip;
+}
+function askText(j) {
+    const parts = [];
+    (function walk(o) {
+        if (!o || typeof o !== 'object') return;
+        const t = o.transcriptSegmentViewModel && ((o.transcriptSegmentViewModel.attributedText || {}).content);
+        if (typeof t === 'string' && t.trim()) { parts.push(t.trim()); return; }
+        Object.keys(o).forEach((k) => walk(o[k]));
+    })(j.onResponseReceivedCommand);
+    return plainSummary(parts.map((t, i) => (i ? '- ' : '') + t).join('\n'));   // the first: what it is about, then points
+}
+Daemon.prototype.askSummary = async function (id) {
+    let tok;
+    try { tok = await this.account.token(false); } catch (e) { if (e.signedOut) return null; throw e; }
+    const H = { Authorization: 'Bearer ' + tok }, client = tvClient(this.hl, this.gl);
+    const n = await this.account.json('POST', YT + '/youtubei/v1/next', { context: { client: client }, videoId: id }, H);
+    if (n.status !== 200 || !n.j) throw new Error('ask next ' + n.status);
+    const chip = askChip(n.j);
+    if (!chip) return { error: 'noask' };
+    const r = await this.account.json('POST', YT + '/youtubei/v1/get_panel', { context: { client: client }, continuation: chip }, H);
+    if (r.status !== 200 || !r.j) throw new Error('ask panel ' + r.status);
+    const text = askText(r.j), moments = askMoments(r.j);
+    return text ? { text: text, moments: moments } : { error: 'failed' };
+};
+// the moments of an Ask answer, in time order: [{ms, text}] (≤ MOMENTS_MAX, ≤ 100 characters each)
+const MOMENTS_MAX = 30;
+function askMoments(j) {
+    return askBlocks(j).filter((b) => typeof b.ms === 'number').map((b) => ({ ms: b.ms, text: b.text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 100) }))
+        .filter((m) => m.text).sort((x, y) => x.ms - y.ms).slice(0, MOMENTS_MAX);
+}
+// `moments` {id} -> moments{id, items: [{ms, text}]} or moments{id, error: signin|noask|failed|offline|bad id}: the
+// moments of YouTube's Ask summary on the signed-in account (the app's chapters for a video that has none). Never the
+// user's Gemini key; kept with the summary (1 h), one ask per video at a time. Only counts are logged
+Daemon.prototype.moments = async function (id) {
+    if (!ID_RE.test(String(id))) return this.emit({ ev: 'moments', id: String(id), error: 'bad id' });
+    const key = id + '/' + (this.hl || '') + '/' + (this.gl || ''), c = this.summaryKept || (this.summaryKept = {});
+    const k = kept(c, key, SUMMARY_KEEP);
+    if (k && k.moments) return this.emit({ ev: 'moments', id: id, items: k.moments });
+    const busy = this.momentsBusy || (this.momentsBusy = {});
+    if (busy[key]) return undefined;   // its answer comes
+    busy[key] = true;
+    try {
+        const out = await this.askSummary(id);
+        if (!out || out.error) { this.log('moments: ' + (out ? out.error : 'signin')); return this.emit({ ev: 'moments', id: id, error: out ? out.error : 'signin' }); }
+        if (!kept(c, key, SUMMARY_KEEP)) keep(c, key, { text: out.text, from: 'youtube', moments: out.moments }, SUMMARY_KEEP);   // (a summary asked later is this one)
+        this.log('moments: ' + out.moments.length);
+        return this.emit({ ev: 'moments', id: id, items: out.moments });
+    } catch (e) {
+        this.log('moments: ' + String(e.message).slice(0, 80));
+        return this.emit({ ev: 'moments', id: id, error: e.noUid ? e.message : 'offline' });
+    } finally { delete busy[key]; }
+};
+// the user's own Gemini key (no account, or Ask not offered) -> {text} | {error: badkey|quota|failed} | undefined (the
+// key changed meanwhile: that answer is not for it)
+Daemon.prototype.geminiSummary = async function (id, lang, gk) {
+    const prompt = 'Summarise this YouTube video for someone in a car, in ' + lang + '. First one sentence saying what it is about, '
+        + 'then 4 to 8 short points, each on its own line starting with "- ". Plain text only: no markdown, no emoji, no title.';
+    const body = { contents: [{ parts: [{ fileData: { fileUri: 'https://www.youtube.com/watch?v=' + id } }, { text: prompt }] }],
+        generationConfig: { maxOutputTokens: 8192, mediaResolution: 'MEDIA_RESOLUTION_LOW' } };
+    const r = await this.opts.ytRequest('POST', this.opts.geminiUrl || GEMINI_URL, { 'x-goog-api-key': gk, 'User-Agent': 'jap-ridetube-d' }, body, SUMMARY_MS);
+    let j = null;
+    try { j = JSON.parse(r.body); } catch (e) { /* not JSON */ }
+    if (this.gkey !== gk) return undefined;
+    if (r.status !== 200) {
+        const why = r.status === 429 ? 'quota' : (r.status === 400 && /API_KEY_INVALID|API key not valid/.test(r.body)) || r.status === 401 || r.status === 403 ? 'badkey' : 'failed';
+        this.log('summary: HTTP ' + r.status + ' (' + why + ')');
+        return { error: why };
+    }
+    const parts = (((((j || {}).candidates || [])[0] || {}).content || {}).parts) || [];
+    const text = plainSummary(parts.filter((p) => p && !p.thought && typeof p.text === 'string').map((p) => p.text).join(''));
+    if (!text) this.log('summary: empty answer');
+    return text ? { text: text } : { error: 'failed' };
+};
+// `summary`: YouTube's Ask on the account first (free, what its TV app shows); the Gemini key where that is not there
+Daemon.prototype.summary = async function (id) {
+    if (!ID_RE.test(String(id))) return this.emit({ ev: 'summary', id: String(id), error: 'bad id' });
+    const lang = LANG_NAMES[this.hl] || 'English', key = id + '/' + (this.hl || '') + '/' + (this.gl || ''), c = this.summaryKept || (this.summaryKept = {});
+    const k = kept(c, key, SUMMARY_KEEP);
+    if (k) return this.emit(k.error ? { ev: 'summary', id: id, error: k.error } : { ev: 'summary', id: id, text: k.text, from: k.from });
+    const busy = this.summaryBusy || (this.summaryBusy = {});
+    if (busy[key]) return undefined;   // its answer comes
+    busy[key] = true;
+    try {
+        let out = await this.askSummary(id), from = 'youtube';
+        if (out && out.text) this.log('summary: youtube ' + out.text.length + ' chars');
+        else if (out) this.log('summary: youtube ' + out.error);
+        const gk = this.geminiKey();
+        if ((!out || out.error) && gk) {
+            from = 'gemini';
+            out = await this.geminiSummary(id, lang, gk);
+            if (out === undefined) return undefined;   // the key changed meanwhile: the app asks again
+            if (out.text) this.log('summary: ' + out.text.length + ' chars');
+        }
+        if (!out) out = { error: 'nokey' };   // signed out and no key
+        if (out.error) {
+            if (out.error !== 'nokey') keep(c, key, { error: out.error, t: Date.now() - SUMMARY_KEEP + SUMMARY_FAIL_KEEP }, SUMMARY_KEEP);
+            return this.emit({ ev: 'summary', id: id, error: out.error });
+        }
+        keep(c, key, Object.assign({ text: out.text, from: from }, out.moments ? { moments: out.moments } : {}), SUMMARY_KEEP);
+        return this.emit({ ev: 'summary', id: id, text: out.text, from: from });
+    } catch (e) {
+        this.log('summary: ' + String(e.message).replace(/AIza[0-9A-Za-z_-]+/g, '<key>'));
+        return this.emit({ ev: 'summary', id: id, error: e.noUid ? e.message : 'offline' });
+    } finally { delete busy[key]; }
+};
+// ---- Ask (YouTube's own Gemini: the Ask button of its TV apps), on the signed-in account. `ask` {id} ->
+// ask{id, title, note, foot: [text, 'Gemini'], chips: [text]} (YouTube's own words, in hello's language) or ask{id,
+// error: signin|noask|offline}; `ask_chip` {id, i} -> ask_answer{id, q, blocks, chips} or ask_answer{id, q, error}.
+// blocks: {text} | {text, ts, ms} (a moment of the video) | {videos: [tiles]}. The chips' continuations stay here
+// (askNow {id, conts}); each answer's follow-up chips replace them. Logs counts only: no question, no answer
+const ASK_CHIPS = 8, ASK_BLOCKS = 40, ASK_CHARS = 1200;
+function askPanel(j) {
+    let panel = null;
+    const has = (o) => !!o && typeof o === 'object' && (Object.prototype.hasOwnProperty.call(o, 'suggestedChips') || Object.keys(o).some((k) => has(o[k])));   // (the key, never a text holding the word)
+    (function walk(o) {
+        if (panel || !o || typeof o !== 'object') return;
+        if (o.engagementPanelSectionListRenderer && has(o.engagementPanelSectionListRenderer)) { panel = o.engagementPanelSectionListRenderer; return; }
+        Object.keys(o).forEach((k) => walk(o[k]));
+    })(j);
+    return panel;
+}
+function askChips(o) {
+    const cs = [];
+    (function walk(x) {
+        if (cs.length || !x || typeof x !== 'object') return;
+        const d = x.chipsData && x.chipsData.chipData;
+        if (Array.isArray(d)) { d.forEach((c) => { if (c && typeof c.continuation === 'string' && c.text && typeof c.text.content === 'string' && cs.length < ASK_CHIPS) cs.push({ text: c.text.content.slice(0, 120), cont: c.continuation }); }); return; }
+        Object.keys(x).forEach((k) => walk(x[k]));
+    })(o);
+    return cs;
+}
+function askBlocks(j) {
+    const ops = ((((j || {}).onResponseReceivedCommand || {}).listMutationCommand || {}).operations || {}).operations;
+    const out = [], text = (t) => String(t).replace(/\r/g, '').trim().slice(0, ASK_CHARS);
+    (Array.isArray(ops) ? ops : []).forEach((op) => (((op || {}).insertItemSectionContent || {}).contents || []).forEach((c) => {
+        const v = c && c.youChatItemViewModel;
+        if (!v || out.length >= ASK_BLOCKS) return;
+        if (v.text && typeof v.text.content === 'string' && v.text.content.trim()) out.push({ text: text(v.text.content) });
+        (((v.videoMomentsData || {}).videoMoments) || []).forEach((m) => {
+            const t = m && m.transcriptSegmentViewModel, at = t && t.attributedText && t.attributedText.content;
+            if (typeof at !== 'string' || !at.trim() || out.length >= ASK_BLOCKS) return;
+            const sk = ((((t.rendererContext || {}).commandContext || {}).onTap || {}).innertubeCommand || {}).seekToVideoTimestampCommand || {};
+            const ms = Number(sk.offsetFromVideoStartMilliseconds);
+            out.push(Object.assign({ text: text(at) }, ms >= 0 ? { ms: ms, ts: String(t.timestamp || '').slice(0, 10) } : {}));
+        });
+        if (v.videoResultsData) {
+            const vs = videoTiles(v.videoResultsData).map((x) => Object.assign({ id: x.id, title: String(x.title || '').slice(0, 200), channel: String(x.channel || '').slice(0, 100), duration_s: x.duration_s,
+                meta: (Array.isArray(x.meta) ? x.meta : []).slice(0, 3).map((s) => String(s).slice(0, 40)) }, x.live ? { live: true } : {}));   // (meta: views, age; YouTube gives these no duration)
+            const last = out[out.length - 1];
+            if (last && last.videos) last.videos = last.videos.concat(vs.filter((x) => !last.videos.some((y) => y.id === x.id))).slice(0, 10);
+            else if (vs.length) out.push({ videos: vs.slice(0, 10) });
+        }
+    }));
+    return out;
+}
+Daemon.prototype.ask = async function (id) {
+    if (!ID_RE.test(String(id))) return this.emit({ ev: 'ask', id: String(id), error: 'bad id' });
+    let tok;
+    try { tok = await this.account.token(false); } catch (e) { return this.emit({ ev: 'ask', id: id, error: e.signedOut ? 'signin' : 'offline' }); }
+    try {
+        const n = await this.account.json('POST', YT + '/youtubei/v1/next', { context: { client: tvClient(this.hl, this.gl) }, videoId: id }, { Authorization: 'Bearer ' + tok });
+        if (n.status !== 200 || !n.j) throw new Error('ask next ' + n.status);
+        const p = askPanel(n.j), cs = p ? askChips(p.footer || p) : [];
+        if (!cs.length) { this.log('ask: not offered'); return this.emit({ ev: 'ask', id: id, error: 'noask' }); }
+        const strs = (o) => { const out = []; (function walk(x, k) { if (typeof x === 'string' && k === 'content') out.push(x); else if (x && typeof x === 'object') Object.keys(x).forEach((kk) => walk(x[kk], kk)); })(o); return out; };
+        const sec = ((p.content || {}).sectionListRenderer || {}).contents || [];
+        const said = strs(sec);   // its title, then the AI warning
+        const line = (((((p.footer || {}).chatInputViewModel || {}).promoButton || {}).lineRenderer || {}).items || [])
+            .map((x) => ((((x || {}).lineItemRenderer || {}).text || {}).runs || []).map((r) => (r && r.text) || '').join('')).filter(Boolean);
+        this.askNow = { id: id, conts: cs.map((c) => c.cont) };
+        this.log('ask: ' + cs.length + ' chips');
+        return this.emit({ ev: 'ask', id: id, title: String(said[0] || '').slice(0, 120), note: String(said[1] || '').slice(0, 200), foot: line.slice(0, 2).map((x) => x.slice(0, 40)), chips: cs.map((c) => c.text) });
+    } catch (e) {
+        this.log('ask: ' + e.message);
+        return this.emit({ ev: 'ask', id: id, error: e.noUid ? e.message : 'offline' });
+    }
+};
+Daemon.prototype.askChip = async function (id, i) {
+    const a = this.askNow, cont = a && a.id === id && Number.isInteger(i) ? a.conts[i] : null;
+    if (!cont) return this.emit({ ev: 'ask_answer', id: String(id), error: 'stale' });   // (the app asks `ask` again)
+    if (this.askBusy) return this.emit({ ev: 'ask_answer', id: String(id), i: i, error: 'busy' });   // one question at a time (the app asks it again)
+    this.askBusy = true;
+    try {
+        const tok = await this.account.token(false);
+        const r = await this.account.json('POST', YT + '/youtubei/v1/get_panel', { context: { client: tvClient(this.hl, this.gl) }, continuation: cont }, { Authorization: 'Bearer ' + tok });
+        if (r.status !== 200 || !r.j) throw new Error('ask panel ' + r.status);
+        const blocks = askBlocks(r.j), cs = askChips(r.j.continuationContents || {});
+        this.log('ask: answer ' + blocks.length + ' blocks, ' + cs.length + ' chips');
+        if (!blocks.length) return this.emit({ ev: 'ask_answer', id: id, i: i, error: 'failed' });   // (the questions shown stay the ones asked)
+        if (this.askNow === a) a.conts = cs.map((c) => c.cont);
+        return this.emit({ ev: 'ask_answer', id: id, i: i, blocks: blocks, chips: cs.map((c) => c.text) });
+    } catch (e) {
+        this.log('ask: ' + String(e.message).slice(0, 80));
+        return this.emit({ ev: 'ask_answer', id: id, i: i, error: e.signedOut ? 'signin' : e.noUid ? e.message : 'offline' });
+    } finally { this.askBusy = false; }
 };
 // `remote` {on} -> remote{on, url, expires} (remote.js; on not a bool: only the state). WP9, 0.4.1
 Daemon.prototype.remote = function (on, lang) { return this.rc.set(on, lang); };
@@ -2181,7 +2645,8 @@ Daemon.prototype.saved = function () {
 };
 Daemon.prototype.libraryItems = function () {
     return this.saved().map((m) => {
-        const ready = isReady(path.join(this.opts.cacheDir, m.id));
+        // (the one downloading: not ready until its fetcher is gone, which names it from its meta.json)
+        const busy = this.dl || this.dlStopping, ready = !(busy && busy.id === m.id) && isReady(path.join(this.opts.cacheDir, m.id));
         const o = { id: m.id, title: String(m.title || m.id), channel: String(m.channel || ''), duration_s: m.duration_s > 0 ? m.duration_s : null, ready: ready };
         if (m.auto) o.auto = true;
         if (!ready && m.failed) o.error = 'download failed';
@@ -2433,6 +2898,7 @@ Daemon.prototype.known = function () {
     walk(readJson(this.opts.accountFile));
     walk(this.account.cred);
     walk(this.account.pending);
+    if (this.geminiKey()) secrets.push(this.gkey);
     // the Store's proxy: its host, user name and password (raw and as written in a URL) stay out of reports
     const px = proxy.readSetting(this.opts.storeConf);
     const quoted = (x) => encodeURIComponent(x).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());   // Python's quote(safe='')
@@ -2523,25 +2989,25 @@ Daemon.prototype.thumbData = async function (id) {
     if (data) return data;
     // at most 3 helpers at once: each is a Node 22 process, and a page asks for 20 thumbs
     const i = this.thumbN++ % this.thumbQ.length;
-    const p = this.thumbQ[i].then(() => this.thumbFetch(id));
+    const p = this.thumbQ[i].then(() => this.thumbFetch([id], 230400));
     this.thumbQ[i] = p.catch(() => {});
     data = await p;
     try { mkdirp(tdir); fs.chmodSync(tdir, 0o700); fs.writeFileSync(tf, data, { mode: 0o600 }); this.pruneThumbs(tdir); } catch (e) { this.log('thumb cache: ' + e.message); }
     return data;
 };
-// thumb.js <id> as the fetch uid: exactly 320x180 RGBA on stdout, exit 0; killed after 10 s
-Daemon.prototype.thumbFetch = function (id) {
+// thumb.js <args> as the fetch uid: exactly bytes of RGBA on stdout (a thumb: 320x180), exit 0; killed after 10 s
+Daemon.prototype.thumbFetch = function (args, bytes) {
     return new Promise((resolve, reject) => {
-        const child = this.spawnFetchUid(this.opts.thumbCmd, [id]);
+        const child = this.spawnFetchUid(this.opts.thumbCmd, args);
         const out = [], err = [];
         let size = 0;
         const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch (e) { /* gone */ } }, 10000);
-        child.stdout.on('data', (c) => { size += c.length; if (size <= 230400) out.push(c); });
+        child.stdout.on('data', (c) => { size += c.length; if (size <= bytes) out.push(c); });
         child.stderr.on('data', (c) => err.push(c));
         child.on('error', (e) => { clearTimeout(timer); reject(e); });
         child.on('close', (code, sig) => {
             clearTimeout(timer);
-            if (code === 0 && size === 230400) return resolve(Buffer.concat(out));
+            if (code === 0 && size === bytes) return resolve(Buffer.concat(out));
             return reject(new Error('thumb helper ' + (sig || 'exit ' + code) + ', ' + size + ' bytes: ' + Buffer.concat(err).toString('utf8', 0, 200).trim()));
         });
     });
@@ -2557,9 +3023,13 @@ Daemon.prototype.pruneThumbs = function (tdir) {
 
 // ---- playback
 // restore: {ms, paused, fill, height}, a quality restart of the same video: back to ms (even under 10 s), paused if it was.
+// noUpscale: the app (0.6.6+) draws the picture into the rect itself, so ytdec may send it at the video's own size
+// (--no-upscale); an older app gets the rect-sized frame with its bars as before.
+// next: [{id, title, channel}] the app's upcoming videos (the rest of its row, shelf or playlist), for the cluster's and
+// head-up display's list (hudList); at most HUD_NEXT, kept over quality restarts.
 // Every play keeps its start in this.restart until its first tick puts it there; a pause, resume, seek (or fill) sent
 // meanwhile changes it (the last word counts), a stop or another play replaces it.
-Daemon.prototype.play = async function (id, rect, fill, at, quality, skip, restore) {
+Daemon.prototype.play = async function (id, rect, fill, at, quality, skip, restore, noUpscale, next) {
     if (!isVid(id)) return this.emit({ ev: 'error', msg: 'bad id' });
     if (!/^\d{2,4}x\d{2,4}$/.test(String(rect))) rect = '1280x720';
     const own = restore || { ms: 0, paused: false, height: qualityHeight(quality, readJson(this.opts.leaseFile)) };
@@ -2580,8 +3050,8 @@ Daemon.prototype.play = async function (id, rect, fill, at, quality, skip, resto
     const mb = readFetchFile(path.join(dir, 'meta.json'), (n) => n <= META_MAX);
     let chapters;
     try { chapters = mb ? JSON.parse(mb.toString('utf8')).chapters : undefined; } catch (e) { /* none */ }
-    this.cur = { id: id, title: meta0.title, durationMs: meta0.duration_s > 0 ? meta0.duration_s * 1000 : undefined, dir: dir, rect: rect, fill: fill, gen: gen, height: qualityHeight(quality, readJson(this.opts.leaseFile)),
-        skip: Array.isArray(skip) ? skip.filter((x) => typeof x === 'string') : null, chapters: chapters };
+    this.cur = { id: id, title: meta0.title, durationMs: meta0.duration_s > 0 ? meta0.duration_s * 1000 : undefined, dir: dir, rect: rect, fill: fill, noUpscale: !!noUpscale, gen: gen, height: qualityHeight(quality, readJson(this.opts.leaseFile)),
+        skip: Array.isArray(skip) ? skip.filter((x) => typeof x === 'string') : null, chapters: chapters, next: hudNext(next) };
     const was = this.positions()[id];
     // the furthest of where it was left here and YouTube's own position (at: another device's): seek there on the first tick
     if (!restore && !own.sought) own.ms = !this.opts.resume ? 0 : Math.max(was && !was.done && was.ms > 10000 ? was.ms : 0, Number(at) > 10000 ? Math.floor(Number(at)) : 0);
@@ -2591,6 +3061,7 @@ Daemon.prototype.play = async function (id, rect, fill, at, quality, skip, resto
     this.head = null;
     this.underruns = [];   // the recoveries of the last minute (onPlaybackError)
     this.timeSent = false; // a `time` of this play went out (onTime)
+    this.lastTimeEv = 0;   // its first `time` goes out even right after the last play's
     this.recovering = false;
     this.headWait = false;
     this.switching = false;
@@ -2673,6 +3144,9 @@ Daemon.prototype.play = async function (id, rect, fill, at, quality, skip, resto
 // marilykinson-glitch's car); gen: the play or resume it belongs to, gone stale -> the first error, no second try
 Daemon.prototype.startAudio = async function (file, gen) {
     this.headFile = path.basename(file) === 'audio.head.m4a'; // the player's file: paused on the head, onFullAudio drops `head` first
+    let size = '?';
+    try { size = fs.statSync(file).size; } catch (e) { /* missing: playFile says so */ }
+    this.log('audio: ' + path.basename(file) + ' (' + size + ' B) to the player');
     try {
         return await this.audio.play(file);
     } catch (e) {
@@ -2990,6 +3464,10 @@ Daemon.prototype.stop = async function (reason) {
         if (this.cur && this.cur.track) this.ping(this.cur, true, !!(p && p.done));
     }
     const g = ++this.gen;
+    if (reason && this.loop === 'carried') this.loop = false;   // a loop carried over a reconnect: that video's only
+    // a replay still waiting for its file's first tick (a resume, a loop) ends here: left waiting, the next play's first
+    // tick (the one that takes it to its resume point) would only wake it
+    if (this.tickWaiter) { const w = this.tickWaiter; this.tickWaiter = null; w(); }
     this.ticking = false;
     this.killYtdec();
     await Promise.all([this.audio.release(), this.stopFetch()]);
@@ -3066,6 +3544,9 @@ Daemon.prototype.resume = async function () {
     this.lastProgress = Date.now(); this.played = 0;
     this.setState('playing');
     if (this.headWait) return; // still past the head: ytdec and the player stay paused until the switch
+    // paused past the head before its first tick (a deep resume, HKYYWJ 2026-11-28): the head replayed there got a setTime
+    // past its end, then ITEM_UNPLAYABLE. Wait for audio.m4a as a seek there would
+    if (this.head && this.stoppedAt > this.head.ms - this.opts.headMarginMs) return this.waitFull(this.stoppedAt);
     if (this.stoppedAt !== null && this.stoppedAt !== undefined) return this.replayAt('resume'); // the player stopped mid-file
     this.toYtdec('resume');
     await this.audio.button('PLAY');
@@ -3132,6 +3613,28 @@ Daemon.prototype.replayFile = async function (why, me) {
     this.lastTickAt = Date.now(); // the clock extrapolates from here, not from before the stop
     await this.audio.seek(at);
 };
+// `loop` on, the audio at its end: the same video again from 0 with nothing torn down. The player stopped at the file's
+// end, so this is a stop mid-file held at 0 (seek keeps stoppedAt) and started again there (replayAt: a new connection,
+// as resume does); no `paused` or `ended` said. The lookup and audio.m4a stay; a stream's window is fetched again from 0
+// (seek's restream: the video only), a whole video (a download) is just sought. ytdec stays up after its eof (a seek
+// plays again). SponsorBlock skips again. False (not looped): not playing the full audio yet, or a start under way.
+Daemon.prototype.loopAgain = function () {
+    const c = this.cur;
+    if (!c || this.state !== 'playing' || this.head || !this.fullReady || this.restart) return false;
+    this.log('loop ' + c.id + ': again from 0');
+    // the pass watched to its end: kept (done) and told to the History before the clock goes back; the next watchtime
+    // range starts at 0 (left at the end, it would run backwards: st past et)
+    this.savePos(true);
+    if (c.track) { this.ping(c, true); c.track.st = 0; }
+    (c.segs || []).forEach((x) => { x.done = false; });
+    this.stoppedAt = this.elapsed;   // (held: seek moves it to 0 and leaves the stopped player alone)
+    this.heldAt = null;
+    this.eof = false;
+    this.seek(0).catch((e) => this.log('loop seek: ' + e));
+    this.emit({ ev: 'time', elapsed: 0, total: this.total });
+    this.replayAt('loop').catch((e) => this.log('loop: ' + e));
+    return true;
+};
 Daemon.prototype.seek = async function (ms) {
     ms = Math.max(0, Math.floor(Number(ms) || 0));
     if (this.restart) { this.restart.ms = ms; this.restart.sought = true; } // the start under way ends there, not where it was left
@@ -3187,7 +3690,7 @@ Daemon.prototype.refetch = async function (quality, h) {
     await this.stop(null);
     if (this.restart !== restore) return undefined;   // stopped, replaced or asked again meanwhile: this one is cancelled
     this.rmTree(c.dir);
-    return this.play(c.id, c.rect, c.fill, null, quality, c.skip, restore);
+    return this.play(c.id, c.rect, c.fill, null, quality, c.skip, restore, c.noUpscale, c.next);
 };
 
 // ---- MediaPlayer events
@@ -3262,6 +3765,7 @@ Daemon.prototype.onPlayerState = function (v) {
     if (v === 'PLAYER_STATE_STOP' && this.sawPlay) {
         this.sawPlay = false;
         if (!this.total || this.total - this.elapsed < 4000) {
+            if (this.loop && this.loopAgain()) return;
             this.log('audio ended');
             this.stop('ended').catch((e) => this.log('stop: ' + e));
             return;
@@ -3284,6 +3788,10 @@ Daemon.prototype.onPlaybackError = function (v) {
     if (!this.ticking) return undefined;
     const msg = 'playback error ' + JSON.stringify(v);
     const fail = (m) => this.failPlayback(m).catch((e) => this.log(e));
+    if (/ITEM_UNPLAYABLE/.test(msg) && this.cur && !this.cur.unplayableRetried && !this.total && !this.paused &&
+        !this.headWait && !this.switching && !this.recovering && !this.replayingNow()) {
+        return this.retryUnplayable(msg).catch((e) => this.log(e));
+    }
     if (!/UNDERRUN/.test(msg)) return fail(msg);
     if (this.switching || this.headWait || this.recovering || this.paused || this.replayingNow()) {
         this.log('audio: underrun at ' + this.elapsed + (this.recovering ? ' while recovering' : this.paused ? ' while paused' : this.switching || this.headWait ? ' during the head -> full switch' : ' while the file restarts') + ', ignored');
@@ -3298,6 +3806,38 @@ Daemon.prototype.onPlaybackError = function (v) {
     if (this.underruns.length >= UNDERRUN_MAX) return fail('audio underrun: ' + UNDERRUN_MAX + ' recoveries in a minute, stopped');
     this.underruns.push(now);
     return this.recover().catch((e) => this.log('underrun recovery: ' + e));
+};
+// ITEM_UNPLAYABLE right after playFile, no tick yet (AX4NVT, NW2JEL 2026-11-24/25, our car 2026-11-09): the player had
+// read the file's metadata, so the file was opened. Once per video: a new connection and the same file (or audio.m4a,
+// complete meanwhile); the deep-resume seek still follows the first tick. A second one: the error, as before.
+// shortcut: root cause unproven (player/route state or codec), one blind retry; drop it once the cause is known
+Daemon.prototype.retryUnplayable = async function (msg) {
+    const gen = this.gen;
+    this.cur.unplayableRetried = true;
+    this.switching = true;   // the dead file's STOP and times are not ours
+    this.sawPlay = false;
+    this.toYtdec('pause');   // no sound meanwhile: the picture waits too (as recover() does)
+    this.log('audio: ' + msg + ' before the first tick, the player again in ' + this.opts.unplayableWaitMs + ' ms');
+    try {
+        await this.audio.release();
+        await sleep(this.opts.unplayableWaitMs);
+        // stopped, paused, a resume's replay or reconnected meanwhile
+        if (gen !== this.gen || this.state !== 'playing' || this.paused || this.replayingNow() || this.audio.connId !== null) return;
+        if (this.fullReady && this.head) { // audio.m4a complete meanwhile: that one, the head goes
+            this.head = null;
+            try { fs.unlinkSync(path.join(this.cur.dir, 'audio.head.m4a')); } catch (e) { /* gone */ }
+        }
+        await this.startAudio(path.join(this.cur.dir, this.head ? 'audio.head.m4a' : 'audio.m4a'), gen);
+    } catch (e) {
+        if (gen === this.gen) { this.switching = false; await this.failPlayback(msg); }
+        return;
+    } finally {
+        if (gen === this.gen) this.switching = false;
+        if (gen === this.gen && this.state === 'playing' && !this.paused) this.toYtdec('resume');
+    }
+    // (connected after a teardown had released: let it go too)
+    if (gen !== this.gen && (this.state === 'error' || this.state === 'idle')) await this.audio.release().catch(() => undefined);
+    if (gen === this.gen && this.head && this.fullReady && !this.paused) await this.switchToFull(); // audio.m4a came during the connect (onFullAudio skipped it)
 };
 Daemon.prototype.recover = async function () {
     const gen = this.gen;
@@ -3315,11 +3855,41 @@ Daemon.prototype.recover = async function () {
     }
 };
 
+// ---- the cluster's and head-up display's list
+// What the instrument cluster and the head-up display list for the media source (else "No entries"): the video playing,
+// then the app's upcoming ones (play's `next`). Given to the player just BEFORE each playFile (Audio.beforePlayFile):
+// createPlaylist while it plays stops the sound (seen on the car). The combined-list mode is set once per player proxy.
+// A player without createPlaylist (the built-in description, older firmware) or that refuses it: logged once, the list
+// is not asked again until the service restarts, and playback goes on as before.
+// The head-up display's top line, "Online source", is the car's own label for this player slot: setDeviceInfoName was
+// answered OK but left deviceInfo's name empty (type INT_MASS_STORAGE, set by the player), so RideTube does not set it.
+Daemon.prototype.hudList = async function () {
+    const mp = this.audio.mp, c = this.cur;
+    if (!mp || !c || this.hudOff) return;
+    const meta = readMeta(c.dir, c.id);
+    const item = (pos, id, title, channel) => ({ pos: pos, id: Buffer.from(id, 'ascii'),
+        metadata: [{ key: 'TITLE', value: { stringValue: title } }, { key: 'ARTIST', value: { stringValue: channel } }] });
+    const list = [item(0, c.id, hudText(meta.title !== c.id ? meta.title : c.title || c.id) || c.id, hudText(meta.channel))]
+        .concat((c.next || []).map((x, i) => item(i + 1, x.id, x.title, x.channel)));
+    const ok = (what, r) => { if (r && r.EntError && r.EntError !== 'OK') throw new Error(what + ' ' + r.EntError); };
+    try {
+        ok('createPlaylist', await mp.callMethod('createPlaylist', { newPlaylist: list }, 3000));
+        if (this.audio.hudMode !== mp) {
+            ok('setCombiListMode', await mp.callMethod('setCombiListMode', { combiListMode: 'COMPLETE_PLAYLIST' }, 3000));
+            this.audio.hudMode = mp;
+        }
+    } catch (e) {
+        this.hudOff = true;
+        this.log('cluster list: off (' + (e && e.message || e) + ')');
+    }
+};
+
 // ---- ytdec
 Daemon.prototype.spawnYtdec = function (seekMs) {
     const c = this.cur;
     const args = ['--dir', c.vdir || c.dir, '--rect', c.rect];
     if (c.fill) args.push('--fill');
+    if (c.noUpscale) args.push('--no-upscale');
     args.push('--log', path.join(this.opts.logDir, 'ytdec.log'));
     let child;
     try {

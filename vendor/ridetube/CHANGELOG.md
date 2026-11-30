@@ -1,5 +1,59 @@
 # Changelog
 
+## Next release (app)
+
+- **Fix: Korean titles and labels blank on the car** (the menus in the car's own list were Korean, the app's screens showed no Hangul at all; Latin text and numbers still drew). mgu-render keeps every app's glyph atlases in one shared texture of two 1024 x 4096 columns, and an atlas goes there whole: the Korean atlas (1024 x 2976) found no room once other atlases took more than 1120 rows of a column. A tall atlas now goes to the GPU in pieces of at most 512 rows (`fonts.piece`), each its own atlas, and `record.js` sends one glyph run per piece. The software path and measuring keep the whole atlas; short atlases are unchanged. (The same fix as the Korean edition of Spotify and appsKOR's kit.)
+- Tests: `test_runtime` (Korean text recorded in pieces of at most 512 rows, never the whole atlas, drawing the same pixels).
+- Only atlases taller than 2048 rows are split, so the Latin and Cyrillic atlases (1729 rows at most) still reach the GPU whole.
+- The volume pill follows the car's 0 to 100 volume of the main cabin output, and other outputs no longer move it. Thanks to @robertnisipeanu (#27).
+
+## Next release (service)
+
+- After a pause, playing again could stay silent until you pressed play a second time. The car had kept RideTube's sound on a connection of its own that played nothing. The service now closes that connection and opens a new one. Seen in a log report from a car in Romania.
+- The first time shown for a new video no longer waits when the previous video ended a moment before.
+
+## App 0.7.0 and service 0.5.9
+
+Comments and Gemini's Ask in the player, laid out as in YouTube's TV apps.
+
+- Two new buttons in the player's top bar, Comments and Ask. Each opens its own pane on the right of the screen; press the button again to close it. The video gets narrower and stays playing. Turn the knob on the pane or drag it with a finger to scroll.
+- Comments shows the video's comment count and its top 40 comments, one card each: the author's profile picture, their name, how long ago, the text, likes and replies. Two pills at the top switch between Top and Newest.
+- Tap a comment that has replies (the blue "replies" line) to read its first 20 replies under it. Tap it again to close them.
+- Ask is YouTube's own Gemini, the Ask button of YouTube's TV apps, on the YouTube account RideTube is signed in to, with nothing to set up. It shows YouTube's suggested questions for the video (Summarize the video, Recommend related content, questions about this video), in the app's language. Tap one: the answer comes under it with follow-up questions. A moment of the video in an answer has its time in pink: tap it to go there. A suggested video shows as a card with its thumbnail, channel, views and age, and plays when tapped. YouTube sends no duration for these. There is no voice or typed question.
+- A video with no chapters of its own gets Ask's moments as chapters, when RideTube is signed in. After 30 seconds of playback the service asks YouTube once for the summary's moments. They show as marks on the progress bar, and the one playing shows beside the time, like real chapters. It is free and never uses your own Gemini key.
+- Without an account, or where YouTube does not offer Ask, your own Gemini API key can summarize the video instead (free at aistudio.google.com/apikey): turn on the Phone remote, open its page on your phone and paste the key into the box. The car keeps it (only the service can read it) and sends it to Google only. Nothing is asked until you tap Summarize the video. Remove key in the pane deletes it from the car.
+- The pane only shows while the picture shows. In podcast mode (driving) it is hidden.
+- With the pane open, Repeat is only in the menu, to leave room for the other controls.
+- In the player, the touchpad's pointer now shows over the video, and two fingers on the touchpad scroll the Comments or Ask pane.
+- The knob now goes through the player's top bar from left to right: Back, Ask, Comments, Download, On phone. It used to jump from Back to Download, then back to Comments and Ask.
+- The app log notes what the touchpad sent, one line every 5 seconds while it is used, so Send logs shows touchpad problems.
+- Needs service 0.5.9. With an older service the buttons don't show.
+- Fixed in the service: the Library could show a download as ready a moment before it finished, still under the title it had when you asked for it.
+- The car's cluster and head-up display list the video playing and the next ones from the queue, up to 5. Contributed by @cars-done (PR #25). The head-up display's top line still says "Online source": that is the car's own label for the player, and RideTube can't change it.
+- Fixed in the service: a video resumed far into it, then paused and played again before its first second, gave the car only the start of the audio with a jump past its end, and the car refused it (ITEM_UNPLAYABLE). It now waits for the whole audio file, as a seek there does.
+- The health check names the yt-dlp the service really uses: after an update the row says "(updated)", not the bundled version.
+
+## App 0.6.7 and service 0.5.8
+
+Repeat for a music video on repeat, and RideTube in Korean.
+
+- Repeat is in the player's overlay (middle left, beside Close), in the podcast view's header while driving, and in the menu (Repeat on / off). It is also a setting and stays on until you switch it off.
+- With Repeat on, the service plays the video again from 0:00 when it reaches the end, instead of ending it. There is no "Preparing", no Up next, and no new YouTube lookup. The audio, already complete on the car, plays again from the start. Of the video, only its first minutes are fetched again, because the car keeps just a window of it in memory. A downloaded video loops with nothing fetched at all.
+- Repeat needs service 0.5.8. With an older service the control doesn't show.
+- Fixed in the service: a stop that came while a resumed (or looped) video was restarting the car's player left a wait behind. The next video's first time update then went to that wait, so the video skipped its resume point.
+- Translated into all the app's languages.
+- RideTube now speaks Korean: menus, settings, the car's own RideTube menu and the phone remote page. Pick 한국어 under Language, or leave it on Auto with iDrive set to Korean. Korean video titles now draw with a Korean font.
+
+## App 0.6.6 and service 0.5.7
+
+Video playback uses less of the car's processor, and when the car's player refuses the sound at the start, the service tries once more.
+
+- The video is no longer scaled up to the screen size before it is drawn. On phone data the stream is 854x480, and each frame used to be enlarged 2.25 times and padded with black bars on its way to the screen. Now the frame keeps the video's own size and the app draws it where the picture was. Measured parked on an 854x480 video, the decoder went from about 18.6 % to 15 % of a core, with no dropped frames.
+- After a minute of pause the video decoder closes its session. Before, it woke up hundreds of times a second with nothing to decode, which cost about 4 % of a core for the whole pause. The paused picture stays on screen.
+- A RideTube page that isn't changing is redrawn every 100 ms instead of every 16 ms. It goes back to full speed as soon as something moves or you touch the screen.
+- Some cars refuse the sound with an "ITEM_UNPLAYABLE" error just after a video starts, before any of it has played. The service now waits 2 seconds and gives the player the same file again. A second refusal, or one later in the video, still shows the error. We don't know the cause yet, so this may not help every time.
+- "Send logs" reports now name the audio stream the car got (format, codec, sample rate, channels) and the size of each file handed to the player, to help find that cause.
+
 ## App 0.6.4 and service 0.5.4
 
 Resuming a video now picks up where you last stopped, even if that was on another device.

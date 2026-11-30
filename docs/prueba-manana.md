@@ -1,4 +1,4 @@
-# Prueba en el coche: todo lo del 25 y 26 de noviembre (unos 25 minutos)
+# Prueba en el coche: todo lo del 25 al 30 de noviembre (unos 25 minutos)
 
 Todo está en la rama **pruebas** de `46Wen/apps`. Nada de esto se ha probado todavía en el coche. Marca cada punto
 con sí / no y haz las fotos marcadas con 📷.
@@ -10,12 +10,15 @@ con sí / no y haz las fotos marcadas con 📷.
 
 | App / herramienta | Versión |
 |---|---|
-| M Cluster | 0.2.2 (nueva) |
+| M Cluster | 0.2.3 |
 | Copiloto de voz | 0.8.3 |
-| Ambient config | 2.7.2706 |
-| RideTube | 0.6.401, servicio 0.5.401 |
-| Redline / Draggy / Dyno | 2.0.5401 / 2.7.301 / 1.6.6 |
-| Maps on cluster | 0.6.17 (Waze on Cluster 0.14.17, cluster-render 0.8.14) |
+| Ambient config | 2.8.506 |
+| RideTube | 0.7.1, servicio 0.5.901 |
+| Redline / Draggy / Dyno | 2.1.501 / 2.7.801 / 1.6.11 |
+| Maps on cluster | 0.6.20 (Waze on Cluster 0.14.23, cluster-render 0.8.18) |
+
+   Si aún tienes **DPF Monitor**, **Audio probe** (app y herramienta) o **Music level**, desinstálalos: ya no están en
+   el repositorio.
 
 3. **Reinicia la unidad una vez**, aunque no lo pida (el servicio antiguo de RideTube sigue en marcha hasta entonces).
 4. 📷 La lista del Store con las versiones (o el mensaje si alguna falla).
@@ -38,8 +41,7 @@ con sí / no y haz las fotos marcadas con 📷.
 
 ## 4. Ambient config (1 min)
 
-1. **Store:** desinstala **Audio probe** (la app) y las herramientas **Audio probe** y **Music level**: ya no hacen falta.
-2. **Ambient config → Settings → Animation pace** está en **Light**. ¿Las animaciones se ven bien o a saltos? Si van a
+1. **Ambient config → Settings → Animation pace** está en **Light**. ¿Las animaciones se ven bien o a saltos? Si van a
    saltos, prueba **Normal** y dime cuál prefieres.
 
 ## 5. RideTube (3 min)

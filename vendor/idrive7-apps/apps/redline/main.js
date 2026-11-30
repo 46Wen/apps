@@ -14,7 +14,8 @@
  *
  * Pages: tach / shift log / learned (what it learned from this car, with resets) / HUD looks (a live
  * preview of the HUD as set up, layouts to tap, an editor: look, items on / off, effects, place;
- * Play on HUD). The tach's
+ * Play on HUD) / Shift times, Pull, Kickdown, Cold vs hot (shiftpages.js: every upshift under load timed, the pull
+ * per gear, kickdowns per driving mode, against the gearbox oil; from Shift Lab, #253). The tach's
  * peak marker drops back after "Peak hold" seconds; BTN_RESET clears it and the session stats.
  *
  * Experimental parts (README.md in this folder has the whole story):
@@ -25,6 +26,8 @@
  *   limiter.js   learns the real rev limit from the rpm plateau on the limiter
  *   shiftmap.js  learns the full-load torque curve and the gear ratios, and from them the best
  *                upshift rpm for each gear
+ *   shiftlab.js  times each upshift under load (rpm drop, the dip in g), the pull per gear and 250 rpm;
+ *   kickdown.js  how fast the gearbox drops a gear on a kick (from the jump in engine torque), or holds it
  *   gearbox.js   gearbox oil temperature for the HUD (EGS over read-only UDS, or BasicDataSet)
  *   knock.js     knock retard from the engine unit for the HUD's knock warning and readout (read-only UDS)
  *   fuel.js      fuel use from the engine unit for the HUD's fuel readout (read-only UDS / OBD)
@@ -46,6 +49,8 @@
  * methods differ from canvas.js (no convex/triangle: use quad), the HUD on a Canvas; nothing is
  * learned from the demo drive.
  */
+const fs = require('fs');
+const path = require('path');
 const mgu = require('./kit/mgu');
 const { withAlpha, ramp } = require('./kit/canvas');
 const G = require('./kit/gauges');
@@ -67,6 +72,10 @@ const LaunchScore = require('./launch');
 const Limiter = require('./limiter');
 const ShiftMap = require('./shiftmap');
 const { ShiftShare } = require('./shareshift');
+const { ShiftLog, perGear, pullCurves } = require('./shiftlab');
+const { KickLog, torqueAt } = require('./kickdown');
+const ShiftPages = require('./shiftpages');
+const shiftDemo = require('./shiftdemo');
 const LogView = require('./logview');
 const Call = require('./call');
 const Sheet = require('./kit/sheet');
@@ -77,6 +86,7 @@ const HUD = false;
 function whileShown(ui, name, fn, ms) {
     let t = null;
     const set = (on) => { if (on && !t) t = setInterval(fn, ms); else if (!on && t) { clearInterval(t); t = null; } };
+    if (!ui || typeof ui.onVisible !== 'function') return set(true);
     ui.onVisible((n, on) => { if (n === name) set(on); });
     try { set(ui.isVisible(name)); } catch (e) { set(true); }
 }
@@ -175,6 +185,7 @@ async function runRedline(ctx) {
         const boost = { v: null, t: 0, first: null, moved: false };
         const gearMode = { v: null, seen: [] };
         const driveMode = { v: null, seen: [] };
+        let mSetupEngine = null, mSetupT = 0;
         /** 'M' (shifting by hand), 'S', 'D', or null when the car hasn't said (then nothing is held back). */
         const modeNow = () => (gearMode.v && !car.data().demo ? gearMode.v : null);
         // the HUD's extra readouts, as Live Data scales them: g sideways and forward, outside
@@ -183,6 +194,9 @@ async function runRedline(ctx) {
         const extra = { gLat: { v: null, t: 0 }, gLong: { v: null, t: 0 }, outside: { v: null, t: 0 } };
         const keep = (e, v) => { e.v = v; e.t = Date.now(); };
         const fresh = (e, ms) => (e.v !== null && Date.now() - e.t < ms ? e.v : null);
+        // M Setup's engine mode or the driving mode, whichever changed last (on a car where M1 / M2 or the mode
+        // button move the driving mode but not M Setup's value, the HUD still follows)
+        const hudDriveMode = () => Hud.latestMode(mSetupEngine, mSetupT, driveMode.v, driveMode.t);
         const G0 = 9.80665;
         const torqueWatch = { 'de.bmw.infotainment.drivingexcitement.FES': {
             statusActualValueTorque2: (v) => {
@@ -194,7 +208,7 @@ async function runRedline(ctx) {
                 const raw = v && v.actualValueModeDrivingExperience, m = Hud.driveModeOf(raw);
                 // a value that isn't a mode (as the car switches off) keeps the last one: read as Sport, it put the
                 // tach back on the HUD in Comfort just as the cluster went off (issue #141)
-                if (m) driveMode.v = m;
+                if (m && m !== driveMode.v) { driveMode.v = m; driveMode.t = Date.now(); }
                 if (driveMode.seen.indexOf(String(raw)) < 0 && driveMode.seen.length < 16) { driveMode.seen.push(String(raw)); log.info('driving mode: ' + JSON.stringify(raw) + ' -> ' + (m || 'not a mode, ' + (driveMode.v || 'none') + ' kept')); }
             },
             statusSwitchDriveDynamicSport2: (v) => {
@@ -213,8 +227,17 @@ async function runRedline(ctx) {
         'de.bmw.infrastructure.EnvironmentalInformation': {
             ExteriorTemperature: (v) => { const raw = v && v.temperatureExterior; if (typeof raw === 'number' && raw !== 255) keep(extra.outside, raw * 0.5 - 40); },
         },
-        // the gearbox programme the cluster shows by the gear (S / M, else D), as Car Vitals reads it
         'de.bmw.infotainment.misc.MDrive': {
+            controlDisplayMSystems: (v) => {
+                const raw = v && v.controlDisplayEngineMode;
+                const mode = Hud.mSetupEngineModeOf(raw);
+                // As with FES, keep the last valid mode through switch-off values.
+                if (mode && mode !== mSetupEngine) {
+                    mSetupEngine = mode; mSetupT = Date.now();
+                    log.info('M Setup engine mode: ' + JSON.stringify(raw) + ' -> ' + mode);
+                }
+            },
+            // the gearbox programme the cluster shows by the gear (S / M, else D)
             dataDisplayGearbox: (v) => {
                 const raw = v && v.displayProgramGearbox;
                 // S / M as Car Vitals reads them; D only from a value that says so (0 or a D... name);
@@ -229,7 +252,7 @@ async function runRedline(ctx) {
             dataDir: ctx.dataDir,
             // only while the HUD is on and the setup in use (Sport or Comfort's own) shows the fuel readout or the
             // power bar (2026-11-10 review: it logged with the HUD off, and went by Sport's switches only)
-            wanted: () => { if (settings.get('hud') !== 'on') return false; const o = Hud.optsFrom(settings, driveMode.v || 'sport'); return !!(o.fuel || o.hvBar); },
+            wanted: () => { if (settings.get('hud') !== 'on') return false; const o = Hud.optsFrom(settings, hudDriveMode() || 'sport'); return !!(o.fuel || o.hvBar); },
             now: () => ({ hvKw: electrical.value().hvKw, lph: fuel.value().lph, kmh: car ? car.data().speed : null }),
         });
         // one watch per interface: handler sets that share an interface are merged field by field (a plain
@@ -302,6 +325,54 @@ async function runRedline(ctx) {
             if (oil >= warm) return { rpm: n, cold: false };
             const f = G.clamp((oil - 30) / (warm - 30), 0, 1);
             return { rpm: Math.round((cold + (n - cold) * f) / 50) * 50, cold: true };
+        }
+
+        /* ---------- shift timing (Shift times / Pull / Kickdown / Cold vs hot pages; from Shift Lab, #253) ----------
+         * Fed from Redline's own readings in the sample loop below (rpm, speed, gear, torque, g forward, the driving
+         * mode, the gearbox oil), never from the demo drive. The accelerator pedal stays out (its scaling is unchecked,
+         * above): a kickdown is found from the jump in engine torque to near the shift map's full-load torque, and marked
+         * as an estimate. The ratios are the shift map's where it knows the gear. Kept in data/shiftlab.json: the last
+         * 200 upshifts, the ratios, the pull per gear, the last 120 kickdowns. Written (flash wear) at most every 30 s
+         * after a new shift or kickdown, every LAB_PULL_MS when only the pull or the ratios moved, and when the app stops. */
+        const LAB_FILE = path.join(ctx.dataDir, 'shiftlab.json'), LAB_PULL_MS = 5 * 60000;
+        let fullCurve = [], fullAt = 0;
+        const fullTorque = (rpm) => {
+            if (Date.now() - fullAt > 2000) { fullAt = Date.now(); fullCurve = shiftMap.curve(); }
+            return torqueAt(fullCurve, rpm);
+        };
+        const lab = new ShiftLog({ minTorque: settings.get('labMinTorque'), known: (g) => shiftMap.ratio(g) }), kick = new KickLog({ fullTorque });
+        try { const o = JSON.parse(fs.readFileSync(LAB_FILE, 'utf8')); lab.load(o); kick.load(o.kicks); } catch (e) { /* first start */ }
+        let labSavedAt = Date.now();
+        const saveLab = (force) => {
+            if (!lab.unsaved() && !kick.changed) return;
+            // a new shift or kickdown: now; only the pull or a ratio: every few minutes, or when the app stops
+            if (!force && !lab.changed && !kick.changed && Date.now() - labSavedAt < LAB_PULL_MS) return;
+            lab.saved(); kick.changed = false; labSavedAt = Date.now();
+            // written to a temp file and renamed, as the other learned files (a power cut can't corrupt it)
+            Hud.writeAtomic(LAB_FILE, JSON.stringify(Object.assign(lab.toJSON(), { kicks: kick.toJSON() })), log, 'shift timing: not saved');
+        };
+        const labSave = setInterval(() => saveLab(false), 30000);
+        if (labSave.unref) labSave.unref();
+        process.on('exit', () => saveLab(true));
+        function feedLab(d, t, tq) {
+            const s = { rpm: d.rpm, speed: d.speed, gear: d.gear, torque: tq, gLong: fresh(extra.gLong, 500), mode: driveMode.v, gb: gearbox.value() };
+            lab.minTorque = settings.get('labMinTorque') || 150;
+            lab.feed(s, t); kick.feed(s, lab.ratios, t);
+        }
+        let labDemo = null;
+        /** What the shift timing pages draw: the drive so far, or made-up data in the demo. */
+        function labView() {
+            const d = car.data();
+            if (d.demo) {
+                labDemo = labDemo || shiftDemo.make(Date.now());
+                return { shifts: labDemo.shifts, ratios: labDemo.ratios, curves: pullCurves(labDemo.pull), perGear: perGear(labDemo.shifts), kicks: labDemo.kicks, gb: 82 };
+            }
+            return { shifts: lab.shifts, ratios: lab.ratios, curves: lab.pullCurves(), perGear: lab.perGear(), kicks: kick.kicks, gb: gearbox.value() };
+        }
+        function clearLab() {
+            if (car.data().demo) return null;
+            lab.clear(); kick.clear(); saveLab(true); log.info('shift timing cleared (the ratios kept)');
+            return render();
         }
 
         /* ---------- session state ---------- */
@@ -406,6 +477,7 @@ async function runRedline(ctx) {
                 if (G.isNum(d.speed)) launch.feed(t, d.speed);
                 const tq = Date.now() - torque.t < 300 ? torque.v : null;
                 if (learning()) shiftMap.feed(t, { rpm: d.rpm, speed: d.speed, gear: d.gear, torque: tq });
+                feedLab(d, t, tq);
                 const pr = profileRedline();
                 if (d.rpm !== lastRpmVal) { lastRpmVal = d.rpm; lastRpmChange = Date.now(); }
                 const rpmFresh = Date.now() - lastRpmChange < 300;
@@ -685,7 +757,7 @@ async function runRedline(ctx) {
         function drawLooks(cv, t) {
             const now = Date.now();
             // back on the page after a while: edit the profile of the mode the car is in
-            if (now - studio.drawnAt > 3000) studio.profile = Hud.profileOf(driveMode.v, settings);
+            if (now - studio.drawnAt > 3000) studio.profile = Hud.profileOf(hudDriveMode(), settings);
             studio.drawnAt = now;
             // the Hybrid / Electric tab only on a car known to be a plug-in hybrid
             const hybrid = settings.get('hudHybridSeen') === true;
@@ -1136,25 +1208,26 @@ async function runRedline(ctx) {
 
         /** G20-style frame: tab bar with the page names along the top. */
         function header(cv, t, d) {
-            G.frame(cv, t, ['Tach', 'Shift log', 'Learned'].concat(HUD ? ['HUD looks'] : []), page, [d.demo && { text: 'DEMO' }]);
+            G.frame(cv, t, ['Tach', 'Shift log', 'Learned'].concat(HUD ? ['HUD looks'] : [], ShiftPages.PAGES), HUD || page < 3 ? page : page - 1, [d.demo && { text: 'DEMO' }]);
         }
 
         async function render() {
             const t = ctx.theme(), d = car.data(), now = Date.now();
             let cv;
             cv = ctx.canvas(W, H).clear(t.bg);
-            if (page === 0) drawTach(cv, t, d, now); else if (page === 1) drawLog(cv, t); else if (page === 2) drawLearned(cv, t); else drawLooks(cv, t);
+            if (page === 0) drawTach(cv, t, d, now); else if (page === 1) drawLog(cv, t); else if (page === 2) drawLearned(cv, t); else if (page === 3) drawLooks(cv, t);
+            else ShiftPages.draw(cv, t, ShiftPages.WHICH[page - 4], Object.assign(labView(), { minTorque: settings.get('labMinTorque') || 150, clear: d.demo ? null : clearLab }));
             header(cv, t, d);
             await ui.image('MAIN_GFX', cv);
         }
 
         /* ---------- buttons ---------- */
-        const PAGES = HUD ? 4 : 3;
-        const flip = () => { page = (page + 1) % PAGES; return render(); };
-        const flipBack = () => { page = (page + PAGES - 1) % PAGES; return render(); };
+        const PAGES = 4 + ShiftPages.PAGES.length;
+        const flip = () => { page = (page + 1) % PAGES; if (!HUD && page === 3) page = 4 % PAGES; return render(); };
+        const flipBack = () => { page = (page + PAGES - 1) % PAGES; if (!HUD && page === 3) page = 2; return render(); };
         ui.onClick('BTN_PAGE', flip);
         ui.onClick('BTN_PREV', flipBack);
-        ctx.onTab((i) => { if (i !== page && i >= 0 && i < PAGES) { page = i; return render(); } return null; });
+        ctx.onTab((i) => { if (!HUD && i >= 3) i += 1; if (i !== page && i >= 0 && i < PAGES) { page = i; return render(); } return null; });
         // Reset max: on the Shift log page, or the bar's button
         function resetMax() {
             peakRpm = 0; peakRpmT = 0; sessionRpm = 0; peakSpeed = 0; limiterHits = 0; shifts = []; lastShift = null;
@@ -1205,7 +1278,7 @@ async function runRedline(ctx) {
             mode: modeNow,
             launch: (now, mph) => launch.last(now, mph),
             // 'sport', 'comfort', 'eco', 'hybrid' or null (unknown, the demo data): the HUD shows as set up
-            driveMode: () => (car.data().demo ? null : driveMode.v),
+            driveMode: () => (car.data().demo ? null : hudDriveMode()),
             boost: () => (boost.moved && Date.now() - boost.t < 2000 && !car.data().demo ? boost.v : null),
             // torque, pedal, g, outside for the extra readouts (none from the demo data)
             extras: () => (car.data().demo ? null : Object.assign(electrical.value(), { tyres: tyres.value() }, {

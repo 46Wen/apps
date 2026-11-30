@@ -88,8 +88,8 @@ const PER_ROW = 4;
 let TILE_H = TH + 98;
 const HEAD_H = 50, SHELF_GAP = 30, GRID_GAP = 22;   // a tile with its text; a shelf's title row
 const VOL_MS = 2000;                                     // the volume pill shows this long after a change
-// shortcut: the car's top volume is not known yet (the first ones are logged); the bar grows past it - set it when measured
-const VOL_MAX = 40;
+const VOL_VIS_MAX = 100, VOL_RAW_MAX = 60;               // visual scale is 0..100; raw MainSink fallback starts at 60 and grows if higher
+const MSP_ENT_VOL = 44, NT_ENT_VOL = 1, NT_ACT_VOL = 91; // CommandControl MainSink visual volume property and notifications
 const OVERLAY_MS = 4000;                                 // the player's controls hide this long after a tap (playing)
 const SEARCH_MS = 8000;                                  // a search with no answer by then is an error on screen
 const SUGGEST = ['Music', 'News', 'Cars', 'Podcasts', 'Comedy', 'Trailers'];
@@ -149,6 +149,9 @@ mgu.run({
         model.autoDl = Number(settings.get('auto_download')) || 0;   // (0.6.0) new Subscriptions videos kept on the car, on Wi-Fi
         settings.onChange((key, value) => { if (key === 'ytdlp_auto') model.setYtdlpAuto(value !== false); proxySwitch(key, value); if (key === 'auto_download') model.setAutoDl(value); });
         let mode = 'home', browse = 'home', dirty = true;   // browse: the list the player goes back to
+        // the page's loop (ctx.loop, end of run): input that comes through signals, not the kit, kicks it
+        let viewLoop = null;
+        const kick = () => { if (viewLoop) viewLoop.kick(); };
         const changed = () => { dirty = true; if (ctx.background) ctx.background('playing', model.active()); labels(); };
         const isFeed = (m) => FEEDS.indexOf(m) >= 0;
         // a feed tab (or Playlists): signed in, (re)load it; signed out, ask for a sign-in code (the daemon says the one
@@ -181,6 +184,7 @@ mgu.run({
         ctl.on('down', () => { model.setConnected(false); if (remote) remote.down(); changed(); });
         ctl.on('msg', (m) => {
             model.onMsg(m);
+            if (m.ev === 'hello') model.loop(repeatOn());   // Repeat holds per connection on the service: said again on each hello
             if (remote) remote.onMsg(m);
             if (m.ev === 'error') log.warn('jap-ridetube-d: ' + m.msg);
             if (m.ev === 'state') log.info('jap-ridetube-d: ' + m.state + (m.id ? ' ' + m.id : ''));
@@ -297,13 +301,21 @@ mgu.run({
         /* ---------- playing ---------- */
         // the decoder's picture size. Full-screen layout: the whole screen, for the full view (ytdec fits, or
         // fills when that crops at most 15 %; the fill setting, on by default, always crops); the player draws the same frame
-        // smaller (op 19 fits it into its box). The daemon has no rect change, so the size is the full view's
+        // smaller (op 19 fits it into vbox, below). The daemon has no rect change, so the size is the full view's
         // from the start. Else the box in screen pixels.
         function rect() {
             const pl = ctx.display && ctx.display.place, s = (pl && pl.scale) || 1;
             const even = (v, max) => Math.min(max, Math.max(16, Math.round(v / 2) * 2));
             if (pl && pl.full) return even(pl.w, 2048) + 'x' + even(pl.h, 2048);
             return even(BOX.w * s, 1920) + 'x' + even(BOX.h * s, 720);
+        }
+        // where op 19 draws: x, y, w, h fitted to the aspect of the rect the video was played with (ytdec keeps it for the
+        // whole play, a layout change too). The service (0.5.6, noUpscale) sends the picture alone at the video's size, no
+        // bars, which the renderer fits in here: the place the bars put it (an older service's frame fills this exactly)
+        let playRect = null;
+        function vbox(x, y, w, h) {
+            const r = (playRect || rect()).split('x'), a = r[0] / r[1];
+            return w / h > a ? [x + (w - h * a) / 2, y, h * a, h] : [x, y + (h - w / a) / 2, w, w / a];
         }
         // it: the tile tapped (its title and channel show while the video is prepared)
         // list: the shelf, or the whole grid, it was picked from; the videos after it play next when one ends (autoplay)
@@ -323,7 +335,12 @@ mgu.run({
             }
             nextAt = 0;
             if (model.id === id && model.active()) return;
-            model.play(id, rect(), settings.get('fill') !== false, it, { quality: settings.get('quality'), skip: sbSkip() });
+            playRect = rect();
+            model.play(id, playRect, settings.get('fill') !== false, it, { quality: settings.get('quality'), skip: sbSkip(), noUpscale: true, next: upcoming() });
+        }
+        // what plays next, for the cluster's and head-up display's list (the service lists them after the one playing)
+        function upcoming() {
+            return queue.slice(0, 5).map((r) => ({ id: r.id, title: String(r.title || ''), channel: String(r.channel || '') }));
         }
         // the one playing, as a list item (what Previous and Next step over)
         const current = () => model.item(model.id) || { id: model.id, title: model.title, channel: model.channel };
@@ -380,6 +397,19 @@ mgu.run({
             model.stop();
             goBack(browse);
         }
+        /* ---------- Repeat (a setting, toggled in the player and the menu): the service loops the video ---------- */
+        // at the video's end it plays again from 0 with nothing torn down: no `ended`, no Up next, no new lookup or audio
+        // fetch, only a stream's video window from 0 (service 0.5.8, cap loop; an older one: no Repeat shown)
+        const repeatOn = () => settings.get('repeat') === true;
+        const canRepeat = () => model.can('loop');
+        function toggleRepeat() { settings.set('repeat', !repeatOn()); model.loop(repeatOn()); dirty = true; labels(); }
+        // two arrows chasing round: the Repeat control's glyph (k: its size)
+        const repeatGlyph = (cv, x, y, c, k) => {
+            k = k || 1;
+            cv.strokeRoundRect(x - 20 * k, y - 12 * k, 40 * k, 24 * k, 9 * k, Math.max(2, 3.5 * k), c);
+            cv.quad([[x + 2 * k, y - 20 * k], [x + 12 * k, y - 12 * k], [x + 2 * k, y - 4 * k], [x + 2 * k, y - 20 * k]], c);
+            cv.quad([[x - 2 * k, y + 4 * k], [x - 12 * k, y + 12 * k], [x - 2 * k, y + 20 * k], [x - 2 * k, y + 4 * k]], c);
+        };
         // an X: the Close control's glyph
         const xGlyph = (cv, x, y, r, c) => { cv.line(x - r, y - r, x + r, y + r, 6, c); cv.line(x - r, y + r, x + r, y - r, 6, c); };
         // from render: ended with a next one -> 5 s to see what comes, then it plays (back to the list cancels)
@@ -392,18 +422,21 @@ mgu.run({
             skipNext(false, true);
             return null;
         }
-        let lastPlay = null, lastList = null, lastAcct = null, lastCaps = null;
+        let lastPlay = null, lastList = null, lastAcct = null, lastCaps = null, lastRepeat = null;
         function labels() {
-            const caps = [model.can('hist'), model.can('health'), model.can('remote'), model.can('download')];
-            if (String(caps) !== lastCaps && ui.visible) { lastCaps = String(caps); ui.visible('BTN_HIST', caps[0]); ui.visible('BTN_HEALTH', caps[1]); ui.visible('BTN_REMOTE', caps[2]); ui.visible('BTN_LIB', caps[3]); }
+            const caps = [model.can('hist'), model.can('health'), model.can('remote'), model.can('download'), canRepeat()];
+            if (String(caps) !== lastCaps && ui.visible) { lastCaps = String(caps); ui.visible('BTN_HIST', caps[0]); ui.visible('BTN_HEALTH', caps[1]); ui.visible('BTN_REMOTE', caps[2]); ui.visible('BTN_LIB', caps[3]); ui.visible('BTN_REPEAT', caps[4]); }
             const p = model.state === 'playing' ? 'Pause' : 'Play';
             if (p !== lastPlay) { lastPlay = p; ui.text('BTN_PLAY', translate(p)); }
+            const rp = repeatOn() ? 'Repeat on' : 'Repeat off';
+            if (rp !== lastRepeat) { lastRepeat = rp; ui.text('BTN_REPEAT', translate(rp)); }
             const l = mode === 'player' ? NAMES[browse] : model.active() ? 'Now playing' : 'Player';
             if (l !== lastList) { lastList = l; ui.text('BTN_LIST', translate(l)); }
             const a = model.auth.state !== 'signed_in' ? 'Sign in' : signOutArmed ? 'Press again to sign out' : 'Sign out';
             if (a !== lastAcct) { lastAcct = a; ui.text('BTN_ACCOUNT', translate(a)); }
         }
         ui.onClick('BTN_PLAY', () => model.toggle());
+        ui.onClick('BTN_REPEAT', toggleRepeat);
         ui.onClick('BTN_RW', () => model.skip(-10000));
         ui.onClick('BTN_FF', () => model.skip(10000));
         ui.onClick('BTN_LIST', () => show(mode === 'player' ? browse : 'player'));
@@ -435,7 +468,7 @@ mgu.run({
         let picArea = null, taps = null, tapFx = null, tapHeld = false, downAt = null;
         const TAP_MS = 400;
         const live = () => model.state === 'playing' || model.state === 'paused';
-        const third = (a, x) => (x < a.SW * 0.35 ? -1 : x > a.SW * 0.65 ? 1 : 0);
+        const third = (a, x) => (x >= a.SW ? 0 : x < a.SW * 0.35 ? -1 : x > a.SW * 0.65 ? 1 : 0);   // (right of SW: the side pane)
         const onCtl = (ctls, x, y) => ctls.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
         function tapDown(sx, sy) {
             const a = picArea, now = Date.now();
@@ -460,6 +493,15 @@ mgu.run({
             if (dir && !onCtl(a.ctls, x, y)) taps = { dir, t: now, x, y, n: 0, ctls: a.ctls };
         }
         if (ctx.onTouch) ctx.onTouch((phase, sx, sy) => {
+            // a finger moved on the side pane's text: it scrolls (a line every PANE_LINE px); not moved, a tap as before
+            const pb = paneBody;
+            if (phase === 1) paneDrag = pb && mode === 'player' && sx / pb.s >= pb.x0 && sy / pb.s >= pb.y0 && sy / pb.s < pb.y1 ? { sy, top: paneTop, moved: false } : null;
+            else if (paneDrag) {
+                const g = paneDrag;
+                if (phase === 3) paneDrag = null;
+                if (!g.moved && Math.abs(sy - g.sy) > 14) g.moved = true;
+                if (g.moved) { paneTop = g.top + Math.round((g.sy - sy) / (pb ? pb.s : 1) / PANE_LINE); wake(); return true; }
+            }
             if (phase === 1) {
                 scrub = null; tapHeld = false;
                 const b = seekBar, x = b ? sx / b.s : 0, y = b ? sy / b.s : 0;
@@ -551,7 +593,7 @@ mgu.run({
             if (seg) { sbJump(seg)(); return; }
             if (queue.length) { skipNext(stay); return; }
             const ex = live() && model.extras && model.extras.id === model.id ? model.extras : null;
-            const ch = ex ? ex.chapters.find((k) => k[0] > model.elapsed + 1000) : null;
+            const ch = ex && !ex.ask ? ex.chapters.find((k) => k[0] > model.elapsed + 1000) : null;   // (Ask's moments are highlights: Next stays the next video)
             if (ch) { model.skip(ch[0] - model.elapsed); return; }
             skipNext(stay, true);
         }
@@ -561,6 +603,7 @@ mgu.run({
             const dir = ROCKER[raw] || null;
             if (dir === rocker) return;                           // the same again
             rocker = dir;
+            kick();
             const was = held;
             held = null;
             if (was) {                                            // let go (or turned the other way)
@@ -583,12 +626,29 @@ mgu.run({
         // the pad sends fingers only in touch mode: on while our page shows where the kit runs the screen, off after
         const padWanted = () => ui.isVisible('VIEW') && (!ui.hasFocus || ui.hasFocus('VIEW')) && !!(last && last.own);   // (last: the frame drawn last)
         // two fingers scroll, one finger moves the pointer, a tap presses what it is on
-        const pad = new Touchpad((dy) => { if (ctx.scroll && ctx.scroll(dy)) dirty = true; },
-            (dx, dy) => { if (ctx.pointer) ctx.pointer.move(dx, dy); }, () => { if (ctx.pointer) ctx.pointer.tap(); });
+        let padRest = 0;   // two fingers on the side pane: the px short of its next line
+        // what the pad did, one log line every 5 s while in use (car reports: nothing / not in touch mode / moves)
+        const padN = { frames: 0, other: 0, moves: 0, scrolls: 0, taps: 0 };
+        setInterval(() => {
+            if (!padN.frames) return;
+            log.info('touchpad: ' + Object.keys(padN).map((k) => k + ' ' + padN[k]).join(', ') + ' (' + mode + (paneBody ? ', pane' : '') + ')');
+            Object.keys(padN).forEach((k) => { padN[k] = 0; });
+        }, 5000);
+        const pad = new Touchpad((dy) => {
+            padN.scrolls++;
+            if (mode === 'player' && paneBody) {   // the player has no page to scroll: the side pane does, a line every PANE_LINE px
+                padRest += dy; const n = Math.trunc(padRest / PANE_LINE);
+                if (n) { padRest -= n * PANE_LINE; paneTop += n; wake(); }
+                return;
+            }
+            if (ctx.scroll && ctx.scroll(dy)) dirty = true;
+        },
+            (dx, dy) => { padN.moves++; if (ctx.pointer) ctx.pointer.move(dx, dy); }, () => { padN.taps++; if (ctx.pointer) ctx.pointer.tap(); });
         const touchMode = ctx.signals.proxy && ctx.signals.set ? new TouchMode(ctx.signals, log) : null;
         Promise.resolve(ctx.signals.watch('de.bmw.infotainment.ControllerElements', '1', {
             ZBETouchFrontSide: (v) => {
                 if (!padWanted()) { pad.reset(); return; }
+                padN.frames++; if (v && v.statusSystemModeFrontSide !== PAD_MODE) padN.other++;
                 if (v && v.statusSystemModeFrontSide !== PAD_MODE && touchMode) touchMode.lost();
                 pad.feed(v);
             },
@@ -599,29 +659,67 @@ mgu.run({
         }
 
         /* ---------- the volume: the car's audio manager tells each change; a pill over the page shows it 2 s ---------- */
-        // vol: {v, dir (+1 up, -1 down, 0), muted, until}; sinkVol: the last volume of each sink (its first change has a direction too)
-        let vol = null, volMax = VOL_MAX, volLogs = 0;
-        const sinkVol = {}, sinkMute = {};
-        function volShow(sink, v, muted) {
-            const was = sinkVol[sink];
-            if (typeof v === 'number') { sinkVol[sink] = v; volMax = Math.max(volMax, v); }
-            const cur = sinkVol[sink];
-            if (typeof cur !== 'number') return;
-            if (volLogs < 20) { volLogs++; log.info('volume: sink ' + sink + ' ' + cur + (muted ? ' muted' : '') + ' (was ' + was + ')'); }
-            vol = { v: cur, dir: typeof v === 'number' && typeof was === 'number' ? Math.sign(v - was) : 0, muted: !!muted, until: Date.now() + VOL_MS };
-            dirty = true;
+        // MainSink carries cabin volume. AudioManager exposes the car's 0..100 visual volume via MSP 44
+        // and sinkNotification 91 / 1; raw volumeChanged stays active until a visual volume event arrives.
+        let vol = null, mainSink = 1, volMuted = false, visVol = null, visSeen = false, rawVol = null, rawMax = VOL_RAW_MAX, volLogs = 0;
+        const isVis = (v) => typeof v === 'number' && v >= 0 && v <= VOL_VIS_MAX;
+        function volShow(v, max, was, muted, visual) {
+            if (typeof v !== 'number') return;
+            const now = Date.now();
+            const m = !!muted;
+            const same = vol && now <= vol.until && vol.v === v && vol.muted === m && vol.max === max;
+            if (same) { vol.until = now + VOL_MS; return; }
+            const dir = m !== volMuted ? 0 : (typeof was === 'number' ? Math.sign(v - was) : 0);
+            if (volLogs < 20) { volLogs++; log.info('volume: ' + (visual ? 'visual ' : 'raw ') + v + '/' + max + (m ? ' muted' : '') + ' (was ' + was + ')'); }
+            vol = { v, max, dir, muted: m, until: now + VOL_MS };
+            dirty = true; kick();
+        }
+        function onVisualVol(sink, v) {
+            if (sink !== mainSink || !isVis(v)) return;
+            const was = visVol;
+            visVol = v;
+            visSeen = true;
+            volShow(v, VOL_VIS_MAX, was, volMuted, true);
+        }
+        function onRawVol(sink, v) {
+            if (sink !== mainSink || typeof v !== 'number' || v < 0) return;
+            const was = rawVol;
+            rawVol = v;
+            rawMax = Math.max(rawMax, v);
+            if (visSeen) return;
+            volShow(v, rawMax, was, volMuted, false);
         }
         Promise.resolve().then(() => ctx.signals.proxy('org.genivi.am.commandinterface.CommandControl', '1')).then((p) => {
             ctx.signals.call(p, 'getListMainSinks', {}).then((r) => {
                 const l = (r && r.listMainSinks) || [];
                 log.info('volume: sinks ' + l.map((k) => k.sinkID + ' ' + JSON.stringify(k.name) + ' ' + k.volume + ' ' + k.muteState).join(', '));
-                l.forEach((k) => { if (typeof k.volume === 'number') sinkVol[k.sinkID] = k.volume; });
+                const ms = l.find((k) => k && /^mainsink$/i.test(String(k.name || ''))) || l.find((k) => k && k.sinkID === 1);
+                if (ms) {
+                    if (typeof ms.sinkID === 'number') mainSink = ms.sinkID;
+                    if (typeof ms.volume === 'number' && ms.volume >= 0) { rawVol = ms.volume; rawMax = Math.max(rawMax, ms.volume); }
+                    volMuted = ms.muteState === 'MS_MUTED' || ms.muteState === 1;
+                }
+                return ctx.signals.call(p, 'getListMainSinkSoundProperties', { sinkID: mainSink }).then((sp) => {
+                    const props = (sp && sp.listSoundProperties) || [];
+                    const ent = props.find((k) => k && k.type === MSP_ENT_VOL);
+                    if (ent && isVis(ent.value) && visVol === null) visVol = ent.value;
+                }, () => {});
             }, (e) => log.warn('volume: sinks ' + e));
-            ctx.signals.on(p, 'volumeChanged', (m) => { if (m) volShow(m.sinkID, m.volume, sinkMute[m.sinkID]); }, log);
+            ctx.signals.on(p, 'mainSinkSoundPropertyChanged', (m) => {
+                if (m && m.soundProperty && m.soundProperty.type === MSP_ENT_VOL) onVisualVol(m.sinkID, m.soundProperty.value);
+            }, log);
+            ctx.signals.on(p, 'sinkNotification', (m) => {
+                const n = m && m.notification;
+                if (n && (n.type === NT_ACT_VOL || n.type === NT_ENT_VOL)) onVisualVol(m.sinkID, n.value);
+            }, log);
+            ctx.signals.on(p, 'volumeChanged', (m) => { if (m) onRawVol(m.sinkID, m.volume); }, log);
             ctx.signals.on(p, 'sinkMuteStateChanged', (m) => {
-                if (!m) return;
-                sinkMute[m.sinkID] = m.muteState === 'MS_MUTED' || m.muteState === 1;
-                volShow(m.sinkID, undefined, sinkMute[m.sinkID]);
+                if (!m || m.sinkID !== mainSink) return;
+                const next = m.muteState === 'MS_MUTED' || m.muteState === 1;
+                const cur = visSeen ? visVol : rawVol;
+                const max = visSeen ? VOL_VIS_MAX : rawMax;
+                volShow(cur, max, cur, next, visSeen);
+                volMuted = next;
             }, log);
         }).catch((e) => log.warn('volume: ' + e));
         // the pill: a speaker, the level as a bar and a number, an arrow up or down; top middle of the screen
@@ -638,13 +736,13 @@ mgu.run({
                 cv.polyline([[sx + 16, my - 10], [sx + 34, my + 10]], 4, C.red);
                 cv.polyline([[sx + 34, my - 10], [sx + 16, my + 10]], 4, C.red);
             } else {
-                cv.arc(sx + 8, my, 14, 18, 40, 140, '#ffffff');
-                if (vol.v > volMax / 2) cv.arc(sx + 8, my, 24, 28, 40, 140, '#ffffff');
+                if (vol.v > 0) cv.arc(sx + 8, my, 14, 18, 40, 140, '#ffffff');
+                if (vol.v > vol.max / 2) cv.arc(sx + 8, my, 24, 28, 40, 140, '#ffffff');
             }
-            const bx = x + 110, bw = 230, k = vol.muted ? 0 : Math.max(0, Math.min(1, vol.v / volMax));
+            const bx = x + 110, bw = 220, k = vol.muted || !vol.max ? 0 : Math.max(0, Math.min(1, vol.v / vol.max));
             cv.roundRect(bx, my - 6, bw, 12, 6, '#ffffff38');
             if (k > 0) cv.roundRect(bx, my - 6, Math.max(12, bw * k), 12, 6, C.red);
-            const nx = x + w - 70;
+            const nx = x + w - 76;
             cv.text(vol.muted ? '-' : String(vol.v), nx, my + 12, 34, '#ffffff', { literal: true, font: 'bold', align: 'center' });
             if (vol.dir) {
                 const ax = x + w - 28, d = vol.dir > 0 ? -1 : 1;   // up: the point at the top
@@ -673,8 +771,17 @@ mgu.run({
             wake(); changed();
         }
         setInterval(() => { try { batteryGuard(); } catch (e) { log.error('battery', e); } }, 1000);
+        // the side pane right of the video, as YouTube's TV apps: paneMode 'comments' (cap comments: the top comments) or
+        // 'ask' (caps ask, summary: Gemini's Ask), each its own button in the player's top bar (pressed again: closed);
+        // shown only where the picture is (never in podcast mode). paneTop: the first line shown; paneBody: its text's
+        // place in the last frame (overlay px), paneDrag: a finger scrolling it. Nothing paid is asked by itself: a
+        // summary on the user's Gemini key only when its question is tapped
+        let paneMode = null, paneTop = 0, paneBody = null, paneDrag = null;
+        const canPane = (m) => (m === 'ask' ? model.can('ask') || model.can('summary') : model.can('comments'));
+        const paneShown = () => !!paneMode && mode === 'player' && !!model.id && canPane(paneMode) && !noVideo();
+        function togglePane(m) { paneMode = paneMode === m ? null : m; paneTop = 0; }
         let ovUntil = 0, qrUntil = 0, qrAt = 0;   // qrUntil: the On phone QR card shows until then; qrAt: the time it links to
-        function wake() { ovUntil = Date.now() + OVERLAY_MS; dirty = true; }
+        function wake() { ovUntil = Date.now() + OVERLAY_MS; dirty = true; kick(); }
         // the overlay's -10 s / +10 s (#18): a tap (finger or controller press) seeks 10 s; held SKIP_HOLD_MS the
         // button turns into previous / next video, and letting go takes it. skipHold: {dir, armed, t} while held
         let skipHold = null;
@@ -699,7 +806,7 @@ mgu.run({
             wake();
         };
         // it stays while there is no moving picture to look at
-        const pinned = () => model.state !== 'playing' || !videoShown || noVideo() || !!askSeg() || !!scrub || !!model.resumedNow(Date.now());
+        const pinned = () => model.state !== 'playing' || !videoShown || noVideo() || !!askSeg() || !!scrub || !!model.resumedNow(Date.now()) || !!paneBody;   // (paneBody: the pane drawn in the last frame)
         const overlay = () => pinned() || Date.now() < ovUntil || Date.now() < qrUntil;
         // a tap beside the controls (no target): hides them
         if (ctx.onTap) ctx.onTap(() => { if (mode === 'player' && !pinned() && overlay()) { ovUntil = 0; dirty = true; } });
@@ -1078,7 +1185,7 @@ mgu.run({
             const vid = /^[a-z]+:\d+:([A-Za-z0-9_-]{11})$/.exec(key || '');
             const lw = laid.mode === mode && laid.where[key], lr = lw && laid.rows[lw.ri].items[lw.i];
             if (vid && !(lr && lr.live)) dwell = setTimeout(() => { if (focusKey === key) model.prefetch(vid[1]); }, 1000);
-            if (key && key.indexOf('ov:') === 0) { wake(); return; }      // the controller in the player: its overlay
+            if (key && key.indexOf('ov:') === 0) { if (how !== 'pointer' && paneBody) paneReveal(key); wake(); return; }      // the controller in the player: its overlay (and the pane's place it is on, in view)
             if (how === 'pointer') return;                                 // the pointer picks what shows: the page stays put
             const w = key && laid.mode === mode && laid.where[key];
             if (!w) return;
@@ -1304,7 +1411,7 @@ mgu.run({
         function drawPlayer(cv) {
             cv.fillRect(0, TOP, W, H - TOP, videoShown ? '#000000' : C.bg);
             if (videoShown) cv.fillRect(BOX.x, BOX.y, BOX.w, BOX.h, '#000000');
-            if (videoShown) cv.video(VID, BOX.x, BOX.y, BOX.w, BOX.h, 0);
+            if (videoShown) cv.video(VID, ...vbox(BOX.x, BOX.y, BOX.w, BOX.h), 0);
             const cx = BOX.x + BOX.w / 2, cy = BOX.y + BOX.h / 2 - 10, bot = BOX.y + BOX.h;
             // the title and channel over a scrim at the top
             if (model.title) {
@@ -1350,8 +1457,12 @@ mgu.run({
          * the page's px (dx, dy). Hidden, the same keys cover the whole screen and only show it again (the
          * controller stays on its key, so a turn or a press wakes it; a tap anywhere too).
          */
-        const OVK = ['ov:back', 'ov:qr', 'ov:close', 'ov:rw', 'ov:play', 'ov:ff', 'ov:q', 'ov:zoom', 'ov:bar'];
-        const ovKeys = () => (model.can('download') && model.id ? OVK.slice(0, 2).concat('ov:dl', OVK.slice(2)) : OVK);
+        const OVK = ['ov:back', 'ov:ask', 'ov:notes', 'ov:qr', 'ov:close', 'ov:repeat', 'ov:rw', 'ov:play', 'ov:ff', 'ov:q', 'ov:zoom', 'ov:bar'];
+        const ovKeys = () => {
+            const k = OVK.filter((x) => (x !== 'ov:repeat' || canRepeat()) && (x !== 'ov:notes' || (canPane('comments') && model.id)) && (x !== 'ov:ask' || (canPane('ask') && model.id)));
+            const q = k.indexOf('ov:qr');
+            return model.can('download') && model.id ? k.slice(0, q).concat('ov:dl', k.slice(q)) : k;
+        };
         // a play failed with no internet while downloads are on the car: where they are
         const offlineHint = () => (model.state === 'error' && model.errorOffline && model.downloaded().length ? translate('Downloaded videos still play - Library') : null);
         // podcast mode (driving): artwork, title, chapter, the bar with chapter ticks and skipped segments, controls
@@ -1363,6 +1474,14 @@ mgu.run({
             const chip = translate('Podcast mode · driving'), cw = cv.textWidth(chip, 22, LIT) + 40;
             cv.roundRect(x0 + 170, top, cw, 40, 20, C.ph);
             cv.text(chip, x0 + 170 + cw / 2, top + 28, 22, C.dim, { literal: true, align: 'center' });
+            // Repeat: a pill after the chip (pink while on), its target larger than it
+            if (canRepeat()) {
+                const rp = repeatOn(), rt = translate(rp ? 'Repeat on' : 'Repeat off'), rw = cv.textWidth(rt, 22, LITB) + 76, rx = x0 + 170 + cw + 24, rf = focusKey === 'ov:repeat';
+                cv.roundRect(rx, top, rw, 40, 20, rf ? '#3ea6ff' : rp ? C.red : C.ph);
+                repeatGlyph(cv, rx + 26, top + 20, '#ffffff', 0.6);
+                cv.text(rt, rx + 46, top + 28, 22, '#ffffff', LITB);
+                tg(rx - 10, top - 16, rw + 20, 72, run(toggleRepeat), 'ov:repeat', 30);
+            }
             cv.text(translate('Video returns when parked'), SW - 60, top + 28, 22, '#717171', { literal: true, align: 'right' });
             // laid out from the bottom: the notice / up-next row, the controls, the bar; the artwork takes what is left
             const cy = SH - 178, by = cy - 128, ay = top + 72, ah = Math.max(120, by - 56 - ay), aw = Math.round(ah * 16 / 9), ax = x0;
@@ -1448,7 +1567,8 @@ mgu.run({
         }
         let removeArmed = null;   // {id, t}: the player's Downloaded pressed once (ov:dl)
         function drawFull(cv) {
-            const pl = cv.place, s = pl.scale, SW = pl.w / s, SH = pl.h / s, dx = pl.ox / s, dy = pl.oy / s;
+            const pl = cv.place, s = pl.scale, FW = pl.w / s, SH = pl.h / s, dx = pl.ox / s, dy = pl.oy / s;
+            let SW = FW;                                   // the video's part: all of it, or left of the side pane
             cv.chrome = null;              // no header or bar composed over it (display.js present)
             // read: the page stays placed as the browsing pages (reaching down), so oy, and the targets with it, hold
             void cv.extra;
@@ -1457,8 +1577,11 @@ mgu.run({
             cv.xf(1, 0, 0).fillRect(0, 0, pl.w, pl.h, '#000000');
             seekBar = null;                                // (set again where this frame draws the bar)
             const pod = model.active() && noVideo();   // driving: podcast mode (no picture, big controls, always shown)
+            const pane = !pod && paneShown();
+            if (pane) SW = FW - PANE_W;
+            if (!pane) paneBody = null;                   // (shown: kept, pinned() reads it before drawPane places it again)
             picArea = pod ? null : { SW, s, ctls };        // double taps: the video player only (podcast mode has its big buttons)
-            if (videoShown && !pod) cv.video(VID, 0, 0, pl.w, pl.h, 0);
+            if (videoShown && !pod) cv.video(VID, ...vbox(0, 0, pane ? Math.round(SW * s) : pl.w, pl.h), 0);
             if (!overlay() && !pod) {
                 cv.xf(); ovKeys().forEach((k) => tg(0, 0, SW, SH, wake, k, 0, k === 'ov:bar' ? turnSeek : undefined));
                 picArea.ctls = [];                         // (hidden: those keys only wake it, no control under a tap)
@@ -1477,7 +1600,7 @@ mgu.run({
             };
             // top: back to the list, the title and channel over a scrim
             cv.gradientRect(0, 0, SW, 160, [[0, '#000000d8'], [1, '#00000000']]);
-            const bx = LX + 44, by = 52;
+            const bx = LX + 44, by = 52, topAt = cv.targets.length;
             ctl('ov:back', bx, by, 30, () => goBack(browse), (c) => cv.polyline([[bx + 5, by - 12], [bx - 7, by], [bx + 5, by + 12]], 5, c));
             const ch = model.channel || (model.item(model.id) || {}).channel;
             // top right, Download (cap download), left of On phone: a press downloads the video; on one downloaded (or on its
@@ -1501,6 +1624,20 @@ mgu.run({
                 cv.text(label, dlx - 42, by + 9, 24, sv && sv.error ? '#ff8a80' : '#ffffff', Object.assign({}, LIT, { align: 'right' }));
                 tright = dlx - 42 - lw - 24;
             }
+            // left of them, Comments and Ask (the side pane's two modes), each pink while its pane is open
+            if (!model.can('download')) tright = SW - 150 - 42 - cv.textWidth(translate('On phone'), 24, LIT) - 24;
+            [['comments', 'ov:notes', 'Comments', (k, nx) => {
+                cv.strokeRoundRect(nx - 15, by - 14, 30, 22, 6, 3, k);
+                cv.polyline([[nx - 6, by + 8], [nx - 9, by + 16], [nx + 2, by + 8]], 3, k);
+            }], ['ask', 'ov:ask', 'Ask', (k, nx) => sparkle(cv, nx, by, 15, k)]].forEach(([m, key, label, glyph]) => {
+                if (!model.id || !canPane(m)) return;
+                const on = pane && paneMode === m, nx = tright - 30;
+                ctl(key, nx, by, 30, () => togglePane(m), (c) => glyph(on && c === '#ffffff' ? C.red : c, nx));
+                if (pane) { tright = nx - 30 - 24; return; }   // (beside the pane: icons only, the title keeps room)
+                const nt = translate(label);
+                cv.text(nt, nx - 42, by + 9, 24, on ? C.red : '#ffffff', Object.assign({}, LIT, { align: 'right' }));
+                tright = nx - 42 - cv.textWidth(nt, 24, LIT) - 24;
+            });
             if (model.title) cv.text(fit(cv, model.title, 30, Math.min(SW - LX - 160, tright - LX - 96), LITB), LX + 96, by - 4, 30, '#ffffff', LITB);
             if (ch) cv.text(fit(cv, ch, 22, Math.min(SW - LX - 300, tright - LX - 96), LIT), LX + 96, by + 30, 22, '#cccccc', LIT);
             // top right, On phone: a QR code of the video's public link at this second
@@ -1511,6 +1648,8 @@ mgu.run({
                 });
                 cv.text(translate('On phone'), px - 42, by + 9, 24, '#ffffff', Object.assign({}, LIT, { align: 'right' }));
             }
+            // laid out from the right, so declared out of order: the knob goes through them as they read, left to right
+            cv.targets.splice(topAt, Infinity, ...cv.targets.slice(topAt).sort((p, q) => p.x - q.x));
             if (model.id && qrUntil > Date.now()) {
                 const url = 'https://youtu.be/' + model.id + (qrAt > 5000 ? '?t=' + Math.floor(qrAt / 1000) : ''), mod = 8;   // a fixed code while it is scanned
                 const n = QR.encode(url).length, side = (n + 8) * mod, cw = side + 520, chh = side + 60, qx0 = cx - cw / 2, qy0 = cy - chh / 2;
@@ -1526,9 +1665,15 @@ mgu.run({
             }
             // middle left, Close: the video ends and the list shows again (mirrors Quality / Zoom on the right)
             if (act) {
-                const kx = LX + 150;
+                const kx = LX + (pane ? 100 : 150);
                 ctl('ov:close', kx, cy, 42, closeVideo, (c) => xGlyph(cv, kx, cy, 15, c));
                 cv.text(translate('Close'), kx, cy + 76, 22, '#dddddd', { literal: true, align: 'center' });
+            }
+            // beside it, Repeat (pink while on): the video plays again from the start when it ends
+            if (model.id && live && canRepeat() && !pane) {   // (beside the pane: in the menu only)
+                const rx = LX + 330, on = repeatOn();
+                ctl('ov:repeat', rx, cy, 42, toggleRepeat, (c) => repeatGlyph(cv, rx, cy, on && c === '#ffffff' ? C.red : c));
+                cv.text(translate(on ? 'Repeat on' : 'Repeat'), rx, cy + 76, 22, on ? C.red : '#dddddd', { literal: true, align: 'center' });
             }
             // middle: -10 s, play / pause, +10 s (held: previous / next); preparing: the ring with the percentage
             let mid = null;
@@ -1561,14 +1706,14 @@ mgu.run({
                     cv.quad([[x - 1 * dir, cy - 29], [x + 9 * dir, cy - 21], [x - 1 * dir, cy - 13], [x - 1 * dir, cy - 29]], c);
                     cv.text('10', x, cy + 7, 18, c, { literal: true, font: 'bold', align: 'center' });
                 }, skipBtn(dir));
-                skip('ov:rw', cx - 210, -1);
+                skip('ov:rw', cx - (pane ? 180 : 210), -1);
                 ctl('ov:play', cx, cy, 58, () => model.toggle(), (c) => {
                     if (model.state === 'paused') tri(cv, cx + 5, cy, 46, c);
                     else { cv.roundRect(cx - 17, cy - 22, 12, 44, 3, c); cv.roundRect(cx + 5, cy - 22, 12, 44, 3, c); }
                 });
-                skip('ov:ff', cx + 210, 1);
+                skip('ov:ff', cx + (pane ? 180 : 210), 1);
                 // right: Video quality (a press takes the next one; the video starts again there) and zoom (fill crops)
-                const qv = String(settings.get('quality') || 'auto'), fl = settings.get('fill') !== false, qx = SW - 330, zx = SW - 150;
+                const qv = String(settings.get('quality') || 'auto'), fl = settings.get('fill') !== false, qx = SW - (pane ? 260 : 330), zx = SW - (pane ? 110 : 150);
                 ctl('ov:q', qx, cy, 42, () => { const q = QUALITIES[(QUALITIES.indexOf(qv) + 1) % QUALITIES.length]; settings.set('quality', q); model.quality(q); },
                     (c) => cv.text(qv === 'auto' ? translate('Auto') : qv + 'p', qx, cy + 8, 22, c, { literal: true, font: 'bold', align: 'center' }));
                 cv.text(translate('Quality'), qx, cy + 76, 22, '#dddddd', { literal: true, align: 'center' });
@@ -1627,8 +1772,260 @@ mgu.run({
                 cv.roundRect(hx, hy, tw, 64, 32, '#000000b0');
                 cv.text(t, hx + tw / 2, hy + 44, 34, '#ffffff', { literal: true, font: 'bold', align: 'center' });
             }
+            if (pane) drawPane(cv, SW, FW - SW, SH, tg, run, s);
             if (barT) barT();
             hmiIcons(cv);
+        }
+        // the side pane at x0, w wide: its title and a close button, then its lines from paneTop (Ask: YouTube's "Ask
+        // Gemini" line under them); the knob turned on it or a finger moving it scrolls it, a tap on an error asks again
+        const PANE_W = 500, PANE_LINE = 34;   // (of the 1600 the overlay has: the controls close up beside it)
+        let paneMemo = { k: null, lines: [], anchor: -1 }, paneAnchor = -1, keyArmed = null, paneFrame = 0, paneVis = { first: 0, end: 0 };
+        // the controller on a group of the pane not shown whole: scrolled to its first line
+        function paneReveal(key) {
+            const ls = paneMemo.lines, a = ls.findIndex((l) => l.g && l.g.key === key);
+            if (a < 0) return;
+            let b = a;
+            while (b + 1 < ls.length && ls[b + 1].g === ls[a].g) b++;
+            if (a < paneVis.first || b >= paneVis.end) { paneTop = a; dirty = true; }
+        }   // keyArmed: Remove key pressed once (its timer)
+        function drawPane(cv, x0, w, SH, tg, run, s) {
+            const id = model.id, ask = paneMode === 'ask';
+            if (!ask) model.loadNotes(id, 'comments');
+            else if (model.auth.state === 'signed_in') model.loadAsk(id);   // (free: YouTube's own suggested questions)
+            const a = ask && model.ask && model.ask.id === id ? model.ask : null, cm = !ask && model.notes && model.notes.id === id ? model.notes.comments : null;
+            cv.fillRect(x0, 0, w, SH, '#0f0f0ff4');
+            const head = ask ? (a && a.title) || 'Gemini' : translate('Comments') + (cm && cm.count ? '  ' + cm.count : '');
+            const hl = paragraph(cv, head, 24, w - 130).slice(0, 2);
+            hl.forEach((t, i) => cv.text(fit(cv, t, 24, w - 130, LIT), x0 + 24, (hl.length > 1 ? 42 : 58) + i * 32, 24, '#ffffff', LITB));
+            const kx = x0 + w - 50, kf = focusKey === 'ov:pclose';
+            cv.circle(kx, 50, 26, kf ? '#ffffff' : C.ph);
+            xGlyph(cv, kx, 50, 11, kf ? '#0f0f0f' : '#ffffff');
+            tg(kx - 32, 18, 64, 64, run(() => togglePane(paneMode)), 'ov:pclose', 32);
+            let y0 = 100;
+            const y1 = SH - (ask ? 70 : 16);
+            if (!ask) {   // the comments' order, YouTube's two pills (the one shown filled)
+                let px = x0 + 24;
+                [['top', 'Top'], ['new', 'Newest']].forEach(([k, label]) => {
+                    const t = translate(label), tw = cv.textWidth(t, 22, LIT) + 40, on = model.csort === k;
+                    if (focusKey === 'ov:sort:' + k) cv.strokeRoundRect(px - 5, 99, tw + 10, 54, 27, 3, '#ffffff');
+                    cv.roundRect(px, 104, tw, 44, 22, on ? '#f1f1f1' : '#3f3f3f');
+                    cv.text(t, px + tw / 2, 134, 22, on ? '#0f0f0f' : '#ffffff', { literal: true, align: 'center' });
+                    tg(px - 5, 99, tw + 10, 54, run(() => { if (model.sortComments(k)) paneTop = 0; }), 'ov:sort:' + k, 27);   // (the new list from its top)
+                    px += tw + 14;
+                });
+                y0 = 166;
+            }
+            if (ask) {   // "Ask Gemini", in YouTube's words (the account's language)
+                const f = a && a.foot.length ? a.foot : ['', 'Gemini'], t0 = f.length > 1 ? f[0] : '', t1 = f[f.length - 1];
+                const w0 = t0 ? cv.textWidth(t0, 22, LIT) : 0, tot = w0 + 32 + cv.textWidth(t1, 22, LITB), fx = x0 + Math.round((w - tot) / 2), fy = SH - 26;
+                cv.fillRect(x0 + 24, SH - 66, w - 48, 1, '#ffffff22');
+                if (t0) cv.text(t0, fx, fy, 22, C.dim, LIT);
+                sparkle(cv, fx + w0 + 13, fy - 8, 11, '#ffffff');
+                cv.text(t1, fx + w0 + 32, fy, 22, '#ffffff', LITB);
+            }
+            const lines = paneLines(cv, w - 60);
+            if (paneMemo.anchor !== paneAnchor) { paneAnchor = paneMemo.anchor; if (paneAnchor >= 0) paneTop = paneAnchor; }   // (a question asked: it and its answer in view)
+            let room = y1 - y0, last = lines.length;   // the last first line that still fills the pane
+            while (last > 0 && room - lines[last - 1].h >= 0) room -= lines[--last].h;
+            paneTop = Math.max(0, Math.min(paneTop, last));
+            // the lines that fit, then the groups they make (a card, a moment, a video, a chip): their place this frame
+            const vis = [], gs = [];
+            paneFrame++;
+            let end = paneTop;
+            for (let y = y0; end < lines.length && y + lines[end].h <= y1; y += lines[end++].h) vis.push([lines[end], y]);
+            paneVis = { first: paneTop, end };
+            vis.forEach(([l, y]) => {
+                const g = l.g;
+                if (!g) return;
+                if (g.f !== paneFrame) { g.f = paneFrame; g.ya = y; g.vn = 0; gs.push(g); }
+                g.yb = y + l.h; g.vn++;
+            });
+            const X = x0 + 24;
+            gs.forEach((g) => {
+                const gi = g.ind || 0;   // (a reply: indented under its comment)
+                if (g.card) cv.roundRect(x0 + 16 + gi, g.ya, w - 40 - gi, g.yb - g.ya, 16, gi ? '#1e1e1e' : C.ph);
+                if (g.key && !g.chip && focusKey === g.key) cv.strokeRoundRect(x0 + 12 + gi, g.ya - 2, w - 32 - gi, g.yb - g.ya + 4, 18, 3, '#ffffff');
+                if (g.thumb && g.vn === g.n) {   // a video card's picture, once the whole card shows (a picture is never cut)
+                    const th = model.thumbs[g.thumb];
+                    if (!th) model.wantThumb(g.thumb);
+                    const pid = th && cv.place ? slot(g.thumb, th) : null;
+                    if (pid) cv.picture(pid, X + 4, g.ya + 12, 144, 81, 10); else cv.roundRect(X + 4, g.ya + 12, 144, 81, 10, '#3f3f3f');
+                }
+            });
+            vis.forEach(([l, y]) => {
+                if (l.pill) {   // a suggested question (outlined, white while the controller is on it), the one asked (filled), Remove key
+                    const f = l.g && focusKey === l.g.key, tw = Math.max(cv.textWidth(l.t, 22, LIT), l.t2 ? cv.textWidth(l.t2, 22, LIT) : 0) + 44, px = x0 + w - 36 - tw, py = y + 6, ph = l.h - 12;
+                    if (f) cv.roundRect(px, py, tw, ph, Math.min(ph / 2, 25), '#ffffff');
+                    else if (l.pill === 'fill') cv.roundRect(px, py, tw, ph, Math.min(ph / 2, 25), '#3f3f3f');
+                    else cv.strokeRoundRect(px, py, tw, ph, Math.min(ph / 2, 25), 2, '#ffffffaa');
+                    const tc = f ? '#0f0f0f' : '#ffffff', tl = { literal: true, align: 'center' };
+                    if (l.t2) { cv.text(l.t, px + tw / 2, py + 33, 22, tc, tl); cv.text(l.t2, px + tw / 2, py + 63, 22, tc, tl); } else cv.text(l.t, px + tw / 2, py + ph / 2 + 8, 22, tc, tl);
+                    return;
+                }
+                if (l.av) {   // a comment's author: their picture, else a round initial (while it comes, or with none)
+                    const cx = X + l.avx, th = l.avp ? model.avatars[l.avp] : null;
+                    if (l.avp && !th) model.wantAvatar(l.avp);
+                    const pid = th && cv.place ? slot('av:' + l.avp, th) : null;
+                    if (pid) cv.picture(pid, cx - 17, y + 3, 34, 34, 17);
+                    else {
+                        cv.circle(cx, y + 20, 17, l.avc);
+                        cv.text(l.av, cx, y + 28, 20, '#ffffff', { literal: true, font: 'bold', align: 'center' });
+                    }
+                }
+                if (l.info) { cv.strokeRoundRect(X, y + 7, 22, 22, 11, 2, C.dim); cv.text('i', X + 11, y + 25, 16, C.dim, { literal: true, font: 'bold', align: 'center' }); }
+                if (l.ts) cv.text(l.ts, X, y + l.size + 4, l.size, C.red, LITB);
+                if (l.t) cv.text(l.t, X + (l.ind || 0), y + l.size + 4, l.size, l.c, l.b ? LITB : LIT);
+                if (l.rep) cv.text(l.rep, X + (l.ind || 0) + (l.t ? cv.textWidth(l.t, l.size, LIT) + 24 : 0), y + l.size + 4, l.size, '#3ea6ff', LITB);   // (a tap opens them)
+            });
+            if (last > 0) {   // where it is: a thin bar on the right
+                const th = y1 - y0, kh = Math.max(40, th * (lines.length - last) / lines.length);
+                cv.roundRect(x0 + w - 10, y0 + (th - kh) * paneTop / last, 4, kh, 2, '#ffffff55');
+            }
+            // the knob goes group to group: the nearest one above and below the shown lines are thin targets at the
+            // edges (focused or pressed, they scroll into view: onPageFocus), so turning walks the whole pane
+            const keyed = lines.some((l) => l.g && l.g.key), near = (from, to, step) => { for (let i = from; i !== to; i += step) if (lines[i].g && lines[i].g.key && gs.indexOf(lines[i].g) < 0) return lines[i].g.key; return null; };
+            const above = keyed && near(paneTop - 1, -1, -1), below = keyed && near(end, lines.length, 1);
+            if (above) tg(x0, y0, w, 8, run(() => paneReveal(above)), above, 0);
+            gs.forEach((g) => { if (g.key) tg(x0, g.ya, w, g.yb - g.ya, run(g.tap || (() => {})), g.key, 16); });   // (before the pane's own: a tap finds them first)
+            if (below) tg(x0, y1 - 8, w, 8, run(() => paneReveal(below)), below, 0);
+            const retry = ask ? a && a.error && a.error !== 'signin' && a.error !== 'noask' && (() => model.loadAsk(id, true)) : cm && cm.error && (() => model.loadNotes(id, 'comments', true));
+            tg(x0, y0, w, y1 - y0, run(() => { if (retry) retry(); }), 'ov:pane', 0, keyed ? undefined : (d) => { paneTop += d * 3; wake(); });
+            paneBody = { x0, y0, y1, s };
+        }
+        // Gemini's four-pointed star (the Ask button, the "Ask Gemini" line): two thin diamonds
+        function sparkle(cv, x, y, r, c) {
+            const q = r * 0.3;
+            cv.quad([[x, y - r], [x + q, y], [x, y + r], [x - q, y]], c);
+            cv.quad([[x - r, y], [x, y - q], [x + r, y], [x, y + q]], c);
+        }
+        // the pane's lines {t, size, c (colour), b (bold), ind (indent), h (height), g (its group: card, tap, key), pill,
+        // ts (a moment's time), av/avc (an initial), info}, wrapped to maxW; kept while nothing it shows changed
+        // (paragraph() measures every word). anchor: the last question asked's line (scrolled to once)
+        const SUM_ERR = { badkey: 'Gemini refused the key: paste a new one on the Phone remote page', quota: 'The Gemini key has no free quota left for now: try again later',
+            failed: 'Gemini could not sum up this video - tap to try again', noask: 'YouTube does not offer a summary for this video', offline: 'No connection - tap to try again' };
+        function paneLines(cv, maxW) {
+            const id = model.id, ask = paneMode === 'ask', signedIn = model.auth.state === 'signed_in';
+            const n = model.notes && model.notes.id === id ? model.notes : null, cm = n && n.comments, sm = n && n.summary;
+            const a = ask && model.ask && model.ask.id === id ? model.ask : null;
+            const key = JSON.stringify([paneMode, id, maxW, model.gemini, signedIn, !!keyArmed, ask
+                ? [a && [a.loading, a.error, a.note, a.chips, a.turns.map((t) => [t.q, t.loading, t.error, t.blocks.length])], sm && [sm.loading, sm.error, sm.text.length]]
+                : cm && [cm.loading, cm.error, cm.items.length, model.csort, model.replies && [model.replies.c, model.replies.loading, model.replies.error, model.replies.items.length]]]);
+            if (paneMemo.k === key) return paneMemo.lines;
+            const out = [];
+            let anchor = -1, gid = 0;   // gid: each group's own number in its key (a moment or a video can come twice)
+            const gap = (h) => out.push({ t: '', h: h || 14 });
+            const para = (text, size, c, o) => {
+                const ind = (o && o.ind) || 0;
+                paragraph(cv, text, size, maxW - ind).forEach((t, i) => out.push(Object.assign({ t: fit(cv, t, size, maxW - ind, LIT), size, c, h: Math.round(size * 1.4) }, o || {}, i && o && o.info ? { info: false } : {})));
+            };
+            const say = (k) => para(translate(k), 24, C.dim);
+            const pill = (t, g, kind) => {   // up to two lines (a question is read before it is asked)
+                const ls = paragraph(cv, t, 22, maxW - 80), two = ls.length > 1;
+                out.push({ t: fit(cv, ls[0] || t, 22, maxW - 80, LIT), t2: two ? fit(cv, ls.length > 2 ? ls[1] + ' …' : ls[1], 22, maxW - 80, LIT) : '', pill: kind || 'line', h: two ? 92 : 62, g: g && Object.assign({ chip: true }, g) });
+            };
+            // Gemini's text: paragraphs and "- " points, each a place the knob stops on (5 lines at most: a long answer
+            // is read turn by turn)
+            const text = (s) => s.split('\n').forEach((l) => {
+                if (!l.trim()) return gap();
+                const pt = /^\s*[-*] /.test(l), ls = paragraph(cv, l.replace(/^\s*[-*] /, '').replace(/\*\*/g, ''), 24, maxW - (pt ? 28 : 0));
+                let g = null;
+                ls.forEach((t, i) => {
+                    if (i % 5 === 0) g = { key: 'ov:t:' + gid++ };
+                    out.push({ t: (pt && !i ? '•  ' : '') + fit(cv, t, 24, maxW - (pt ? 28 : 0), LIT), ind: pt && i ? 28 : 0, size: 24, c: pt ? C.text : '#ffffff', h: 34, g });
+                });
+            });
+            const asked = (q) => { gap(6); anchor = out.length; pill(q, null, 'fill'); };
+            const answer = (bs) => bs.forEach((b) => {
+                if (b.videos) {   // suggested videos: a card each, a tap plays it
+                    return b.videos.forEach((v) => {   // its picture on the left (drawPane), title, channel, views and age
+                        const g = { card: true, tap: () => play(v.id, v), key: 'ov:vid:' + gid++ + ':' + v.id, thumb: v.id };   // (no list: the queue stays the one it came from)
+                        const TX = 160, tw = maxW - TX - 8, ls = [{ t: '', h: 12, g }];
+                        paragraph(cv, v.title || v.id, 22, tw).slice(0, 2).forEach((t) => ls.push({ t: fit(cv, t, 22, tw, LIT), size: 22, c: '#ffffff', b: true, ind: TX, h: 30, g }));
+                        const meta = [(Array.isArray(v.meta) ? v.meta : []).filter((s) => typeof s === 'string' && s).join(' • '), v.duration_s ? clock(v.duration_s * 1000) : ''].filter(Boolean).join('  ·  ');
+                        [v.channel, meta].forEach((s) => { if (s) ls.push({ t: fit(cv, s, 20, tw, LIT), size: 20, c: C.dim, ind: TX, h: 28, g }); });
+                        const hh = ls.reduce((n, l) => n + l.h, 0);
+                        ls.push({ t: '', h: Math.max(12, 105 - hh), g });   // (the picture's 81 px and its margins)
+                        g.n = ls.length;
+                        out.push(...ls); gap(10);
+                    });
+                }
+                if (typeof b.ms !== 'number') return text(b.text), gap(8);
+                // a moment of the video: its time (pink), a tap goes there
+                const g = { tap: () => model.seekTo(b.ms), key: 'ov:seek:' + gid++ + ':' + b.ms }, ts = b.ts || clock(b.ms), tw = cv.textWidth(ts, 24, LITB) + 14;
+                paragraph(cv, b.text.replace(/\*\*/g, ''), 24, maxW - tw).forEach((t, i) => out.push({ t: fit(cv, t, 24, maxW - tw, LIT), ts: i ? '' : ts, size: 24, c: C.text, ind: tw, h: 34, g }));
+                gap(12);
+            });
+            if (ask) {
+                const own = model.can('ask') && signedIn && !(a && (a.error === 'signin' || a.error === 'noask'));
+                if (own) {   // YouTube's Ask: its warning, the questions asked and their answers, then its suggested questions
+                    if (!a || a.loading) say('Gemini is watching the video...');
+                    else if (a.error) say(SUM_ERR[a.error] || SUM_ERR.offline);
+                    else {
+                        if (a.note) para(a.note, 20, C.dim, { ind: 32, info: true });
+                        a.turns.forEach((t) => {
+                            asked(t.q);
+                            if (t.loading) say('Gemini is watching the video...');
+                            else if (t.error) say(t.error === 'offline' ? SUM_ERR.offline : 'Gemini could not answer - ask again');
+                            else answer(t.blocks);
+                        });
+                        gap(6);
+                        a.chips.slice(0, a.turns.length ? 3 : 5).forEach((q, i) => pill(q, { tap: () => model.askChip(i), key: 'ov:chip:' + i }));
+                    }
+                } else {   // no account (or no Ask for this video): the summary on the user's own Gemini key, if any
+                    if (a && a.error === 'noask') say(SUM_ERR.noask);
+                    if (!model.gemini || !model.can('summary')) { if (!(a && a.error === 'noask')) say('Sign in to YouTube (in the menu) and Gemini sums up each video here, as in the YouTube app. Without an account: a free Gemini API key (aistudio.google.com/apikey) pasted on the Phone remote page.'); }
+                    else {
+                        const q = translate('Summarize the video');
+                        if (sm) {
+                            asked(q);
+                            if (sm.loading) say('Gemini is watching the video...');
+                            else if (sm.error) say(SUM_ERR[sm.error] || SUM_ERR.failed);
+                            else text(sm.text);
+                        }
+                        gap(6);
+                        if (!sm || (sm.error && sm.error !== 'nokey' && sm.error !== 'noask')) pill(q, { tap: () => model.loadNotes(id, 'summary', true), key: 'ov:chip:sum' });
+                        // Remove key (a key is the user's own: the car forgets it), pressed twice
+                        pill(translate(keyArmed ? 'Press again to remove' : 'Remove key'), { tap: () => {
+                            const armed = !!keyArmed;
+                            clearTimeout(keyArmed);
+                            if (armed) { keyArmed = null; model.removeGeminiKey(); return; }
+                            const t = keyArmed = setTimeout(() => { if (keyArmed === t) { keyArmed = null; dirty = true; } }, 5000);
+                        }, key: 'ov:pkey' });
+                    }
+                }
+            } else if (!cm || cm.loading) say('Loading comments...');
+            else if (cm.error) say('The comments could not be loaded - tap to try again');
+            else if (!cm.items.length) say('No comments');
+            else cm.items.forEach((x, n) => {   // a card each; a tap on one with replies opens them under it (again: closes them)
+                const rs = model.replies, open = !!x.i && !!rs && rs.id === id && rs.c === x.i;
+                if (open) anchor = out.length;   // (opened: it goes to the top, its replies under it in view)
+                const g = card(x, 'ov:cm:' + n, 0, x.i && x.r && x.r !== '0' ? () => model.openReplies(x.i) : null);
+                if (!open) return;
+                if (rs.loading || rs.error) {   // in its card: a tap there asks again (none: closes)
+                    out.pop();
+                    para(translate(rs.loading ? 'Loading replies...' : rs.error === 'none' ? 'No replies' : 'The replies could not be loaded - tap to try again'), 22, C.dim, { ind: 56, g });
+                    out.push({ t: '', h: 10, g }); gap(12);
+                }
+                else rs.items.forEach((y, k) => card(y, 'ov:rp:' + n + ':' + k, 40, () => model.openReplies(x.i)));
+            });
+            // a comment (or a reply, ind px in): the author's picture or initial, name and when, the text, likes (replies)
+            function card(x, key, ind, tap) {
+                const g = { card: true, key, ind, tap }, IN = 16 + ind, name = x.a.replace(/^@/, '');
+                let hue = 0;
+                for (const ch of name) hue = (hue * 31 + ch.charCodeAt(0)) >>> 0;
+                const ini = (Array.from(name).find((ch) => /[0-9]/.test(ch) || ch.toLowerCase() !== ch.toUpperCase()) || name.charAt(0) || '?').toUpperCase();   // (Node 8: no \p{L})
+                out.push({ t: '', h: 12, g });
+                out.push({ t: fit(cv, x.a + (x.w ? '  ·  ' + x.w : ''), 20, maxW - IN - 64, LIT), size: 20, c: C.dim, b: true, ind: IN + 46, h: 40, g, av: ini, avc: HUES[hue % HUES.length], avx: IN + 18, avp: x.p || '' });
+                const ls = [];
+                x.t.split('\n').forEach((p) => { if (p.trim()) paragraph(cv, p, 22, maxW - IN - 16).forEach((t) => ls.push(t)); });
+                ls.slice(0, 8).forEach((t, i) => out.push({ t: fit(cv, i === 7 && ls.length > 8 ? t + ' …' : t, 22, maxW - IN - 16, LIT), size: 22, c: '#ffffff', ind: IN, h: 31, g }));
+                const likes = x.l && x.l !== '0' ? message('{count} likes', { count: x.l }) : '', reps = !ind && x.r && x.r !== '0' ? message('{count} replies', { count: x.r }) : '';
+                if (likes || reps) out.push({ t: likes, rep: reps, size: 20, c: C.dim, ind: IN, h: 36, g });
+                out.push({ t: '', h: 10, g }); gap(12);
+                return g;
+            }
+            paneMemo = { k: key, lines: out, anchor };
+            return out;
         }
         // the HMI's home and back arrow column: its taps stay the HMI's, but no black hole over the video;
         // the same two icons where the HMI has them (screen px), on the scrim
@@ -1651,7 +2048,7 @@ mgu.run({
             if (!focusKey || !cv.own || !ctx.focus) return;
             const ks = cv.targets.map((x) => x.key), ask = fresh && /^(risk|logs|clock)$/.test(mode) && ks.indexOf(SAFE[mode]) >= 0;
             if (!ks.length || (ks.indexOf(focusKey) >= 0 && !ask)) return;
-            const k = [SAFE[mode], backKey[mode]].find((x) => x && ks.indexOf(x) >= 0)
+            const k = [/^ov:(chip|seek|vid|t|cm|rp|sort):|^ov:pkey$/.test(focusKey) && 'ov:pane', SAFE[mode], backKey[mode]].find((x) => x && ks.indexOf(x) >= 0)
                 || ks.find((x) => !/^rail:|:[<>]$|^risk:ok$|^logs:send$/.test(x)) || (ks.indexOf('rail:' + railSel()) >= 0 ? 'rail:' + railSel() : ks[0]);
             focusKey = k;
             setImmediate(() => ctx.focus(k));
@@ -1692,7 +2089,7 @@ mgu.run({
         }
         // 46Wen: the service only while RideTube is used (ondemand.js)
         const onDemand = require('./ondemand')({ ui, model, ctl, log });
-        ctx.loop('VIEW', 10, render);
+        viewLoop = ctx.loop('VIEW', 10, render);
         // the Language setting changed (or, on Auto, the car's language): the new catalog, hello again with its lang and
         // region (feeds, search and related come in it), the page shown asks again, every text drawn or sent again
         function relang() {

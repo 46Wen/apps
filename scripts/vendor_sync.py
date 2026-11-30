@@ -86,11 +86,16 @@ def redline_no_hud(app_dir):
     rep("tyres.handlers(), torqueWatch, powerLog.handlers(), call.handlers()]",
         "tyres.handlers(), torqueWatch, powerLog.handlers()].concat(HUD ? [call.handlers()] : [])")
     rep("const call = Call.start({ log });", "const call = HUD ? Call.start({ log }) : null;")
-    rep("G.frame(cv, t, ['Tach', 'Shift log', 'Learned', 'HUD looks'], page,",
-        "G.frame(cv, t, ['Tach', 'Shift log', 'Learned'].concat(HUD ? ['HUD looks'] : []), page,")
+    # Redline 2.1+: the shift timing pages come after HUD looks (page 3), so page 3 is skipped and the tabs shift
+    rep("G.frame(cv, t, ['Tach', 'Shift log', 'Learned', 'HUD looks'].concat(ShiftPages.PAGES), page,",
+        "G.frame(cv, t, ['Tach', 'Shift log', 'Learned'].concat(HUD ? ['HUD looks'] : [], ShiftPages.PAGES), HUD || page < 3 ? page : page - 1,")
     rep("        let nav = null;\n        try {", "        let nav = null;\n        if (HUD) try {")
     rep("        hud = Hud.start(ctx, {", "        if (HUD) hud = Hud.start(ctx, {")
-    rep("        const PAGES = 4;", "        const PAGES = HUD ? 4 : 3;")
+    rep("const flip = () => { page = (page + 1) % PAGES; return render(); };",
+        "const flip = () => { page = (page + 1) % PAGES; if (!HUD && page === 3) page = 4 % PAGES; return render(); };")
+    rep("const flipBack = () => { page = (page + PAGES - 1) % PAGES; return render(); };",
+        "const flipBack = () => { page = (page + PAGES - 1) % PAGES; if (!HUD && page === 3) page = 2; return render(); };")
+    rep("ctx.onTab((i) => { if (i !== page", "ctx.onTab((i) => { if (!HUD && i >= 3) i += 1; if (i !== page")
     # 46Wen: nothing of Redline's own runs while its screen is not shown (the launch timer was 10 looks a second
     # for as long as the app stayed up, which on this unit is until the next restart)
     rep("        const launchIdle = setInterval(() => { if (!car.data().demo) launch.idle(Date.now()); }, 100);\n"
@@ -111,6 +116,9 @@ def redline_no_hud(app_dir):
                   'de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager']:
         a['signals'].pop(iface, None)
     a['description'] = a['description'].split('; HUD by')[0] + ' (46Wen: without the HUD output; idle when not shown)'
+    # 46Wen: not started with the head unit. Autostart was for the HUD; without it Redline only waited in memory
+    # (a whole Node process) until its tile was opened. Now it starts when opened, as Draggy and Dyno do.
+    a['autostart'] = False
     mark_version(a, 1)
     keep = {'hudLead', 'hudTempUnit', 'hudTorqueUnit', 'hudPowerUnit', 'hudBoostUnit', 'hudFuelUnit', 'hudTyreUnit'}
     for st in a['settings']:
@@ -129,6 +137,7 @@ WHILE_SHOWN = (
     "function whileShown(ui, name, fn, ms) {\n"
     "    let t = null;\n"
     "    const set = (on) => { if (on && !t) t = setInterval(fn, ms); else if (!on && t) { clearInterval(t); t = null; } };\n"
+    "    if (!ui || typeof ui.onVisible !== 'function') return set(true);\n"
     "    ui.onVisible((n, on) => { if (n === name) set(on); });\n"
     "    try { set(ui.isVisible(name)); } catch (e) { set(true); }\n"
     "}")
@@ -245,10 +254,11 @@ def ridetube_on_demand(app_dir):
         subprocess.run(['node', '--check', p], check=True)
 
     edit('main.js', [
-        ("        ctx.loop('VIEW', 10, render);",
+        # RideTube 0.7: the loop is kept in viewLoop
+        ("        viewLoop = ctx.loop('VIEW', 10, render);",
          "        // 46Wen: the service only while RideTube is used (ondemand.js)\n"
          "        const onDemand = require('./ondemand')({ ui, model, ctl, log });\n"
-         "        ctx.loop('VIEW', 10, render);"),
+         "        viewLoop = ctx.loop('VIEW', 10, render);"),
         ("                drawVolume(cv);\n                last = cv;",
          "                onDemand.draw(cv, { mode, focus: focusKey, MID, W, H, C });\n                drawVolume(cv);\n                last = cv;"),
     ])
@@ -552,6 +562,15 @@ def main():
             except Exception as e:
                 summary['failed'].append('%s: %s' % (t['id'], e))
         open(SOURCES, 'w', encoding='utf-8').write(json.dumps(src, indent=2, ensure_ascii=False) + '\n')
+        # the apps are patched before the tools are updated: RideTube asks again for the service as it is now
+        rt = os.path.join(ROOT, 'vendor', 'ridetube', 'apps', 'jap_ridetube', 'app.json')
+        tc = os.path.join(ROOT, 'tools-prebuilt', 'jap-ridetube-d', 'component.json')
+        if os.path.exists(rt) and os.path.exists(tc):
+            a = json.load(open(rt, encoding='utf-8'))
+            want = json.load(open(tc, encoding='utf-8'))['version']
+            if a.get('requires', {}).get('jap-ridetube-d') != want:
+                a.setdefault('requires', {})['jap-ridetube-d'] = want
+                open(rt, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
     try:
         _, summary['problems'] = check(work)
     except Exception as e:

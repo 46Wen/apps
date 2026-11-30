@@ -120,6 +120,37 @@ test('unchanged frames: not sent again, but one a second (the renderer hides an 
     } finally { t.end(); }
 });
 
+test('what slows ctx.loop down on a still page (loop.js): changes counted, the keepalive is none; input wakes it', async () => {
+    const t = await setup(), c = t.c;
+    let wakes = 0;
+    t.d.onWake(() => { wakes++; });
+    try {
+        page(t.d, 10); await sleep(SHOW_WAIT);           // (shown: the next frame goes out for sure, a change)
+        page(t.d, 10); await sleep(20);
+        const n = t.d.changes;
+        page(t.d, 10); await sleep(20);
+        assert.strictEqual(t.d.changes, n, 'the same page again: no change');
+        await sleep(1100);
+        const f = c.frames.length;
+        page(t.d, 10); await sleep(20);
+        assert.strictEqual(c.frames.length, f + 1, 'the keepalive resend went out');
+        assert.strictEqual(t.d.changes, n, 'and is no change');
+        page(t.d, 30); await sleep(20);
+        assert.strictEqual(t.d.changes, n + 1, 'a changed page');
+        assert.strictEqual(wakes, 0, 'frames alone wake nothing');
+        c.send(X_CCU, ccu(5, 0, 0)); await sleep(30);
+        assert.strictEqual(wakes, 1, 'the controller turned');
+        c.send(X_CCU, ccu(5, 0, 0)); await sleep(30);
+        assert.strictEqual(wakes, 1, 'the same controller state again is no input');
+        c.send(X_CCU, ccu(5, 1, 0)); await sleep(30);
+        assert.strictEqual(wakes, 2, 'pressed');
+        c.send(TOUCH, touch(1, 800, 300)); c.send(TOUCH, touch(3, 800, 300)); await sleep(30);
+        assert.strictEqual(wakes, 4, 'a touch down and up');
+        t.d.scrollPage(10); t.d.pointerMove(1, 1);
+        assert.strictEqual(wakes, 6, 'ctx.scroll and ctx.pointer (the touchpad)');
+    } finally { t.end(); }
+});
+
 test('a sheet\'s press, back and touch target that throw: logged, the app runs on', async () => {
     const t = await setup(), c = t.c;
     try {
@@ -369,6 +400,10 @@ test('ru plurals: one, few, many (11-14 many), the catalog\'s three forms; Engli
         assert.ok(i18n.setLanguage('zh-CN'));
         assert.deepStrictEqual([1, 5].map((n) => i18n.plural(n, '{count} channel', '{count} channels')), ['{count} 个频道', '{count} 个频道'], 'zh-CN: its one form for every count');
         assert.strictEqual(i18n.t('Home'), '首页');
+        assert.ok(i18n.setLanguage('ko'));
+        assert.deepStrictEqual([1, 5].map((n) => i18n.plural(n, '{count} channel', '{count} channels')), ['채널 {count}개', '채널 {count}개'], 'ko: its one form for every count');
+        assert.strictEqual(i18n.t('Home'), '홈');
+        assert.ok(i18n.setLanguage('zh-CN'));
         assert.strictEqual(i18n.setLanguage('xx'), false, 'an unknown language: nothing changes');
         assert.strictEqual(i18n.getLanguage(), 'zh-CN');
     } finally { i18n.setLanguage('en'); }
@@ -403,7 +438,7 @@ test('ru.json: every character draws from the Cyrillic atlases (label, bold, lig
 
 // the Latin catalogs (fr, nl, de, es, it, pt): complete like ru.json, the same {placeholders}, two plural forms, every
 // letter in the atlases an English package draws with
-const LATIN = fs.readdirSync(path.join(__dirname, '..', 'runtime', 'locales')).map((f) => f.replace(/\.json$/, '')).filter((t) => /^[a-z]{2}$/.test(t) && t !== 'ru');
+const LATIN = fs.readdirSync(path.join(__dirname, '..', 'runtime', 'locales')).map((f) => f.replace(/\.json$/, '')).filter((t) => /^[a-z]{2}$/.test(t) && t !== 'ru' && t !== 'ko');
 test('every catalog is offered in the Language setting', () => {
     const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'apps', 'jap_ridetube', 'app.json'), 'utf8'));
     const offered = spec.settings.find((s) => s.key === 'language').options.map((o) => o[0]);
@@ -429,6 +464,87 @@ LATIN.forEach((tag) => test(tag + '.json: complete, the same placeholders, two p
         assert.deepStrictEqual(lost, [], fam + ' ' + size + ': no glyph for ' + lost.join(' '));
     });
 }));
+
+// ko.json: complete like the others, one form for every count (as zh-CN), and every character in the Korean atlas
+// (kit/localization/fonts/korean.json: Noto Sans CJK KR, the 2,350 KS X 1001 syllables), which fonts.get picks for Hangul
+const KO = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'runtime', 'locales', 'ko.json'), 'utf8'));
+test('ko.json: complete, the same placeholders, one plural form, Korean', () => {
+    const gone = Object.keys(KO).filter((k) => k.split('|').some((part) => RT_SOURCES.indexOf(part) < 0));
+    assert.deepStrictEqual(gone, [], 'keys no source has');
+    const missing = rideTubeStrings().filter((x) => !BRAND.test(x) && !Object.prototype.hasOwnProperty.call(KO, x));
+    assert.deepStrictEqual(missing, [], 'strings without a Korean row');
+    const ph = (x) => (x.match(/\{\w+\}/g) || []).sort().join();
+    Object.keys(KO).forEach((k) => {
+        assert.ok(typeof KO[k] === 'string' && KO[k].trim(), 'a value: ' + k);
+        assert.ok(KO[k].indexOf('|') < 0, 'one form: ' + k);
+        assert.strictEqual(ph(KO[k]), ph(k.split('|')[0]), 'the same {placeholders}: ' + k);
+    });
+    assert.ok(Object.keys(KO).filter((k) => /[\uac00-\ud7a3]/.test(KO[k])).length > Object.keys(KO).length * 0.9, 'mostly Korean');
+});
+test('a tall atlas (the Korean one) goes to the GPU in pieces of at most 512 rows, and draws the same', () => {
+    // mgu-render keeps every app's atlases in one shared texture (two 1024 x 4096 columns): the Korean atlas sent
+    // whole (2976 rows) found no room beside the others and every Hangul line was blank on the car
+    const os = require('os'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rt-pieces-')), kit = path.join(__dirname, '..', 'runtime');
+    fs.mkdirSync(path.join(dir, 'fonts'));
+    fs.readdirSync(kit).filter((f) => f.endsWith('.js') || f.endsWith('.json')).forEach((f) => fs.copyFileSync(path.join(kit, f), path.join(dir, f)));
+    fs.readdirSync(path.join(kit, 'fonts')).filter((f) => f.endsWith('.json')).forEach((f) => fs.copyFileSync(path.join(kit, 'fonts', f), path.join(dir, 'fonts', f)));
+    fs.copyFileSync(path.join(__dirname, '..', 'localization', 'fonts', 'korean.json'), path.join(dir, 'fonts', 'korean.json'));
+    fs.mkdirSync(path.join(dir, 'locales'));fs.readdirSync(path.join(kit, 'locales')).forEach((f) => fs.copyFileSync(path.join(kit, 'locales', f), path.join(dir, 'locales', f)));
+    try {
+        const fonts = require(path.join(dir, 'fonts.js')), R = require(path.join(dir, 'record.js')), { Canvas } = require(path.join(dir, 'canvas.js'));
+        const title = '자식이 잘 되는 집 확실히 엄마가 달라 37:25', f = fonts.get('label', 24, title);
+        assert.strictEqual(f.family, 'korean');assert(f.atlasH > fonts.PIECE_H, 'the atlas is tall: ' + f.atlasH);
+        const r = new R.Recorder(400, 60);r.text(title, 10, 40, 24, '#ffffff', { literal: true });
+        const used = Array.from(r.atlases).map((id) => R.atlasById(id));
+        assert(used.length >= 1 && used.every((a) => a && a.atlasH <= fonts.PIECE_H && a.alpha.length === a.atlasW * a.atlasH), 'pieces only: ' + used.map((a) => a && a.atlasH).join(','));
+        assert(used.every((a) => a !== f), 'never the whole atlas');
+        // the same pixels as drawing with the whole atlas (the software path)
+        const a = R.play(r.words(), new Canvas(400, 60)), b = new Canvas(400, 60);
+        let pen = 10;const sc = 24 / f.size;
+        for (const ch of title) { const g = fonts.glyph(f, ch); if (!g) continue; if (g[2] && g[3]) b._blit(f, g[0], g[1], g[2], g[3], pen + g[4] * sc, 40 + g[5] * sc, sc, [255, 255, 255, 255]); pen += g[6] * sc; }
+        let lit = 0, diff = 0;for (let i = 3; i < a.d.length; i += 4) { if (a.d[i]) lit++; if (Math.abs(a.d[i] - b.d[i]) > 8) diff++; }
+        assert(lit > 500, 'drawn: ' + lit);assert(diff < lit * 0.02, 'the same pixels: ' + diff + ' of ' + lit);
+        // a short atlas stays whole
+        const lat = fonts.get('label', 24, 'Home');assert.strictEqual(fonts.piece(lat, lat.glyphs[72]), lat);
+        // every kit atlas of SPLIT_OVER rows or less (all the Latin and Cyrillic ones) reaches the GPU whole, as before
+        fs.readdirSync(path.join(dir, 'fonts')).filter((x) => x.endsWith('.json') && x !== 'korean.json').forEach((x) => {
+            const d = JSON.parse(fs.readFileSync(path.join(dir, 'fonts', x), 'utf8'));
+            (d.sizes || [d]).filter((z) => z.glyphs && z.atlasH <= fonts.SPLIT_OVER).forEach((z) => {
+                const g = Object.keys(z.glyphs).map((k) => z.glyphs[k]).find((q) => q[2] && q[3]);
+                if (g) assert.strictEqual(fonts.piece(z, g), z, x + ' ' + z.atlasH + ' rows: whole');
+            });
+        });
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('ko.json: every character is in the Korean atlas a build ships, which fonts.get picks for Hangul', () => {
+    const atlas = require('../localization/fonts/korean.json');
+    const sizes = atlas.sizes.filter((x) => x.atlasH <= 4096);
+    assert.ok(sizes.length, 'a size mgu-render accepts');
+    const text = Object.values(KO).join('') + '한국어' + '뉴진스 하입보이 뮤직비디오';   // a Korean title draws too
+    sizes.forEach((x) => {
+        const lost = Array.from(new Set(Array.from(text))).filter((ch) => ch.trim() && !x.glyphs[ch.codePointAt(0)]);
+        assert.deepStrictEqual(lost, [], x.size + ' px: no glyph for ' + lost.join(' '));
+    });
+    // laid out as a build ships it (kit/fonts/korean.json next to cjk.json, build.py): Hangul text picks it, Chinese
+    // and Latin keep theirs
+    const os = require('os'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rt-ko-'));
+    fs.copyFileSync(path.join(__dirname, '..', 'runtime', 'fonts.js'), path.join(dir, 'fonts.js'));
+    fs.mkdirSync(path.join(dir, 'fonts'));
+    const runtimeFonts = path.join(__dirname, '..', 'runtime', 'fonts');
+    fs.readdirSync(runtimeFonts).filter((f) => f.endsWith('.json')).forEach((f) => fs.copyFileSync(path.join(runtimeFonts, f), path.join(dir, 'fonts', f)));
+    fs.copyFileSync(path.join(__dirname, '..', 'localization', 'fonts', 'korean.json'), path.join(dir, 'fonts', 'korean.json'));
+    try {
+        const fonts = require(path.join(dir, 'fonts.js'));
+        [['label', 18], ['label', 24], ['bold', 32], ['light', 32], ['num', 40]].forEach(([fam, size]) => {
+            const f = fonts.get(fam, size, '홈');
+            assert.strictEqual(f.family, 'korean', fam + ' ' + size);
+            assert.ok(Array.from('홈 구독 나중에 볼 동영상').every((ch) => fonts.glyph(f, ch)), fam + ' ' + size);
+        });
+        assert.strictEqual(fonts.get('label', 24, '首页').family, 'cjk');
+        assert.strictEqual(fonts.get('label', 24, 'Home').family, 'label');
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
 
 test('the built package (dist/jap_ridetube): the car\'s ru_RU table has the menu and settings in Russian, en_GB as before', () => {
     const dir = path.join(__dirname, '..', '..', 'dist', 'jap_ridetube', 'rhmiData', 'strings');

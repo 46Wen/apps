@@ -42,6 +42,7 @@ button:disabled{opacity:.5}
     <p id="msg" role="status"></p>
   </form>
   <p class="hint" data-t="A link plays on the car. Words search on the car. The car decides what it can show while driving.">A link plays on the car. Words search on the car. The car decides what it can show while driving.</p>
+  <p class="hint" data-t="Video summaries come with the YouTube account. Without one, a Gemini API key pasted here turns them on (free at aistudio.google.com/apikey).">Video summaries come with the YouTube account. Without one, a Gemini API key pasted here turns them on (free at aistudio.google.com/apikey).</p>
 </div>
 <p id="locked" hidden data-t="Scan the code on the car's screen again (RideTube, Phone remote). The phone must be on the car's Wi-Fi hotspot.">Scan the code on the car's screen again (RideTube, Phone remote). The phone must be on the car's Wi-Fi hotspot.</p>
 </main>
@@ -105,7 +106,7 @@ $('form').onsubmit = function (ev) {
   $('send').disabled = true;
   say('');
   api('POST', '/api/send', { text: v }).then(function (j) {
-    say(j.did === 'play' ? T('Sent: the car plays it') : T('Sent: the car shows the results'));
+    say(j.did === 'play' ? T('Sent: the car plays it') : j.did === 'gemini_key' ? T('Gemini key saved on the car') : T('Sent: the car shows the results'));
     $('text').value = '';
     setTimeout(status, 1500);
   }, function (e) { if (e.message) { say(T(e.message), true); } }).then(function () { $('send').disabled = false; });

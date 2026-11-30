@@ -2,6 +2,22 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Nov 30 2026
+
+- **DPF Monitor removed** (`vendor/namelsmissing`, its Store entry and its mentions). The Music wave, Music level and
+  Audio probe were already out (Nov 28); uninstall them in the Store if they are still on the unit.
+- **Third-party updates, with our changes applied again:** Maps on cluster 0.6.20 with **cluster-render 0.8.18** and
+  **Waze on Cluster 0.14.23** (their authors' CPU, memory and latency work: #304, #310, uploads paced from the start,
+  DCSM heartbeats on iDrive 7, a monotonic clock in the packet queue), Redline 2.1.501 (2.1.5), Draggy 2.7.801 (2.7.8),
+  Dyno 1.6.11, Ambient config 2.8.506 (2.8.5, the Animation pace kept), RideTube 0.7.1 (0.7.0) with its service
+  0.5.901 (0.5.9: reconnects when the car says the sound is already connected; started only when RideTube is opened,
+  as before). Our patches for Redline (it now has shift timing pages after HUD looks) and RideTube were fitted to the
+  new code.
+- **Lighter for CarPlay:** Redline no longer starts with the head unit (without a HUD it only sat in memory as a whole
+  Node process until opened); it starts when its tile is opened, like Draggy and Dyno. M Cluster 0.2.3 and Cluster
+  Themes 0.22.4 carry cluster-render's new client (one buffer per frame instead of two, less garbage for Node) and ask
+  for cluster-render 0.8.18.
+
 ## Nov 28 2026
 
 - **Music wave removed (Ambient config 2.7.2706; Music level, Audio probe app and tool gone).** In the car the beats did not drive the lights, and they cannot: every colour goes through the head unit's diagnostic gateway to the body module, one write at a time, about 200 ms each, one per light bus, so the lights take about 2.5 colours a second at most, with 0.2 to 0.4 s of delay; no software path is faster. Not worth the load, as the owner decided. Ambient config keeps the Animation pace (patch `ambient_pace`, PATCH_REV 6; `ambient_music`, `music.js` and `tools/test_ambient_music.js` are gone), no longer requires Music level nor listens to the media state, and a look saved as Music wave becomes the Colour wave. `apps/audio_probe`, `native/mgu-audio-probe` and `native/mgu-audio-level` are out of the repository and of `mgu-repo.json`: uninstall them in the Store.

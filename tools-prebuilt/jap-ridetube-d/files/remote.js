@@ -18,9 +18,9 @@
  *   {"ev":"remote_do","do":"search","q"} or {"ev":"remote_do","do":"play","id"}: the app carries it out itself.
  *
  * remote.sock (the child is its only client): JSON lines, at most 4 KiB each.
- *   child -> root: {"rid":n,"cmd":"search","q"} | {"rid":n,"cmd":"play","id"} | {"rid":n,"cmd":"status"}
+ *   child -> root: {"rid":n,"cmd":"search","q"} | {"rid":n,"cmd":"play","id"} | {"rid":n,"cmd":"status"} | {"rid":n,"cmd":"gemini_key","key"}
  *   root -> child: {"rid":n,"ok":true} | {"rid":n,"error"} | {"rid":n,"status":{state,id,title,elapsed,total}}
- *   Those three only: root checks the id (ID_RE) and the query again, and nothing else reaches it (never ctl.sock's
+ *   Those four only: root checks the id (ID_RE) and the query again, and nothing else reaches it (never ctl.sock's
  *   commands: auth, sign_out, feed, positions, send_logs...).
  *
  * The child: `node remote.js serve` as the web uid (no groups, env {}, cwd /), exits when its stdin closes.
@@ -30,7 +30,7 @@
  *   GET / is the page (remote.html, no external assets). With "Authorization: Bearer <token>" (constant-time compare):
  *     GET  /api/status          {state, id, title, elapsed, total}
  *     POST /api/send {"text"}   JSON only, 16 KiB at most: a YouTube video link -> play its id; another link -> 400;
- *                               any other text -> a search (at most 200 characters)
+ *                               a Gemini API key (AIza...) -> saved for the video summary; any other text -> a search (at most 200 characters)
  *   The right token always passes. An address with 10 wrong tokens gets 429 for anything else until the remote is
  *   turned off (the next one has a new token anyway). Root refuses a phone action less than 1 s after the last one.
  *   Every word the phone shows is an English key of remote-strings.json, shown in the page's language.
@@ -54,9 +54,10 @@ const TAG = 'jap-ridetube-d-remote';
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;   // ytd.js's ID_RE (root checks again with that one)
 const TOKEN_RE = /^Bearer ([0-9a-f]{32})$/;
 const IFACE_RE = /^[A-Za-z0-9_.-]{1,15}$/;
+const GEMINI_KEY_RE = /^AIza[0-9A-Za-z_-]{35}$/;   // a Gemini API key pasted on the phone: saved for the video summary, never searched
 const Q_MAX = 200, TEXT_MAX = 2048, BODY_MAX = 16 * 1024, LINE_MAX = 4096, FAIL_MAX = 10;
 const ASK_MS = 5000;
-const LANGS = ['en', 'fr', 'nl', 'de', 'es', 'it', 'pt', 'ru', 'zh-CN'];   // RideTube's languages (the app's catalogs)
+const LANGS = ['en', 'fr', 'nl', 'de', 'es', 'it', 'pt', 'ru', 'zh-CN', 'ko'];   // RideTube's languages (the app's catalogs)
 // the hosts a pasted link may name, and the paths that carry a video id
 const HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be', 'www.youtube-nocookie.com', 'youtube-nocookie.com'];
 const ID_PATHS = ['shorts', 'live', 'embed', 'v'];
@@ -288,7 +289,7 @@ Remote.prototype.onPhone = function (r, c) {
     c.on('error', () => { /* close follows */ });
     c.on('close', () => { if (r.client === c) r.client = null; });
 };
-// the allowlist: search, play, status, nothing else
+// the allowlist: search, play, status, gemini_key (saved by the daemon, hooks.geminiKey), nothing else
 Remote.prototype.onLine = function (r, c, line) {
     let m = null;
     try { m = JSON.parse(line); } catch (e) { /* bad: answered below */ }
@@ -303,6 +304,15 @@ Remote.prototype.onLine = function (r, c, line) {
     }
     case 'play':
         return typeof m.id === 'string' && idRe.test(m.id) ? this.act(r, reply, { ev: 'remote_do', do: 'play', id: m.id }) : reply({ error: 'That link is not a YouTube video' });
+    case 'gemini_key': {
+        if (typeof m.key !== 'string' || !GEMINI_KEY_RE.test(m.key) || !this.h.geminiKey) return reply({ error: 'Not allowed' });
+        const now = Date.now();
+        if (now - r.acted < this.o.remoteActMs) return reply({ error: 'Too fast: wait a moment' });
+        r.acted = now;
+        this.h.log('remote: phone gemini key');   // (never the key)
+        this.touch(r);
+        return this.h.geminiKey(m.key) ? reply({ ok: true }) : reply({ error: 'The car could not save the key' });
+    }
     case 'status': {
         const s = this.h.status();
         return reply({ status: { state: s.state, id: s.id || null, title: s.title || null, elapsed: s.elapsed || 0, total: s.total || 0 } });
@@ -483,6 +493,12 @@ function serve() {
                 try { b = JSON.parse(text); } catch (e) { /* below */ }
                 const t = b && typeof b === 'object' && typeof b.text === 'string' && b.text.length <= TEXT_MAX ? b.text : null;
                 if (t === null) { json(res, 400, { error: 'Paste a YouTube link or type a search' }); return; }
+                if (GEMINI_KEY_RE.test(t.trim())) {
+                    ask({ cmd: 'gemini_key', key: t.trim() }).then((m) => (m.ok ? json(res, 200, { ok: true, did: 'gemini_key' }) : json(res, 422, { error: String(m.error || 'Not allowed') })), fail);
+                    return;
+                }
+                // a key with words, quotes or a dot around it: refused, so it never goes out as a search
+                if (/AIza[0-9A-Za-z_-]{30,}/.test(t)) { json(res, 400, { error: 'That looks like a Gemini key: paste the key alone' }); return; }
                 const id = parseLink(t), q = id === undefined ? cleanQuery(t) : null;
                 if (id === null) { json(res, 400, { error: 'That link is not a YouTube video' }); return; }
                 if (id === undefined && !q) { json(res, 400, { error: 'Type a search (at most 200 characters)' }); return; }   // (Q_MAX)

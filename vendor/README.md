@@ -5,10 +5,10 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
 
 | Carpeta | Origen | Commit | Licencia | Apps |
 |---|---|---|---|---|
-| `idrive7-apps/` | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | `527e9b2` | MIT | redline 2.0.51, draggy 2.7.2, dyno 1.6.6, ambient_config 2.7.26 (aquí 2.7.2601) |
-| `justanotherpu/` | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | `42cd224` | MIT | jap_sysmon 1.0.6 |
-| `ridetube/` | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | `eb0973b` | GPL-3.0 | jap_ridetube 0.6.4 |
-| `robertnisipeanu/` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | `b0f8237` | GPL-3.0 (cliente de cluster-render: MPL-2.0) | robertn_waze_cluster 0.6.17 |
+| `idrive7-apps/` | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | `c7497ca` | MIT | redline 2.1.5, draggy 2.7.8, dyno 1.6.11, ambient_config 2.8.5 (aquí 2.1.501, 2.7.801, 1.6.11, 2.8.506) |
+| `justanotherpu/` | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | `4cf52ef` | MIT | jap_sysmon 1.0.6 |
+| `ridetube/` | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | `3aa3667` | GPL-3.0 | jap_ridetube 0.7.0 (aquí 0.7.1) |
+| `robertnisipeanu/` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | `0eda11c` | GPL-3.0 (cliente de cluster-render: MPL-2.0) | robertn_waze_cluster 0.6.20 |
 
 ## Qué se ha cambiado respecto al original
 
@@ -17,7 +17,8 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
   llamadas, y la página *HUD looks* desaparece (quedan Tach, Shift log y Learned). En `app.json` se
   quitan las seis interfaces que solo servían al HUD (navegación, CarPlay / Android Auto, llamadas), así
   la app se suscribe a menos señales, y los ajustes del HUD quedan ocultos. `hud.js` se queda porque la
-  pantalla usa sus funciones de luces de cambio. Pasa `kit/tools/test_redline_running.js` (68 comprobaciones).
+  pantalla usa sus funciones de luces de cambio. Pasa `kit/tools/test_redline_running.js` (68 comprobaciones). Desde 2.1.501 tampoco arranca con la unidad (`autostart` a
+  `false`): sin HUD solo esperaba en memoria; ahora se abre como Draggy y Dyno.
 - **Ambient config** (`idrive7-apps/apps/ambient_config`): con el ajuste **Animation pace** («Light» por defecto:
   unas 250 ms entre dos escrituras de una animación, la mitad de escrituras por la pasarela). `scripts/vendor_sync.py`
   (`ambient_pace`) lo vuelve a aplicar tras cada actualización y pone la versión como x.y.(z·100+6) para que el Store

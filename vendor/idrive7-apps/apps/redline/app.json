@@ -1,10 +1,10 @@
 {
   "id": "redline",
   "title": "Redline",
-  "description": "Full-screen rev tach with shift lights, gear, shift scoring and cold-engine rev guard (46Wen: without the HUD output; idle when not shown)",
-  "version": "2.0.5401",
+  "description": "Full-screen rev tach with shift lights, gear, shift scoring and cold-engine rev guard; shift times, pull per gear and kickdowns (46Wen: without the HUD output; idle when not shown)",
+  "version": "2.1.501",
   "vendor": "custom",
-  "autostart": true,
+  "autostart": false,
   "loggingId": "OA97",
   "iconGlyph": "rpm",
   "mguHmi": [
@@ -48,8 +48,9 @@
       "VehicleCondition": "s"
     },
     "de.bmw.infotainment.misc.MDrive": {
-      "_optional": "the gearbox programme (D / S / M): shift grades and learning only from shifts made by hand",
-      "dataDisplayGearbox": "s"
+      "_optional": "M Setup engine mode for the HUD, and the gearbox programme for shift grades and learning",
+      "dataDisplayGearbox": "s",
+      "controlDisplayMSystems": "rs"
     },
     "de.bmw.infrastructure.analytics.BasicDataSet": {
       "_optional": "gearbox oil temperature on the HUD when the gearbox unit doesn't answer",
@@ -718,6 +719,21 @@
         60
       ],
       "group": "Engine"
+    },
+    {
+      "key": "labMinTorque",
+      "label": "Shift times: under load from",
+      "type": "number",
+      "unit": "Nm",
+      "default": 150,
+      "steps": [
+        80,
+        100,
+        150,
+        200,
+        300
+      ],
+      "group": "Shift point"
     },
     {
       "key": "learn",
