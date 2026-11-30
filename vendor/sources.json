@@ -31,19 +31,6 @@
       }
     },
     {
-      "dir": "namelsmissing",
-      "repo": "NamelsMissing/mgu-apps",
-      "commit": "d552013915e92f2462fee79ca43e9bf5fd406b61",
-      "apps": [
-        "dpf_monitor"
-      ],
-      "copy": {
-        "kit": "kit",
-        "LICENSE": "LICENSE",
-        "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"
-      }
-    },
-    {
       "dir": "justanotherpu",
       "repo": "JustAnotherPU/mgu-apps",
       "commit": "42cd2242d9e75c48aace6ee40274451a88c920a7",

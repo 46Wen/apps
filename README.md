@@ -15,7 +15,6 @@
 | **Drag Timer** (`draggy`) | 0-100, ¼ de milla, 100-200, mejores tiempos | cauliflowermossgrape/idrive7-apps | MIT |
 | **Virtual Dyno** (`dyno`) | Curvas de potencia y par a partir de una aceleración a fondo | cauliflowermossgrape/idrive7-apps | MIT |
 | **Ambient config** (`ambient_config`) | Cualquier color en la luz ambiente, un color por modo de conducción, animaciones (46Wen: ritmo de animación ligero) | cauliflowermossgrape/idrive7-apps + ritmo de animación propio | MIT |
-| **DPF Monitor** (`dpf_monitor`) | Filtro de partículas y regeneraciones (diésel), solo lectura | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) | GPL-3.0 |
 | **iDrive Monitor** (`jap_sysmon`) | CPU, memoria y swap de la unidad; avisa cuando va justa | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | MIT |
 | **Maps on cluster** (`robertn_waze_cluster`) | El mapa de CarPlay (Waze, Apple o Google Maps) en el cuadro | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | GPL-3.0 |
 | **RideTube** (`jap_ridetube`) | Cliente de YouTube; al conducir solo el audio | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | GPL-3.0 |
@@ -30,7 +29,7 @@ Componentes nativos que se instalan solos con las apps que los necesitan (`tools
 
 1. En el Store: **Settings, Add source**, `46Wen/apps`, canal **branch** (o `branch:mgu-bundle` mientras pruebas esta rama).
 2. Para RideTube, añade también `JustAnotherPU/mgu-apps` (Releases), por `jap-node22`.
-3. Si tenías instaladas estas apps desde sus orígenes originales (bimmer-lab, cauliflowermossgrape, robertnisipeanu, JustAnotherPU, NamelsMissing), desinstálalas de allí o quita esos orígenes, para que cada app y cada componente venga de un solo sitio.
+3. Si tenías instaladas estas apps desde sus orígenes originales (bimmer-lab, cauliflowermossgrape, robertnisipeanu, JustAnotherPU), desinstálalas de allí o quita esos orígenes, para que cada app y cada componente venga de un solo sitio.
 4. El reloj de la unidad va en UTC: en Cluster Themes pon **Settings, Time zone (clock)** a tu zona una vez.
 
 El Store compila cada app en el coche desde este repositorio; el SDK de BMW no está en él (lo genera el coche).
@@ -65,4 +64,4 @@ These are unofficial apps made by hobbyists. They are not made, approved or supp
 
 ## Licencias
 
-Cada parte conserva la suya: lo de bimmer-lab, cauliflowermossgrape y JustAnotherPU/mgu-apps es MIT; DPF Monitor, Maps on cluster, RideTube y su servicio son GPL-3.0 (sus `LICENSE` están en sus carpetas de `vendor/` y `tools-prebuilt/`); el cliente de cluster-render es MPL-2.0. La licencia MIT de la raíz cubre lo propio de este repositorio.
+Cada parte conserva la suya: lo de bimmer-lab, cauliflowermossgrape y JustAnotherPU/mgu-apps es MIT; Maps on cluster, RideTube y su servicio son GPL-3.0 (sus `LICENSE` están en sus carpetas de `vendor/` y `tools-prebuilt/`); el cliente de cluster-render es MPL-2.0. La licencia MIT de la raíz cubre lo propio de este repositorio.

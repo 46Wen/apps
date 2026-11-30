@@ -239,32 +239,6 @@
       }
     },
     {
-      "id": "dpf_monitor",
-      "kind": "app",
-      "path": "vendor/namelsmissing/apps/dpf_monitor",
-      "mguHmi": [
-        "ID7"
-      ],
-      "build": {
-        "python": "vendor/namelsmissing/kit/tools/build.py",
-        "args": [
-          "{id}"
-        ],
-        "sdk": "vendor/namelsmissing/oap-sdk",
-        "output": "vendor/namelsmissing/dist/{id}@{version}.tgz",
-        "shared": [
-          "vendor/namelsmissing/kit",
-          "vendor/namelsmissing/oap-sdk",
-          "vendor/namelsmissing/LICENSE",
-          "vendor/namelsmissing/THIRD_PARTY_NOTICES.md"
-        ]
-      },
-      "requires": {
-        "idrive7-renderd": "2.1.6",
-        "mgu-inputgate": "1.0.0"
-      }
-    },
-    {
       "id": "jap_sysmon",
       "kind": "app",
       "path": "vendor/justanotherpu/apps/jap_sysmon",
