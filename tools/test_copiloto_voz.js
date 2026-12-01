@@ -244,6 +244,43 @@ ok(r.said.length === 0, 'welcome off in the settings');
         ok(mc[0] === 'connect 1046>1024', 'setting off: the main sink as before, got ' + mc);
     }
 
+    // BMW's overlay player first (its source to the main sink, the music left on); and after a phrase on the main sink,
+    // the music's own player (named as its source) told to play again
+    {
+        const calls2 = [];
+        let cs = [{ mainConnectionID: 5, sourceID: 266, sinkID: 1024, connectionState: 'CS_CONNECTED' }];
+        const hs = {};
+        const sig2 = (withOverlay) => ({
+            hasNative: () => true,
+            proxy: (i, inst) => Promise.resolve(inst),
+            on: (p, name, fn) => { (hs[p] = hs[p] || {})[name] = fn; return Promise.resolve(); },
+            get: (p, field) => Promise.resolve(field === 'playerState' ? { playerState: 'PLAYER_STATE_STOP' } : cs.slice()),
+            call: (p, m, args) => {
+                if (m === 'getListMainSinks') return Promise.resolve({ listMainSinks: [{ sinkID: 1024, name: 'MainSink' }] });
+                if (m === 'getListMainSources') return Promise.resolve({ listMainSources: [{ sourceID: 266, name: 'CarPlayMedia' }].concat(withOverlay ? [{ sourceID: 400, name: 'DynamicOverlay' }] : []) });
+                calls2.push(p + ':' + m + (args && args.sinkID ? ' ' + args.sourceID + '>' + args.sinkID : '') + (args && args.button ? ' ' + args.button : ''));
+                if (m === 'connect') {
+                    if (args.sourceID === 1046) cs = cs.filter((c) => c.sourceID !== 266);      // the main sink: the music off
+                    cs.push({ mainConnectionID: 9, sourceID: args.sourceID, sinkID: args.sinkID, connectionState: 'CS_CONNECTED' });
+                    return Promise.resolve({ mainConnectionID: args.sourceID === 266 ? 10 : 9, amError: 'E_OK' });
+                }
+                if (m === 'disconnect') { cs = cs.filter((c) => c.mainConnectionID !== args.mainConnectionID); return Promise.resolve({ amError: 'E_OK' }); }
+                if (m === 'playFile') { setTimeout(() => { hs[p].playerState('PLAYER_STATE_PLAY'); setTimeout(() => hs[p].currentItemTime({ elapsed: 900, total: 1000 }), 750); }, 20); return Promise.resolve({ EntError: 'OK' }); }
+                return Promise.resolve({ EntError: 'OK' });
+            },
+        });
+        const q1 = new Speaker({ signals: sig2(true), log: { info: () => {}, warn: () => {} }, dataDir: dir, dirs: [voces] });
+        await q1.say('fin_viaje');
+        ok(calls2.join(',') === '1:connect 400>1024,DynamicOverlay:playFile,DynamicOverlay:sendButtonEvent STOP,1:disconnect,CarPlayMedia:sendButtonEvent PLAY' && q1.status() === 'última: fin_viaje',
+            'overlay: the phrase by DynamicOverlay, the music left on, got ' + calls2);
+        calls2.length = 0;
+        cs = [{ mainConnectionID: 5, sourceID: 266, sinkID: 1024, connectionState: 'CS_CONNECTED' }];
+        const q2 = new Speaker({ signals: sig2(false), log: { info: () => {}, warn: () => {} }, dataDir: dir, dirs: [voces] });
+        await q2.say('fin_viaje');
+        ok(calls2.join(',') === '1:connect 1046>1024,OapGenericMedia:playFile,OapGenericMedia:sendButtonEvent STOP,1:disconnect,1:connect 266>1024,CarPlayMedia:sendButtonEvent PLAY',
+            'no overlay: the main sink, CarPlay put back and told to play, got ' + calls2);
+    }
+
     // voices.js: the chosen voice first, then the language's other voices, then voces/ itself
     const V = require(path.join(APP, 'voices'));
     const vroot = fs.mkdtempSync(path.join(os.tmpdir(), 'cvv-'));

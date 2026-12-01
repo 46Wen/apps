@@ -20,6 +20,10 @@ const SOURCE_ID = 1046, SINK_ID = 1024;     // the apps' media source and the ma
 const LANG = 7695972;                       // the languageCode RideTube passes to playFile
 const MAX_PHRASE_MS = 20000;                // a phrase that has not ended by then is stopped
 const TMP_DIR = '/tmp/copiloto_voz';
+// BMW's players that sound over the entertainment (tried first, with «Hablar encima de la música»), and the ones whose
+// music is told to play again after a phrase (each named as its Audio Manager source); app.json "_instances"
+const OVERLAYS = ['DynamicOverlay', 'DynamicInterrupt'];
+const RESUMABLE = ['CarPlayMedia', 'AndroidAutoProjected', 'BluetoothMedia', 'BtMedia', 'BTMedia', 'A2dpMedia'];
 // sinks that mix over the music, by name (navigation prompts, announcements, speech), best first; never the phone's,
 // the rear seats' or headphones
 const MIX_ORDER = [/navi/i, /announc|ansage|durchsage/i, /speech|sprach|tts|voice|prompt/i, /info|traffic|verkehr|warn|mix/i];
@@ -95,8 +99,20 @@ class Speaker {
             this.ready = (async () => {
                 if (!this.signals.hasNative()) throw new Error('sin conexión con el coche (SOME/IP)');
                 this.cc = await this.signals.proxy(CC, '1');
-                this.mp = await this.signals.proxy(MP, 'OapGenericMedia');
-                const watch = (name, fn) => this.signals.on(this.mp, name, fn, { warn: (m) => this.log.warn(m) }).catch((e) => this.log.warn('subscribe ' + name + ': ' + errText(e)));
+                this.mp = this.generic = await this.signals.proxy(MP, 'OapGenericMedia');
+                this.mpName = 'OapGenericMedia';
+                await this._watchPlayer(this.mp, 'OapGenericMedia');
+                this.log.info('speaker: CommandControl and MediaPlayer ready');
+                setTimeout(() => { this.audioMap().catch(() => {}); }, 20000);   // once, after the start's rush
+            })();
+            this.ready.catch((e) => { this.lastError = 'audio: ' + errText(e); this.ready = null; });
+        }
+        return this.ready;
+    }
+
+    // a MediaPlayer instance's player events; only the instance saying the phrase (this.mpName) moves it on
+    async _watchPlayer(mp, inst) {
+                const watch = (name, fn) => this.signals.on(mp, name, (v) => { if (this.mpName === inst) fn(v); }, { warn: (m) => this.log.warn(m) }).catch((e) => this.log.warn('subscribe ' + inst + ' ' + name + ': ' + errText(e)));
                 await watch('playerState', (v) => {
                     this.state = typeof v === 'object' && v ? (v.playerState || JSON.stringify(v)) : v;
                     if (this.ended && /STOP/.test(String(this.state)) && this.started && Date.now() - this.playAt > 700) this.ended('player stopped');
@@ -112,12 +128,19 @@ class Speaker {
                     const ev = v && (v.event !== undefined ? v.event : v);
                     if (String(ev) !== 'NO_ERROR' && String(ev) !== '0' && this.ended) this.ended('error ' + ev);
                 });
-                this.log.info('speaker: CommandControl and MediaPlayer ready');
-                setTimeout(() => { this.audioMap().catch(() => {}); }, 20000);   // once, after the start's rush
-            })();
-            this.ready.catch((e) => { this.lastError = 'audio: ' + errText(e); this.ready = null; });
-        }
-        return this.ready;
+    }
+
+    // another MediaPlayer instance (app.json "_instances"), made once; null when the car has none by that name
+    async _player(inst, events) {
+        this.players = this.players || {};
+        if (inst in this.players) return this.players[inst];
+        let p = null;
+        try {
+            p = await this.signals.proxy(MP, inst);
+            if (events) await this._watchPlayer(p, inst);
+        } catch (e) { this.log.info('speaker: MediaPlayer ' + inst + ': ' + errText(e)); p = null; }
+        this.players[inst] = p;
+        return p;
     }
 
     /** Say a phrase (queued: one at a time). Resolves when it is done or failed; never rejects. */
@@ -160,7 +183,10 @@ class Speaker {
                 } else this.log.info('speaker: the media source is already connected (RideTube open, not playing): said on it');
             } else if (await this._overMusic()) {
                 connId = this.mixConn;
-                this.log.info('speaker: over the music, sink ' + this.mixSink);
+                // the music stays connected (it should go on under the phrase); if the car took it off anyway, it is put
+                // back and told to play after the phrase
+                before = conns.filter((c) => c && c.sinkID === SINK_ID && c.sourceID !== SOURCE_ID)[0] || null;
+                this.log.info('speaker: over the music, ' + this.mixSink + (before ? '; the music: ' + before.sourceID + ' ' + JSON.stringify((this.sourceNames || {})[before.sourceID] || '') : ''));
             } else {
                 before = conns.filter((c) => c && c.sinkID === SINK_ID)[0] || null;
                 this.log.info('speaker: on the speakers before: ' + (before ? before.sourceID + ' ' + JSON.stringify((this.sourceNames || {})[before.sourceID] || '') + ' ' + JSON.stringify(before.connectionState) : 'nothing'));
@@ -198,6 +224,8 @@ class Speaker {
                 await this._gone(connId);
                 if (before) await this._restore(before);
             }
+            this.mp = this.generic; this.mpName = 'OapGenericMedia';
+            if (before) await this._resume(before);
             this.busy = false;
         }
     }
@@ -228,6 +256,25 @@ class Speaker {
         if (this.overMusic && !this.overMusic()) return false;
         if (!this.mapped) await this.audioMap().catch(() => {});
         this.mixRefused = this.mixRefused || {};
+        // BMW's own overlay / interrupt players (MediaPlayer DynamicOverlay, DynamicInterrupt): their sources are made to
+        // sound over the entertainment, as the car's own announcements do. The phrase is played by that player, on its
+        // source, to the main sink
+        for (const inst of OVERLAYS) {
+            const src = Object.keys(this.sourceNames || {}).filter((id) => this.sourceNames[id] === inst)[0];
+            if (!src || this.mixRefused['src' + src]) continue;
+            const mp = await this._player(inst, true);
+            if (!mp) { this.mixRefused['src' + src] = true; continue; }
+            const r = await this.signals.call(this.cc, 'connect', { sourceID: Number(src), sinkID: SINK_ID }, 5000).catch((e) => ({ amError: errText(e) }));
+            if (r && (r.amError === 'E_OK' || r.amError === 'E_ALREADY_EXISTS')) {
+                this.mixConn = r.mainConnectionID;
+                this.mixSink = inst + ' (' + src + ' > ' + SINK_ID + ')';
+                this.mp = mp; this.mpName = inst;
+                await this._routed(this.mixConn);
+                return true;
+            }
+            this.mixRefused['src' + src] = true;
+            this.log.info('speaker: ' + inst + ' (source ' + src + ') refused (' + (r && r.amError) + '): not tried again');
+        }
         for (const id of this.mixSinks || []) {
             if (this.mixRefused[id]) continue;
             const r = await this.signals.call(this.cc, 'connect', { sourceID: SOURCE_ID, sinkID: id }, 5000).catch((e) => ({ amError: errText(e) }));
@@ -342,6 +389,22 @@ class Speaker {
     }
 
     // the source that was on before (radio, CarPlay ...) back, if the Audio Manager did not bring it back itself
+    // the music the phrase interrupted, playing again: the Audio Manager puts its source back, but the phone paused when
+    // it lost the speakers (Spotify over CarPlay stays paused). Its player (the MediaPlayer instance named as the source,
+    // e.g. CarPlayMedia) gets Play, as the steering wheel's button would send it
+    async _resume(before) {
+        const name = (this.sourceNames || {})[before.sourceID];
+        if (!name || RESUMABLE.indexOf(name) < 0) return;
+        const p = await this._player(name, false);
+        if (!p) return;
+        await sleep(600);
+        for (const b of ['PLAY', 'PLAY_PAUSE']) {
+            const r = await this.signals.call(p, 'sendButtonEvent', { button: b, action: 'PRESS' }, 3000).catch((e) => ({ err: errText(e) }));
+            this.log.info('speaker: ' + name + ' ' + b + ': ' + JSON.stringify(r));
+            if (r && !r.err && (r.EntError === undefined || r.EntError === 'OK')) return;
+        }
+    }
+
     async _restore(before) {
         await sleep(800);
         const list = await this.signals.get(this.cc, 'listOfMainConnections').catch(() => null);
