@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 1 2026
+
+- **Copiloto de voz 0.8.4 (diagnostics):** after a phrase the music stays paused (Spotify at least): the app puts the source that was on back on the speakers, but the phone was paused when the Audio Manager switched away from it. To find a way to resume it, or to speak over the music without pausing it (a sink that mixes, as the navigation prompts do), the app logs once every sink and source the Audio Manager has and the MediaPlayer / CarPlay instances in the unit's catalog, and with each phrase the source that was on (by name) and whether it came back. The per-phrase Audio Manager dump of 0.6.2 is gone.
+
 ## Nov 30 2026
 
 - **DPF Monitor removed** (`vendor/namelsmissing`, its Store entry and its mentions). The Music wave, Music level and

@@ -107,6 +107,7 @@ class Speaker {
                     if (String(ev) !== 'NO_ERROR' && String(ev) !== '0' && this.ended) this.ended('error ' + ev);
                 });
                 this.log.info('speaker: CommandControl and MediaPlayer ready');
+                setTimeout(() => { this.audioMap().catch(() => {}); }, 20000);   // once, after the start's rush
             })();
             this.ready.catch((e) => { this.lastError = 'audio: ' + errText(e); this.ready = null; });
         }
@@ -153,6 +154,7 @@ class Speaker {
                 } else this.log.info('speaker: the media source is already connected (RideTube open, not playing): said on it');
             } else {
                 before = conns.filter((c) => c && c.sinkID === SINK_ID)[0] || null;
+                this.log.info('speaker: on the speakers before: ' + (before ? before.sourceID + ' ' + JSON.stringify((this.sourceNames || {})[before.sourceID] || '') + ' ' + JSON.stringify(before.connectionState) : 'nothing'));
                 const r = await this.signals.call(this.cc, 'connect', { sourceID: SOURCE_ID, sinkID: SINK_ID }, 5000);
                 if (!r || (r.amError !== 'E_OK' && r.amError !== 'E_ALREADY_EXISTS')) throw new Error('el coche no conectó el audio (' + (r && r.amError) + ')');
                 connId = r.mainConnectionID;
@@ -173,7 +175,6 @@ class Speaker {
                 if (!this.modesLogged) this.log.info('speaker: folders: ' + modes(f));
                 if (i === tries.length - 1) this.modesLogged = true;
             }
-            this._audioState('after ' + name).catch(() => {});
             if (/^error/.test(reason)) throw new Error('el reproductor no pudo con ' + path.basename(file) + ' (' + why.join('; ') + ')');
             this.lastSaid = { name: name, at: Date.now() };
             this.lastError = null;
@@ -212,6 +213,27 @@ class Speaker {
 
     // what the Audio Manager says while a phrase plays: the connections (with their state: connected or suspended),
     // the main sink's volume and mute, and our source; logged to find why a phrase played without sound
+    // once, when the audio side is first ready: every sink and source the Audio Manager has (id, name, state), and the
+    // MediaPlayer instances in the unit's catalog. To find how the music the phrase interrupted can be resumed: a sink
+    // that mixes over the music (as the navigation prompts do), or the player of the source that was on
+    async audioMap() {
+        if (this.mapped) return;
+        this.mapped = true;
+        const short = (o) => JSON.stringify(o).replace(/"(\w+)":/g, '$1:').slice(0, 160);
+        const sinks = await this.signals.call(this.cc, 'getListMainSinks', {}, 3000).catch((e) => ({ e: errText(e) }));
+        const srcs = await this.signals.call(this.cc, 'getListMainSources', {}, 3000).catch((e) => ({ e: errText(e) }));
+        this.sourceNames = {};
+        ((srcs && srcs.listMainSources) || []).forEach((k) => { if (k) this.sourceNames[k.sourceID] = k.name; });
+        this.log.info('audio sinks: ' + (((sinks && sinks.listMainSinks) || []).map((k) => k.sinkID + ' ' + JSON.stringify(k.name) + ' vol ' + k.volume + ' ' + k.muteState).join(', ') || short(sinks)));
+        this.log.info('audio sources: ' + (((srcs && srcs.listMainSources) || []).map((k) => k.sourceID + ' ' + JSON.stringify(k.name) + ' ' + short(k.availability || '')).join(', ') || short(srcs)));
+        try {
+            const db = JSON.parse(fs.readFileSync('/etc/oap/someip/someip-interfaces.json', 'utf8'));
+            const ids = db.instanceIDs || {};
+            const mp = Object.keys(ids).filter((k) => /mediaplayer\.MediaPlayer$|carplay|CarPlay|Projection|projection/.test(k));
+            this.log.info('audio players: ' + mp.map((k) => k + ' ' + JSON.stringify(Object.keys(ids[k] || {}))).join(' | '));
+        } catch (e) { this.log.warn('audio players: ' + e.message); }
+    }
+
     async _audioState(when) {
         const conns = await this.signals.get(this.cc, 'listOfMainConnections').catch((e) => 'error ' + errText(e));
         const sinks = await this.signals.call(this.cc, 'getListMainSinks', {}, 3000).catch((e) => ({ e: errText(e) }));
@@ -241,7 +263,6 @@ class Speaker {
         const done = new Promise((resolve) => { this.ended = resolve; });
         const r = await this.signals.call(this.mp, 'playFile', { path: file, languageCode: LANG }, 5000);
         if (!r || r.EntError !== 'OK') { this.ended = null; return 'error playFile ' + (r && r.EntError); }
-        setTimeout(() => { this._audioState('1 s into ' + path.basename(file)).catch(() => {}); }, 1000);
         const why = await Promise.race([done, sleep(MAX_PHRASE_MS).then(() => 'time limit')]);
         this.ended = null;
         await sleep(250);     // the last syllable out of the amplifier before the source goes
@@ -283,9 +304,12 @@ class Speaker {
         await sleep(800);
         const list = await this.signals.get(this.cc, 'listOfMainConnections').catch(() => null);
         if (!Array.isArray(list)) return;
-        if (list.some((c) => c && c.sourceID === before.sourceID && c.sinkID === SINK_ID)) return;
+        if (list.some((c) => c && c.sourceID === before.sourceID && c.sinkID === SINK_ID)) {
+            this.log.info('speaker: source ' + before.sourceID + ' back by itself');
+            return;
+        }
         const r = await this.signals.call(this.cc, 'connect', { sourceID: before.sourceID, sinkID: SINK_ID }, 5000).catch((e) => errText(e));
-        this.log.info('speaker: source ' + before.sourceID + ' connected again: ' + JSON.stringify(r));
+        this.log.info('speaker: source ' + before.sourceID + ' ' + JSON.stringify((this.sourceNames || {})[before.sourceID] || '') + ' connected again: ' + JSON.stringify(r));
     }
 
     status() {
