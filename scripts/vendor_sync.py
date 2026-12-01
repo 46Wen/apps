@@ -360,8 +360,11 @@ def woc_no_journal(tool_dir):
     us = us.replace('[Unit]\n', '[Unit]\n# 46Wen: off unless this file exists (the journal keeper only keeps logs)\n'
                     'ConditionPathExists=/var/opt/waze-on-cluster/journal-on\n', 1)
     open(u, 'w', encoding='utf-8', newline='\n').write(us)
+    # nor restarted (and health-checked) by the installer: off by its condition it is "inactive", which the installer
+    # took for a failure and kept the previous version (0.14.2501 in the car, Dec 1)
+    c['restart'] = [r for r in c.get('restart', []) if r != 'waze-on-cluster-journal.service']
     c['description'] = c['description'] + ' (46Wen: without the journal keeper)'
-    mark_version(c, 1)
+    mark_version(c, 2)
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(c, indent=2, ensure_ascii=False) + '\n')
 
 

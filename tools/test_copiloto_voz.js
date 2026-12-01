@@ -269,21 +269,6 @@ ok(r.said.length === 0, 'welcome off in the settings');
                 return Promise.resolve({ EntError: 'OK' });
             },
         });
-        const q1 = new Speaker({ signals: sig2(true), log: { info: () => {}, warn: () => {} }, dataDir: dir, dirs: [voces] });
-        await q1.say('fin_viaje');
-        ok(calls2.join(',') === '1:connect 400>1024,DynamicOverlay:playFile,DynamicOverlay:sendButtonEvent STOP,1:disconnect,CarPlayMedia:sendButtonEvent PLAY' && q1.status() === 'última: fin_viaje',
-            'overlay: the phrase by DynamicOverlay, the music left on, got ' + calls2);
-        // the overlay player refusing playFile (as in the car): that phrase again the usual way, the overlay never again
-        calls2.length = 0;
-        cs = [{ mainConnectionID: 5, sourceID: 266, sinkID: 1024, connectionState: 'CS_CONNECTED' }];
-        const sig3 = sig2(true), call0 = sig3.call;
-        sig3.call = (p, m, args) => (p === 'DynamicOverlay' && m === 'playFile' ? (calls2.push('DynamicOverlay:playFile refused'), Promise.reject(new Error('Service unavailable for call playFile()'))) : call0(p, m, args));
-        const q3 = new Speaker({ signals: sig3, log: { info: () => {}, warn: () => {} }, dataDir: dir, dirs: [voces] });
-        await q3.say('fin_viaje');
-        ok(/DynamicOverlay:playFile refused.*1:connect 1046>1024,OapGenericMedia:playFile/.test(calls2.join(',')) && q3.status() === 'última: fin_viaje', 'overlay refused: said the usual way, got ' + calls2);
-        calls2.length = 0;
-        await q3.say('fin_viaje');
-        ok(calls2[0] === '1:connect 1046>1024', 'overlay refused once: not tried again, got ' + calls2);
         calls2.length = 0;
         cs = [{ mainConnectionID: 5, sourceID: 266, sinkID: 1024, connectionState: 'CS_CONNECTED' }];
         const q2 = new Speaker({ signals: sig2(false), log: { info: () => {}, warn: () => {} }, dataDir: dir, dirs: [voces] });

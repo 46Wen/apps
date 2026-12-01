@@ -1,7 +1,7 @@
 {
   "id": "waze-on-cluster",
   "kind": "tool",
-  "version": "0.14.2501",
+  "version": "0.14.2502",
   "title": "Maps on cluster",
   "description": "Runs the cluster map in the background. It is installed with the Maps on cluster app, which you use to control it. (46Wen: without the journal keeper)",
   "files": [
@@ -251,8 +251,7 @@
   "restart": [
     "waze-on-cluster.service",
     "waze-on-cluster-patchd.service",
-    "waze-on-cluster-recovery.service",
-    "waze-on-cluster-journal.service"
+    "waze-on-cluster-recovery.service"
   ],
   "dropins": [
     {

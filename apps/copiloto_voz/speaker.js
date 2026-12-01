@@ -22,7 +22,7 @@ const MAX_PHRASE_MS = 20000;                // a phrase that has not ended by th
 const TMP_DIR = '/tmp/copiloto_voz';
 // BMW's players that sound over the entertainment (tried first, with «Hablar encima de la música»), and the ones whose
 // music is told to play again after a phrase (each named as its Audio Manager source); app.json "_instances"
-const OVERLAYS = ['DynamicOverlay', 'DynamicInterrupt'];
+const OVERLAYS = [];   // DynamicOverlay / DynamicInterrupt: not for apps ("Service unavailable for call playFile()" in the car, Dec 1)
 const RESUMABLE = ['CarPlayMedia', 'AndroidAutoProjected', 'BluetoothMedia', 'BtMedia', 'BTMedia', 'A2dpMedia'];
 // sinks that mix over the music, by name (navigation prompts, announcements, speech), best first; never the phone's,
 // the rear seats' or headphones
