@@ -4,6 +4,7 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 1 2026
 
+- **Copiloto de voz 0.9.5:** in the car 0.9.3 works as agreed (the music pauses, the phrase, the music goes on), but a phrase right after another was cut ("time limit, 0 of 1 ms", its connection gone): CarPlay takes the speakers back a few seconds after its Play. The music's Play now comes 2.5 s after the last phrase, once (a phrase in between moves it on), and a phrase whose connection the car took away is said again 3 s later, once.
 - **Waze on Cluster 0.14.2502:** the installer refused 0.14.2501 in the car ("waze-on-cluster-journal.service is not healthy (ActiveState=inactive)") and kept 0.14.17: our patch turns the journal keeper off by a condition, but the component still asked the installer to restart it and check it. It is no longer in the restart list (scripts/vendor_sync.py does it at each update).
 - **Copiloto de voz 0.9.4:** only the MediaPlayer instances it uses (OapGenericMedia, CarPlayMedia); BMW's overlay players, refused to apps, are no longer asked for.
 - **Copiloto de voz 0.9.3:** in the car BMW's DynamicOverlay player answered "Service unavailable for call playFile()" (an app may not use it) and its connection stayed CS_CONNECTING, so nothing was said. Now an overlay that does not connect, or refuses playFile, is given up for good and the phrase is said the usual way at once (main sink, the music put back). Play to CarPlayMedia was accepted (EntError OK): it stays, so Spotify should go on after each phrase.

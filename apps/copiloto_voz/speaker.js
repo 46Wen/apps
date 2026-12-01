@@ -20,6 +20,7 @@ const SOURCE_ID = 1046, SINK_ID = 1024;     // the apps' media source and the ma
 const LANG = 7695972;                       // the languageCode RideTube passes to playFile
 const MAX_PHRASE_MS = 20000;                // a phrase that has not ended by then is stopped
 const TMP_DIR = '/tmp/copiloto_voz';
+const RESUME_MS = 2500;   // the music's Play this long after the last phrase (the queue leaves 1.5 s between two)
 // BMW's players that sound over the entertainment (tried first, with «Hablar encima de la música»), and the ones whose
 // music is told to play again after a phrase (each named as its Audio Manager source); app.json "_instances"
 const OVERLAYS = [];   // DynamicOverlay / DynamicInterrupt: not for apps ("Service unavailable for call playFile()" in the car, Dec 1)
@@ -146,6 +147,11 @@ class Speaker {
     /** Say a phrase (queued: one at a time). Resolves when it is done or failed; never rejects. */
     say(name) {
         const p = this.queue.then(() => this._say(name).catch((e) => {
+            // the car took the connection away (the music's player taking the speakers back): once more, a little later
+            if (e && e.dropped) {
+                this.log.info('speaker: ' + name + ': ' + errText(e) + ': said again in 3 s');
+                return sleep(3000).then(() => this._say(name));
+            }
             // BMW's overlay player refused it (an app may not use it: "Service unavailable for call playFile()"):
             // never again, and this phrase the usual way
             if (this.viaOverlay) {
@@ -164,9 +170,24 @@ class Speaker {
         return p;
     }
 
+    // Play to the music RESUME_MS after the last phrase, not between two: CarPlay takes the speakers back a few seconds
+    // after its Play, and a phrase said meanwhile was cut off (0 of 1 ms, its connection gone)
+    _resumeLater(before) {
+        clearTimeout(this.resumeT);
+        this.resumeFor = before;
+        this.resumeT = setTimeout(() => {
+            this.resumeT = null;
+            const b = this.resumeFor;
+            this.resumeFor = null;
+            if (b && !this.busy) this._resume(b).catch(() => {});
+        }, RESUME_MS);
+    }
+
     async _say(name) {
         const file = this.file(name);
         if (!file) throw new Error('falta la grabación ' + name);
+        // a phrase right after another: the music's Play waits for the last one
+        if (this.resumeT) { clearTimeout(this.resumeT); this.resumeT = null; }
         await this.init();
         this.busy = true;
         let connId = null, before = null, onShared = false;
@@ -222,6 +243,13 @@ class Speaker {
                 if (i === tries.length - 1) this.modesLogged = true;
             }
             if (/^error/.test(reason)) throw new Error('el reproductor no pudo con ' + path.basename(file) + ' (' + why.join('; ') + ')');
+            if (reason === 'time limit' && connId !== null) {
+                const now = await this.signals.get(this.cc, 'listOfMainConnections').catch(() => null);
+                if (Array.isArray(now) && !now.some((c) => c && c.mainConnectionID === connId)) {
+                    connId = null;
+                    throw Object.assign(new Error('el coche quitó la conexión durante la frase'), { dropped: true });
+                }
+            }
             this.lastSaid = { name: name, at: Date.now() };
             this.lastError = null;
             this.log.info('speaker: said ' + name + ' (' + reason + (this.time && this.time.total ? ', ' + this.time.elapsed + ' of ' + this.time.total + ' ms' : '') + ', player ' + this.state + ')');
@@ -236,7 +264,7 @@ class Speaker {
                 if (before) await this._restore(before);
             }
             this.mp = this.generic; this.mpName = 'OapGenericMedia';
-            if (before) await this._resume(before);
+            if (before || this.resumeFor) this._resumeLater(before || this.resumeFor);
             this.busy = false;
         }
     }

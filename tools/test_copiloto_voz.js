@@ -273,8 +273,16 @@ ok(r.said.length === 0, 'welcome off in the settings');
         cs = [{ mainConnectionID: 5, sourceID: 266, sinkID: 1024, connectionState: 'CS_CONNECTED' }];
         const q2 = new Speaker({ signals: sig2(false), log: { info: () => {}, warn: () => {} }, dataDir: dir, dirs: [voces] });
         await q2.say('fin_viaje');
+        await new Promise((r) => setTimeout(r, 3500));   // the music's Play comes 2.5 s (+0.6) after the last phrase
         ok(calls2.join(',') === '1:connect 1046>1024,OapGenericMedia:playFile,OapGenericMedia:sendButtonEvent STOP,1:disconnect,1:connect 266>1024,CarPlayMedia:sendButtonEvent PLAY',
             'no overlay: the main sink, CarPlay put back and told to play, got ' + calls2);
+        // two phrases one after the other: the music told to play once, after the second
+        calls2.length = 0;
+        cs = [{ mainConnectionID: 5, sourceID: 266, sinkID: 1024, connectionState: 'CS_CONNECTED' }];
+        q2.say('fin_viaje');
+        await q2.say('hielo');
+        await new Promise((r) => setTimeout(r, 3500));
+        ok(calls2.filter((c) => /PLAY$/.test(c)).length === 1 && /PLAY$/.test(calls2[calls2.length - 1]), 'back to back: one Play, at the end, got ' + calls2);
     }
 
     // voices.js: the chosen voice first, then the language's other voices, then voces/ itself
