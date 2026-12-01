@@ -5,10 +5,10 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
 
 | Carpeta | Origen | Commit | Licencia | Apps |
 |---|---|---|---|---|
-| `idrive7-apps/` | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | `c7497ca` | MIT | redline 2.1.5, draggy 2.7.8, dyno 1.6.11, ambient_config 2.8.5 (aquí 2.1.502, 2.7.802, 1.6.11, 2.8.507) |
+| `idrive7-apps/` | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | `1212559` | MIT | redline 2.1.5, draggy 2.7.8, dyno 1.6.13, ambient_config 2.8.5 (aquí 2.1.502, 2.7.802, 1.6.11, 2.8.507) |
 | `justanotherpu/` | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | `4cf52ef` | MIT | jap_sysmon 1.0.6 |
 | `ridetube/` | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | `3aa3667` | GPL-3.0 | jap_ridetube 0.7.0 (aquí 0.7.2) |
-| `robertnisipeanu/` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | `0eda11c` | GPL-3.0 (cliente de cluster-render: MPL-2.0) | robertn_waze_cluster 0.6.20 |
+| `robertnisipeanu/` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | `1069770` | GPL-3.0 (cliente de cluster-render: MPL-2.0) | robertn_waze_cluster 0.6.20 |
 
 ## Qué se ha cambiado respecto al original
 

@@ -2,7 +2,7 @@
   "id": "redline",
   "title": "Redline",
   "description": "Full-screen rev tach with shift lights, gear, shift scoring and cold-engine rev guard; shift times, pull per gear and kickdowns (46Wen: without the HUD output; idle when not shown)",
-  "version": "2.1.502",
+  "version": "2.1.802",
   "vendor": "custom",
   "autostart": false,
   "loggingId": "OA97",

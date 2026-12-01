@@ -4,7 +4,7 @@
     {
       "dir": "idrive7-apps",
       "repo": "cauliflowermossgrape/idrive7-apps",
-      "commit": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
+      "commit": "1212559b66c77f0dca2c423e1f8314d2cb2ec430",
       "apps": [
         "redline",
         "draggy",
@@ -68,7 +68,7 @@
     {
       "dir": "robertnisipeanu",
       "repo": "robertnisipeanu/idrive-apps",
-      "commit": "0eda11cd0fbb3dd9c8bd2612645690600640ca19",
+      "commit": "106977001ee923ebeb594b60ce12eb4dea6a098a",
       "apps": [
         "robertn_waze_cluster"
       ],
@@ -83,12 +83,12 @@
     {
       "id": "cluster-render",
       "catalog": "robertnisipeanu/idrive-apps",
-      "version": "0.8.18"
+      "version": "0.8.19"
     },
     {
       "id": "waze-on-cluster",
       "catalog": "robertnisipeanu/idrive-apps",
-      "version": "0.14.23"
+      "version": "0.14.25"
     },
     {
       "id": "jap-ridetube-d",
