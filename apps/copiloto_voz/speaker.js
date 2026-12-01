@@ -145,7 +145,18 @@ class Speaker {
 
     /** Say a phrase (queued: one at a time). Resolves when it is done or failed; never rejects. */
     say(name) {
-        const p = this.queue.then(() => this._say(name)).catch((e) => {
+        const p = this.queue.then(() => this._say(name).catch((e) => {
+            // BMW's overlay player refused it (an app may not use it: "Service unavailable for call playFile()"):
+            // never again, and this phrase the usual way
+            if (this.viaOverlay) {
+                this.mixRefused['src' + this.viaOverlay] = true;
+                this.log.info('speaker: the overlay player refused (' + errText(e) + '): not tried again; said the usual way');
+                this.viaOverlay = null;
+                this.mp = this.generic; this.mpName = 'OapGenericMedia';
+                return this._say(name);
+            }
+            throw e;
+        })).catch((e) => {
             this.lastError = name + ': ' + errText(e);
             this.log.warn('speaker: ' + this.lastError);
         });
@@ -181,7 +192,7 @@ class Speaker {
                     this.log.info('speaker: RideTube was playing: stopped for the phrase (it stays paused)');
                     this.interrupted = true;
                 } else this.log.info('speaker: the media source is already connected (RideTube open, not playing): said on it');
-            } else if (await this._overMusic()) {
+            } else if ((this.viaOverlay = null, await this._overMusic())) {
                 connId = this.mixConn;
                 // the music stays connected (it should go on under the phrase); if the car took it off anyway, it is put
                 // back and told to play after the phrase
@@ -246,6 +257,7 @@ class Speaker {
         if (!this.connLogged) { this.connLogged = true; this.log.info('speaker: connection ' + JSON.stringify(c)); }
         await sleep(ROUTE_MS);
         this.log.info('speaker: routed in ' + (Date.now() - t0) + ' ms (' + (c ? c.connectionState : 'not listed') + ')');
+        return c ? c.connectionState : null;
     }
 
     // what the Audio Manager says while a phrase plays: the connections (with their state: connected or suspended),
@@ -266,11 +278,18 @@ class Speaker {
             if (!mp) { this.mixRefused['src' + src] = true; continue; }
             const r = await this.signals.call(this.cc, 'connect', { sourceID: Number(src), sinkID: SINK_ID }, 5000).catch((e) => ({ amError: errText(e) }));
             if (r && (r.amError === 'E_OK' || r.amError === 'E_ALREADY_EXISTS')) {
-                this.mixConn = r.mainConnectionID;
-                this.mixSink = inst + ' (' + src + ' > ' + SINK_ID + ')';
-                this.mp = mp; this.mpName = inst;
-                await this._routed(this.mixConn);
-                return true;
+                const st = await this._routed(r.mainConnectionID);
+                if (st === 'CS_CONNECTED' || st === 2) {
+                    this.mixConn = r.mainConnectionID;
+                    this.mixSink = inst + ' (' + src + ' > ' + SINK_ID + ')';
+                    this.mp = mp; this.mpName = inst;
+                    this.viaOverlay = src;
+                    return true;
+                }
+                await this.signals.call(this.cc, 'disconnect', { mainConnectionID: r.mainConnectionID }, 5000).catch(() => {});
+                this.mixRefused['src' + src] = true;
+                this.log.info('speaker: ' + inst + ' (source ' + src + ') never connected (' + st + '): not tried again');
+                continue;
             }
             this.mixRefused['src' + src] = true;
             this.log.info('speaker: ' + inst + ' (source ' + src + ') refused (' + (r && r.amError) + '): not tried again');
