@@ -20,6 +20,11 @@ const SOURCE_ID = 1046, SINK_ID = 1024;     // the apps' media source and the ma
 const LANG = 7695972;                       // the languageCode RideTube passes to playFile
 const MAX_PHRASE_MS = 20000;                // a phrase that has not ended by then is stopped
 const TMP_DIR = '/tmp/copiloto_voz';
+// sinks that mix over the music, by name (navigation prompts, announcements, speech), best first; never the phone's,
+// the rear seats' or headphones
+const MIX_ORDER = [/navi/i, /announc|ansage|durchsage/i, /speech|sprach|tts|voice|prompt/i, /info|traffic|verkehr|warn|mix/i];
+const MIX_RE = /navi|announc|ansage|durchsage|speech|sprach|tts|voice|prompt|info|traffic|verkehr|warn|mix/i;
+const NOT_MIX_RE = /phone|telef|hfp|hands|call|rear|fond|headphone|kopfh|rse|ring/i;
 const ROUTE_MS = 700;      // after the connection is up: the amplifier's ramp, so the first syllable is heard
 // each folder on the way to f: its mode and owner, to see in the log which one stops BMW's media engine
 function modes(f) {
@@ -50,6 +55,7 @@ class Speaker {
         this.state = null;                  // the player's state, as it says it
         this.time = null;                   // {elapsed, total}
         this.ended = null;                  // resolves the phrase playing now
+        this.overMusic = opts.overMusic || null;   // () -> bool: the setting «Hablar encima de la música»
         this.lastConnId = null;            // our last connection (listed a moment after its disconnect)
         this.useCopy = null;                // 'copy' | 'tmp': the place that worked where the installed file did not
         this.modesLogged = false;
@@ -152,6 +158,9 @@ class Speaker {
                     this.log.info('speaker: RideTube was playing: stopped for the phrase (it stays paused)');
                     this.interrupted = true;
                 } else this.log.info('speaker: the media source is already connected (RideTube open, not playing): said on it');
+            } else if (await this._overMusic()) {
+                connId = this.mixConn;
+                this.log.info('speaker: over the music, sink ' + this.mixSink);
             } else {
                 before = conns.filter((c) => c && c.sinkID === SINK_ID)[0] || null;
                 this.log.info('speaker: on the speakers before: ' + (before ? before.sourceID + ' ' + JSON.stringify((this.sourceNames || {})[before.sourceID] || '') + ' ' + JSON.stringify(before.connectionState) : 'nothing'));
@@ -213,6 +222,27 @@ class Speaker {
 
     // what the Audio Manager says while a phrase plays: the connections (with their state: connected or suspended),
     // the main sink's volume and mute, and our source; logged to find why a phrase played without sound
+    // the phrase on a sink that mixes over the music: the first of mixSinks the car connects (a sink it refuses is not
+    // tried again). -> true with this.mixConn / this.mixSink set
+    async _overMusic() {
+        if (this.overMusic && !this.overMusic()) return false;
+        if (!this.mapped) await this.audioMap().catch(() => {});
+        this.mixRefused = this.mixRefused || {};
+        for (const id of this.mixSinks || []) {
+            if (this.mixRefused[id]) continue;
+            const r = await this.signals.call(this.cc, 'connect', { sourceID: SOURCE_ID, sinkID: id }, 5000).catch((e) => ({ amError: errText(e) }));
+            if (r && (r.amError === 'E_OK' || r.amError === 'E_ALREADY_EXISTS')) {
+                this.mixConn = r.mainConnectionID;
+                this.mixSink = id;
+                await this._routed(this.mixConn);
+                return true;
+            }
+            this.mixRefused[id] = true;
+            this.log.info('speaker: sink ' + id + ' refused (' + (r && r.amError) + '): not tried again');
+        }
+        return false;
+    }
+
     // once, when the audio side is first ready: every sink and source the Audio Manager has (id, name, state), and the
     // MediaPlayer instances in the unit's catalog. To find how the music the phrase interrupted can be resumed: a sink
     // that mixes over the music (as the navigation prompts do), or the player of the source that was on
@@ -226,6 +256,18 @@ class Speaker {
         ((srcs && srcs.listMainSources) || []).forEach((k) => { if (k) this.sourceNames[k.sourceID] = k.name; });
         this.log.info('audio sinks: ' + (((sinks && sinks.listMainSinks) || []).map((k) => k.sinkID + ' ' + JSON.stringify(k.name) + ' vol ' + k.volume + ' ' + k.muteState).join(', ') || short(sinks)));
         this.log.info('audio sources: ' + (((srcs && srcs.listMainSources) || []).map((k) => k.sourceID + ' ' + JSON.stringify(k.name) + ' ' + short(k.availability || '')).join(', ') || short(srcs)));
+        // a sink that mixes over the music (the navigation's or the announcements'), picked by its name; the phrase goes
+        // there and the music is never paused. None, or the car refuses it: the main sink, as before
+        const cands = ((sinks && sinks.listMainSinks) || []).filter((k) => k && k.sinkID !== SINK_ID && MIX_RE.test(String(k.name)) && !NOT_MIX_RE.test(String(k.name)));
+        const rank = (k) => { const i = MIX_ORDER.findIndex((r) => r.test(String(k.name))); return i < 0 ? 99 : i; };
+        cands.sort((a, b) => rank(a) - rank(b));
+        this.mixSinks = cands.map((k) => k.sinkID);
+        this.log.info('audio: sinks to try over the music: ' + (cands.map((k) => k.sinkID + ' ' + JSON.stringify(k.name)).join(', ') || 'none') + '; then ' + SINK_ID);
+        setTimeout(() => { this.playersMap(); }, 2000);
+    }
+
+    // the MediaPlayer / CarPlay instances in the unit's catalog (5 MB to parse: once, later)
+    playersMap() {
         try {
             const db = JSON.parse(fs.readFileSync('/etc/oap/someip/someip-interfaces.json', 'utf8'));
             const ids = db.instanceIDs || {};

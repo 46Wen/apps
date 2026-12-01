@@ -86,9 +86,12 @@ Hasta aprenderlas, la app adivina por el nombre de los campos («sin aprender» 
 
 ## Cómo suena
 
-Como RideTube (JustAnotherPU/ridetube, probado en un X5 G05): el gestor de audio de BMW conecta la fuente de medios
-de las apps a los altavoces, el reproductor de BMW reproduce la frase y se desconecta. **Mientras habla, la música se
-pausa**; al terminar vuelve la fuente que sonaba. **La voz pasa por encima de todo:** radio, CarPlay o Bluetooth se cortan mientras habla y vuelven después; un vídeo de RideTube se detiene y queda en pausa donde estaba (se reanuda con Play).
+**Encima de la música (0.9.0, ajuste «Hablar encima de la música», encendido):** la app busca entre las salidas del
+gestor de audio de BMW una que se mezcle con la música, como la de las indicaciones del navegador, y dice la frase ahí:
+la música baja un momento y sigue, el móvil no se pausa. Si el coche no tiene ninguna o la rechaza, o con el ajuste
+apagado, como antes: la frase va por la salida principal, la música se pausa y la fuente vuelve al terminar (Spotify y
+otras apps del móvil pueden quedarse en pausa). En el Registro: «audio: sinks to try over the music» y «speaker: over
+the music, sink …».
 
 ## Por comprobar en el coche
 

@@ -191,7 +191,7 @@ ok(r.said.length === 0, 'welcome off in the settings');
             }
             if (m === 'disconnect') { conns = conns.filter((c) => c.mainConnectionID !== args.mainConnectionID); return Promise.resolve({ amError: 'E_OK' }); }
             if (m === 'playFile') {
-                setTimeout(() => { handlers.playerState('PLAYER_STATE_PLAY'); handlers.currentItemTime({ elapsed: 900, total: 1000 }); }, 20);
+                setTimeout(() => { handlers.playerState('PLAYER_STATE_PLAY'); setTimeout(() => handlers.currentItemTime({ elapsed: 900, total: 1000 }), 750); }, 20);
                 return Promise.resolve({ EntError: 'OK' });
             }
             return Promise.resolve({ EntError: 'OK' });
@@ -214,6 +214,35 @@ ok(r.said.length === 0, 'welcome off in the settings');
     await sp.say('fin_viaje');
     ok(calls.join(',') === 'sendButtonEvent,playFile,sendButtonEvent' && sp.status() === 'última: fin_viaje', 'RideTube playing: stopped, then said over it, got ' + calls + ' ' + sp.status());
     mpState = 'PLAYER_STATE_STOP';
+
+    // over the music: a sink that mixes (here 'NaviAnnouncement') takes the phrase; the music's source is left alone
+    {
+        const mc = [];
+        let mconns = [{ mainConnectionID: 5, sourceID: 300, sinkID: 1024, connectionState: 'CS_CONNECTED' }];
+        const mh = {};
+        const msig = {
+            hasNative: () => true,
+            proxy: (i) => Promise.resolve(i),
+            on: (p, name, fn) => { mh[name] = fn; return Promise.resolve(); },
+            get: (p, field) => Promise.resolve(field === 'playerState' ? { playerState: 'PLAYER_STATE_STOP' } : mconns.slice()),
+            call: (p, m, args) => {
+                if (m === 'getListMainSinks') return Promise.resolve({ listMainSinks: [{ sinkID: 1024, name: 'MainSink' }, { sinkID: 1031, name: 'Phone' }, { sinkID: 1030, name: 'NaviAnnouncement' }] });
+                if (m === 'getListMainSources') return Promise.resolve({ listMainSources: [{ sourceID: 300, name: 'CarPlayMain' }] });
+                mc.push(m + (args && args.sinkID ? ' ' + args.sourceID + '>' + args.sinkID : ''));
+                if (m === 'connect') { mconns.push({ mainConnectionID: 9, sourceID: args.sourceID, sinkID: args.sinkID, connectionState: 'CS_CONNECTED' }); return Promise.resolve({ mainConnectionID: 9, amError: 'E_OK' }); }
+                if (m === 'disconnect') { mconns = mconns.filter((c) => c.mainConnectionID !== args.mainConnectionID); return Promise.resolve({ amError: 'E_OK' }); }
+                if (m === 'playFile') { setTimeout(() => { mh.playerState('PLAYER_STATE_PLAY'); setTimeout(() => mh.currentItemTime({ elapsed: 900, total: 1000 }), 800); }, 20); return Promise.resolve({ EntError: 'OK' }); }
+                return Promise.resolve({ EntError: 'OK' });
+            },
+        };
+        const ms = new Speaker({ signals: msig, log: { info: () => {}, warn: () => {} }, dataDir: dir, dirs: [voces] });
+        await ms.say('fin_viaje');
+        ok(mc.join(',') === 'connect 1046>1030,playFile,sendButtonEvent,disconnect' && ms.status() === 'última: fin_viaje', 'over the music: the navigation sink, the music left alone, got ' + mc + ' ' + ms.status());
+        const ms2 = new Speaker({ signals: msig, log: { info: () => {}, warn: () => {} }, dataDir: dir, dirs: [voces], overMusic: () => false });
+        mc.length = 0;
+        await ms2.say('fin_viaje');
+        ok(mc[0] === 'connect 1046>1024', 'setting off: the main sink as before, got ' + mc);
+    }
 
     // voices.js: the chosen voice first, then the language's other voices, then voces/ itself
     const V = require(path.join(APP, 'voices'));

@@ -68,7 +68,7 @@ mgu.run({
         const lang = () => 'es';
         const voice = () => V.DEFAULT.es;
         const voiceDirs = V.dirsFor(V.root(path.join(__dirname, 'voces')), 'es', V.DEFAULT.es);
-        const speaker = new Speaker({ signals: bg.signals, log, dataDir: bg.dataDir, dirs: voiceDirs });
+        const speaker = new Speaker({ signals: bg.signals, log, dataDir: bg.dataDir, dirs: voiceDirs, overMusic: () => settings.get('overMusic') !== false });
         // the checklist: each signal the app uses, when it last came and what it said (or the error subscribing)
         const SIGNALS = [['estado', 'Estado del coche'], ['rpm', 'Revoluciones'], ['aceite', 'Temperatura del aceite'], ['combustible', 'Combustible y autonomía'],
             ['exterior', 'Temperatura exterior'], ['llamadas', 'Llamadas'], ['checkcontrol', 'Avisos de BMW (Check Control)'], ['mantenimiento', 'Mantenimiento (CBS)'],

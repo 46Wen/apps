@@ -4,6 +4,7 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 1 2026
 
+- **Copiloto de voz 0.9.0:** the phrase over the music instead of pausing it, as the owner chose: the app looks among the Audio Manager's sinks for one that mixes over the music, by its name (navigation, announcements, speech, info; never the phone's, the rear seats' or headphones), and puts the phrase there; the music's connection is left alone, so the phone never pauses. A sink the car refuses is not tried again; with none, the main sink as before (music paused, source put back). New setting «Hablar encima de la música, sin pausarla» (on): off goes back to the main sink. Not yet tried in the car: which sink it picks is in the Registro ("audio: sinks to try over the music").
 - **Copiloto de voz 0.8.4 (diagnostics):** after a phrase the music stays paused (Spotify at least): the app puts the source that was on back on the speakers, but the phone was paused when the Audio Manager switched away from it. To find a way to resume it, or to speak over the music without pausing it (a sink that mixes, as the navigation prompts do), the app logs once every sink and source the Audio Manager has and the MediaPlayer / CarPlay instances in the unit's catalog, and with each phrase the source that was on (by name) and whether it came back. The per-phrase Audio Manager dump of 0.6.2 is gone.
 
 ## Nov 30 2026
