@@ -444,7 +444,7 @@ mgu.run({
             ];
             voiceRows.forEach((r, k) => { const y = 146 + k * 35; dot(cv, X + 10, y - 7, r[0]); cv.text(fit(cv, r[1], 18, 730), X + 30, y, 18, r[0] === 'bad' ? C.red : C.text, { literal: true }); });
             const d = bgs.demo.summary();
-            cv.text('Demo' + (d.running ? ' en marcha: ' + (d.ok + d.failed) + ' de ' + d.total : Object.keys(d.results).length ? ': ' + d.ok + ' de ' + d.total + ' bien' : ': pulse «Demo» en el menú (solo aparcado)'),
+            cv.text(d.running ? 'Demo en marcha: ' + (d.ok + d.failed) + ' de ' + d.total : Object.keys(d.results).length ? 'Demo: ' + d.ok + ' de ' + d.total + ' bien' : 'Avisos: cómo fue la última vez que sonó cada uno',
                 X, 272, 22, C.dim, { font: 'bold', literal: true });
             EVENTS.forEach((ev, k) => {
                 const col = k < 6 ? 0 : 1, row = k % 6, x = X + col * 380, y = 304 + row * 33;
@@ -518,10 +518,12 @@ mgu.run({
                 show();
             });
             ctx.ui.onClick('BTN_TEST', () => {
-                const p = PHRASES[testIdx++ % PHRASES.length];
-                note = 'Probando: ' + p;
+                // «Probar voz»: one phrase at each press, the next one each time (the welcome of this time of day first)
+                const p = testIdx === 0 ? phraseFor('bienvenida', ctx.settings, speaker, Date.now()) : PHRASES[testIdx % PHRASES.length];
+                testIdx++;
+                note = 'Probando la voz: ' + p.replace(/_/g, ' ') + ' (pulse otra vez para la siguiente frase)';
                 show();
-                speaker.say(p).then(() => { note = speaker.lastError ? 'Error: ' + speaker.lastError : ''; show(); });
+                speaker.say(p).then(() => { note = speaker.lastError ? 'Error: ' + speaker.lastError : 'Sonó: ' + p.replace(/_/g, ' ') + '. Pulse «Probar voz» para la siguiente'; show(); });
             });
         }
         setInterval(redraw, 30000);
