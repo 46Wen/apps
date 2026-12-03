@@ -1,0 +1,49 @@
+# MGU 雷达: cada día busca en GitHub fuentes y apps nuevas de MGU Store (scripts/radar_mgu.py),
+# guarda la lista en radar/ y abre un issue en este repo si hay algo nuevo (GitHub lo avisa por correo / la app).
+name: MGU radar
+
+on:
+  schedule:
+    - cron: '23 6 * * *'     # 07:23 en París (invierno)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: mgu-radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Buscar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RADAR_TOKEN: ${{ secrets.RADAR_TOKEN }}
+          RADAR_ISSUE_FILE: ${{ runner.temp }}/issue.md
+        run: python3 scripts/radar_mgu.py
+      - name: Guardar radar/
+        run: |
+          git config user.name 'mgu-radar'
+          git config user.email 'mgu-radar@users.noreply.github.com'
+          git add radar
+          if git diff --cached --quiet; then echo 'sin cambios'; exit 0; fi
+          git commit -m "MGU 雷达: $(date -u +%F)"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Issue con lo nuevo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ runner.temp }}/issue.md
+        run: |
+          if [ -s "$ISSUE" ]; then
+            gh label create mgu-radar --color 1f6feb --description 'MGU 雷达' 2>/dev/null || true
+            gh issue create --title "MGU 雷达 $(date -u +%F): 新的 MGU 软件" --body-file "$ISSUE" --label mgu-radar
+          fi
