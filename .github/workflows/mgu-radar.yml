@@ -45,5 +45,8 @@ jobs:
         run: |
           if [ -s "$ISSUE" ]; then
             gh label create mgu-radar --color 1f6feb --description 'MGU 雷达' 2>/dev/null || true
-            gh issue create --title "MGU 雷达 $(date -u +%F): 新的 MGU 软件" --body-file "$ISSUE" --label mgu-radar
+            gh issue create --title "MGU 雷达 $(date -u +%F): 新的 MGU 软件" --body-file "$ISSUE" --label mgu-radar \
+              || echo '::warning::no se pudo abrir el issue (¿Issues desactivados en Settings > General > Features?): lo nuevo está en radar/cambios.md'
+          fi
+          if [ -s "$ISSUE" ]; then cat "$ISSUE" >> "$GITHUB_STEP_SUMMARY"
           fi
