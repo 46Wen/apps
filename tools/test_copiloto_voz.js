@@ -198,7 +198,8 @@ ok(r.said.length === 0, 'welcome off in the settings');
         },
     };
     const log = { info: () => {}, warn: () => {} };
-    const sp = new Speaker({ signals, log, dataDir: dir, dirs: [voces] });
+    const shm = path.join(dir, 'shm'); fs.mkdirSync(shm);
+    const sp = new Speaker({ signals, log, dataDir: dir, dirs: [voces], shmDir: shm });
     await sp.say('fin_viaje');
     ok(calls.join(',') === 'connect 1046,playFile,sendButtonEvent,disconnect,connect 300', 'speaker sequence, got ' + calls);
     ok(sp.status() === 'última: fin_viaje', 'speaker status, got ' + sp.status());
@@ -209,10 +210,25 @@ ok(r.said.length === 0, 'welcome off in the settings');
     calls.length = 0;
     await sp.say('fin_viaje');
     ok(calls.join(',') === 'playFile,sendButtonEvent' && sp.status() === 'última: fin_viaje', 'RideTube open, not playing: said on its connection, got ' + calls + ' ' + sp.status());
+    // RideTube playing, its service listening (the tool's path unit): it pauses itself, the phrase is said, then it is
+    // told to play on, after our STOP
+    mpState = 'PLAYER_STATE_PLAY';
+    calls.length = 0;
+    const rtWatch = setInterval(() => {
+        if (fs.existsSync(path.join(shm, 'copiloto-voz.pausa'))) { fs.unlinkSync(path.join(shm, 'copiloto-voz.pausa')); mpState = 'PLAYER_STATE_STOP'; }
+    }, 50);
+    await sp.say('fin_viaje');
+    ok(calls.join(',') === 'playFile,sendButtonEvent' && sp.status() === 'última: fin_viaje' && !fs.existsSync(path.join(shm, 'copiloto-voz.sigue')),
+        'RideTube playing: paused by itself, then said, got ' + calls + ' ' + sp.status());
+    await new Promise((r) => setTimeout(r, 1400));
+    ok(fs.existsSync(path.join(shm, 'copiloto-voz.sigue')), 'RideTube told to play on after the phrase');
+    clearInterval(rtWatch);
+    fs.unlinkSync(path.join(shm, 'copiloto-voz.sigue'));
+    // no tool to pause it (the old way): stopped by us
     mpState = 'PLAYER_STATE_PLAY';
     calls.length = 0;
     await sp.say('fin_viaje');
-    ok(calls.join(',') === 'sendButtonEvent,playFile,sendButtonEvent' && sp.status() === 'última: fin_viaje', 'RideTube playing: stopped, then said over it, got ' + calls + ' ' + sp.status());
+    ok(calls.join(',') === 'sendButtonEvent,playFile,sendButtonEvent' && sp.status() === 'última: fin_viaje', 'RideTube playing, no pause by itself: stopped, then said over it, got ' + calls + ' ' + sp.status());
     mpState = 'PLAYER_STATE_STOP';
 
     // over the music: a sink that mixes (here 'NaviAnnouncement') takes the phrase; the music's source is left alone

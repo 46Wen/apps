@@ -1,0 +1,10 @@
+# Copiloto de voz: la app escribe /dev/shm/copiloto-voz.pausa; esta unidad (root) avisa al servicio de RideTube
+[Unit]
+Description=Copiloto de voz: pausa RideTube (su propia pausa) para una frase
+
+[Path]
+PathExists=/dev/shm/copiloto-voz.pausa
+Unit=copiloto-voz-pausa.service
+
+[Install]
+WantedBy=multi-user.target

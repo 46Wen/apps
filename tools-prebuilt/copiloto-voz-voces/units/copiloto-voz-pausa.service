@@ -1,0 +1,9 @@
+# Copiloto de voz: pausa RideTube (su propia pausa) para una frase. SIGWINCH al pid de /run/jap-ridetube-d/ytd.pid (la "mic hold" del servicio de RideTube),
+# solo si ese pid es de verdad ytd.js; el archivo de petición se borra primero (la unidad .path no vuelve a saltar)
+[Unit]
+Description=Copiloto de voz: pausa RideTube (su propia pausa) para una frase
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'rm -f /dev/shm/copiloto-voz.pausa; p=$$(cat /run/jap-ridetube-d/ytd.pid 2>/dev/null); case "$$p" in ""|*[!0-9]*) exit 0;; esac; grep -q ytd.js /proc/$$p/cmdline 2>/dev/null && kill -WINCH $$p; true'
+LimitCORE=1

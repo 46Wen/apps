@@ -1,0 +1,9 @@
+# Copiloto de voz: deja que RideTube siga tras la frase. SIGUSR2 al pid de /run/jap-ridetube-d/ytd.pid (la "mic hold" del servicio de RideTube),
+# solo si ese pid es de verdad ytd.js; el archivo de petición se borra primero (la unidad .path no vuelve a saltar)
+[Unit]
+Description=Copiloto de voz: deja que RideTube siga tras la frase
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'rm -f /dev/shm/copiloto-voz.sigue; p=$$(cat /run/jap-ridetube-d/ytd.pid 2>/dev/null); case "$$p" in ""|*[!0-9]*) exit 0;; esac; grep -q ytd.js /proc/$$p/cmdline 2>/dev/null && kill -USR2 $$p; true'
+LimitCORE=1

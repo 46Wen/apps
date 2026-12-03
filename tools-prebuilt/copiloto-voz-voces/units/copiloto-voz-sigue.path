@@ -1,0 +1,10 @@
+# Copiloto de voz: la app escribe /dev/shm/copiloto-voz.sigue; esta unidad (root) avisa al servicio de RideTube
+[Unit]
+Description=Copiloto de voz: deja que RideTube siga tras la frase
+
+[Path]
+PathExists=/dev/shm/copiloto-voz.sigue
+Unit=copiloto-voz-sigue.service
+
+[Install]
+WantedBy=multi-user.target

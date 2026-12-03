@@ -30,6 +30,11 @@ const RESUMABLE = ['CarPlayMedia', 'AndroidAutoProjected', 'BluetoothMedia', 'Bt
 const MIX_ORDER = [/navi/i, /announc|ansage|durchsage/i, /speech|sprach|tts|voice|prompt/i, /info|traffic|verkehr|warn|mix/i];
 const MIX_RE = /navi|announc|ansage|durchsage|speech|sprach|tts|voice|prompt|info|traffic|verkehr|warn|mix/i;
 const NOT_MIX_RE = /phone|telef|hfp|hands|call|rear|fond|headphone|kopfh|rse|ring/i;
+// RideTube's own pause and resume (its service's "mic hold": SIGWINCH / SIGUSR2, root only). The app only writes a
+// file in /dev/shm; two path units of the copiloto-voz-voces tool (root) send the signal and remove it
+const SHM = '/dev/shm';
+const RT_HOLD_WAIT_MS = 2500;   // RideTube's STOP after the hold signal: the phrase waits this long at most
+const RT_RELEASE_MS = 1200;     // after the last phrase: RideTube plays on (a phrase right after keeps it paused)
 const ROUTE_MS = 700;      // after the connection is up: the amplifier's ramp, so the first syllable is heard
 // each folder on the way to f: its mode and owner, to see in the log which one stops BMW's media engine
 function modes(f) {
@@ -51,6 +56,8 @@ class Speaker {
         this.dirs = opts.dirs;              // folders the phrases are looked for in, in order (or a function giving them:
                                             // the language and voice chosen in the settings)
         this.dataDir = opts.dataDir;
+        this.shmDir = opts.shmDir || SHM;
+        this.rtHeld = false; this.rtTimer = null;   // RideTube paused by us, told to go on after the last phrase
         this.cc = null; this.mp = null;
         this.ready = null;                  // the init promise
         this.queue = Promise.resolve();
@@ -183,6 +190,26 @@ class Speaker {
         }, RESUME_MS);
     }
 
+    // a request file for the tool's path units (copiloto-voz.pausa / copiloto-voz.sigue)
+    _shm(what) {
+        const f = path.join(this.shmDir, 'copiloto-voz.' + what);
+        try { fs.writeFileSync(f, String(Date.now())); return true; } catch (e) { this.log.warn('speaker: ' + f + ': ' + e.message); return false; }
+    }
+    // RideTube playing on the shared player: asked to pause itself; true once its player has stopped
+    async _rtHold() {
+        if (!this._shm('pausa')) return false;
+        const end = Date.now() + RT_HOLD_WAIT_MS;
+        while (Date.now() < end) {
+            await sleep(150);
+            const st = await this.signals.get(this.mp, 'playerState').catch(() => null);
+            const s = String(st && typeof st === 'object' ? st.playerState : st);
+            if (/STOP|PAUSE/.test(s)) { await sleep(300); return true; }
+        }
+        // nobody took the request (tool not installed yet): not left for a later install to pause RideTube
+        try { fs.unlinkSync(path.join(this.shmDir, 'copiloto-voz.pausa')); } catch (e) { /* taken meanwhile */ }
+        return false;
+    }
+
     async _say(name) {
         const file = this.file(name);
         if (!file) throw new Error('falta la grabación ' + name);
@@ -207,11 +234,19 @@ class Speaker {
                 onShared = true;
                 const st = await this.signals.get(this.mp, 'playerState').catch(() => this.state);
                 const s0 = String(st && typeof st === 'object' ? st.playerState : st);
+                if (this.rtTimer) { clearTimeout(this.rtTimer); this.rtTimer = null; }
                 if (/PLAY/.test(s0) && !/PAUSE|STOP/.test(s0)) {
-                    await this.signals.call(this.mp, 'sendButtonEvent', { button: 'STOP', action: 'PRESS' }, 3000).catch(() => {});
-                    await sleep(500);
-                    this.log.info('speaker: RideTube was playing: stopped for the phrase (it stays paused)');
-                    this.interrupted = true;
+                    // RideTube pauses itself (its own pause: it keeps its place and, told to go on, plays its file
+                    // again with sound). A STOP of ours instead left its video running silent afterwards (Dec 3)
+                    if (await this._rtHold()) {
+                        this.rtHeld = true;
+                        this.log.info('speaker: RideTube paused itself for the phrase');
+                    } else {
+                        await this.signals.call(this.mp, 'sendButtonEvent', { button: 'STOP', action: 'PRESS' }, 3000).catch(() => {});
+                        await sleep(500);
+                        this.log.warn('speaker: RideTube did not pause by itself (copiloto-voz-voces 1.1.0 installed?): stopped for the phrase; Play in RideTube to go on');
+                        this.interrupted = true;
+                    }
                 } else this.log.info('speaker: the media source is already connected (RideTube open, not playing): said on it');
             } else if ((this.viaOverlay = null, await this._overMusic())) {
                 connId = this.mixConn;
@@ -255,6 +290,17 @@ class Speaker {
             this.log.info('speaker: said ' + name + ' (' + reason + (this.time && this.time.total ? ', ' + this.time.elapsed + ' of ' + this.time.total + ' ms' : '') + ', player ' + this.state + ')');
         } finally {
             if (onShared) await this.signals.call(this.mp, 'sendButtonEvent', { button: 'STOP', action: 'PRESS' }, 3000).catch(() => {});
+            // RideTube goes on after our STOP (its resume plays its own file again): never the other way round
+            if (this.rtHeld) {
+                clearTimeout(this.rtTimer);
+                this.rtTimer = setTimeout(() => {
+                    this.rtTimer = null;
+                    if (this.busy) return;   // a phrase under way: its own end tells RideTube
+                    this.rtHeld = false;
+                    this.log.info('speaker: RideTube told to play on');
+                    this._shm('sigue');
+                }, RT_RELEASE_MS);
+            }
             if (connId !== null) {
                 await this.signals.call(this.mp, 'sendButtonEvent', { button: 'STOP', action: 'PRESS' }, 3000).catch(() => {});
                 const d = await this.signals.call(this.cc, 'disconnect', { mainConnectionID: connId }, 5000).catch((e) => errText(e));

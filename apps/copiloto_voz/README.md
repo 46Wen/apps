@@ -35,6 +35,12 @@ herramienta aparte del Store, **copiloto-voz-voces** (unos 1 MB), que se instala
 leerlos dentro de la carpeta de una app (ITEM_UNPLAYABLE); en `/var/opt` sí, como el audio de RideTube. Son AAC en
 .m4a, como RideTube: el reproductor del coche rechaza el MP3.
 
+**Con un vídeo de RideTube en marcha** (0.9.6, herramienta 1.1.0): RideTube y la app comparten el mismo reproductor del
+coche. La app no lo para ella misma (así el vídeo seguía luego sin sonido): escribe `/dev/shm/copiloto-voz.pausa` y una
+unidad de la herramienta (root) pide a RideTube su propia pausa; la frase suena y, 1,2 s después de la última,
+`copiloto-voz.sigue` hace que RideTube siga donde estaba, con sonido. Si RideTube se pausa a mano mientras tanto, se queda
+en pausa.
+
 Los textos están en `tools-prebuilt/copiloto-voz-voces/frases.json`. Para grabarlas otra vez (en el PC, con internet):
 
 ```

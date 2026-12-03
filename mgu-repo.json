@@ -398,7 +398,7 @@
       "kind": "tool",
       "path": "tools-prebuilt/copiloto-voz-voces",
       "title": "Copiloto de voz: voces",
-      "description": "La voz de Copiloto de voz (español, Elvira) en /var/opt, donde el reproductor de BMW puede abrirla",
+      "description": "La voz de Copiloto de voz (español, Elvira) en /var/opt, donde el reproductor de BMW puede abrirla, y la pausa de RideTube mientras habla",
       "requires": {
         "mgu-deploy": "0.4.0"
       },

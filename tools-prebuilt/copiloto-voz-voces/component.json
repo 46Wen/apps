@@ -1,9 +1,9 @@
 {
  "id": "copiloto-voz-voces",
  "kind": "tool",
- "version": "1.0.1",
+ "version": "1.1.0",
  "title": "Copiloto de voz: voces",
- "description": "La voz de Copiloto de voz (español, Elvira) en /var/opt, donde el reproductor de BMW puede abrirla",
+ "description": "La voz de Copiloto de voz (español, Elvira) en /var/opt, donde el reproductor de BMW puede abrirla, y la pausa de RideTube mientras habla",
  "mguHmi": [
   "ID7",
   "ID8"
@@ -66,5 +66,36 @@
    "mode": "0644"
   }
  ],
- "units": []
+ "units": [
+  {
+   "name": "copiloto-voz-pausa.path",
+   "from": "units/copiloto-voz-pausa.path"
+  },
+  {
+   "name": "copiloto-voz-pausa.service",
+   "from": "units/copiloto-voz-pausa.service"
+  },
+  {
+   "name": "copiloto-voz-sigue.path",
+   "from": "units/copiloto-voz-sigue.path"
+  },
+  {
+   "name": "copiloto-voz-sigue.service",
+   "from": "units/copiloto-voz-sigue.service"
+  }
+ ],
+ "enable": [
+  {
+   "unit": "copiloto-voz-pausa.path",
+   "target": "multi-user.target"
+  },
+  {
+   "unit": "copiloto-voz-sigue.path",
+   "target": "multi-user.target"
+  }
+ ],
+ "restart": [
+  "copiloto-voz-pausa.path",
+  "copiloto-voz-sigue.path"
+ ]
 }

@@ -13,6 +13,7 @@ import os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 VOCES = os.path.join(ROOT, 'tools-prebuilt', 'copiloto-voz-voces')
 OUT = os.path.join(VOCES, 'component.json')
+UNITS = ['copiloto-voz-pausa.path', 'copiloto-voz-pausa.service', 'copiloto-voz-sigue.path', 'copiloto-voz-sigue.service']
 
 
 def main():
@@ -34,7 +35,10 @@ def main():
     except (OSError, ValueError):
         old = {}
     version = old.get('version', '1.0.0')
-    if old.get('voicesHash') and old.get('voicesHash') != digest:
+    if [u.get('name') for u in old.get('units') or []] != UNITS:   # the units changed: a new minor version
+        a, b, c = (int(x) for x in version.split('.'))
+        version = '%d.%d.0' % (a, b + 1)
+    elif old.get('voicesHash') and old.get('voicesHash') != digest:
         a, b, c = (int(x) for x in version.split('.'))
         version = '%d.%d.%d' % (a, b, c + 1)
     comp = {
@@ -42,12 +46,15 @@ def main():
         'kind': 'tool',
         'version': version,
         'title': 'Copiloto de voz: voces',
-        'description': 'La voz de Copiloto de voz (español, Elvira) en /var/opt, donde el reproductor de BMW puede abrirla',
+        'description': 'La voz de Copiloto de voz (español, Elvira) en /var/opt, donde el reproductor de BMW puede abrirla, y la pausa de RideTube mientras habla',
         'mguHmi': ['ID7', 'ID8'],
         'requires': {'mgu-deploy': '0.4.0'},
         'voicesHash': digest,
         'files': [{'path': f, 'mode': '0644'} for f in files],
-        'units': [],
+        # RideTube's own pause and resume for a phrase (speaker.js writes the request files in /dev/shm)
+        'units': [{'name': u, 'from': 'units/' + u} for u in UNITS],
+        'enable': [{'unit': u, 'target': 'multi-user.target'} for u in UNITS if u.endswith('.path')],
+        'restart': [u for u in UNITS if u.endswith('.path')],
     }
     with open(OUT, 'w', encoding='utf-8') as fh:
         json.dump(comp, fh, ensure_ascii=False, indent=1)
