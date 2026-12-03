@@ -2,6 +2,20 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 3 2026
+
+- **M Cluster 0.3.0 (Comfort to Sport at once):** the switch took a second or two because the M theme was built from
+  nothing at every SPORT press: 13 layers and 5 MB of pictures (8 sheets) through cluster-render's 2500 KB/s upload
+  budget, the JS part only 25-70 ms. Now, with cluster-render 0.8.18's **preload** (its hello says `preload 1`), the
+  theme is built once at start and kept on the cluster **invisible with preload 1**: the KOMBI has our scene fetched but
+  not mapped, so BMW's own cluster, its right-hand display (slot 0x200) and Waze's map stay untouched in Comfort and Eco
+  Pro (unlike the old "parked" way with its hold layer). SPORT only sets the 13 layers visible (bottom layer first, so
+  the black backdrop covers BMW's at once; hidden again top first): cluster-render maps its loaded scene with no fetch.
+  The readouts stand still while hidden (no CPU) and catch up as it shows. **M ready in the background** is now on by
+  default; with an older cluster-render nothing is kept ready (`config.parkFallback: false`) and the switch is as
+  before. Each rebuild logs its JS time. Cluster Themes 0.22.6: the same shared engine, so its theme kept ready also goes
+  by preload (no hold layer, BMW's right-hand display kept) where cluster-render has it. Bench: `BENCH_PRELOAD=1` logs
+  the panel wanted / fetched-not-mapped as the car's service does. Bench only; not yet tested on a car.
 ## Dec 1 2026
 
 - **Copiloto de voz 0.9.5:** in the car 0.9.3 works as agreed (the music pauses, the phrase, the music goes on), but a phrase right after another was cut ("time limit, 0 of 1 ms", its connection gone): CarPlay takes the speakers back a few seconds after its Play. The music's Play now comes 2.5 s after the last phrase, once (a phrase in between moves it on), and a phrase whose connection the car took away is said again 3 s later, once.

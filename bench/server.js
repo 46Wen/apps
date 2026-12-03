@@ -104,6 +104,10 @@ const HOST_LAYERS = process.env.BENCH_HOST_LAYERS === '1';
 // BENCH_HOST_SILENT=1: takes the host but never answers it (no "hosting" / "host" events), the step 4 failure of the
 // Waze trace (shared/waze.js) that cars showed as "Moving the map into the theme" for ever (bimmer-lab/apps#34)
 const HOST_SILENT = process.env.BENCH_HOST_SILENT === '1';
+// BENCH_PRELOAD=1: the hello says preload 1 (cluster-render 0.8.18's "fetched, not mapped"), and the bench logs the
+// panel as the car's service would: wanted while a layer on it is visible, else kept fetched while a layer has preload
+const PRELOAD = process.env.BENCH_PRELOAD === '1';
+let panelState = '';
 const renderSocks = new Map();   // conn -> socket, for the "host" event every client gets
 let mapHost = null;
 const HOSTED_FILE = process.env.WAZE_STATUS ? path.join(path.dirname(process.env.WAZE_STATUS), 'hosted') : null;
@@ -160,8 +164,16 @@ function helloMsg() {
         geometry: { HOOD: visible.HOOD, BELT: visible.BELT, HUD_WINDOW: visible.HUD_WINDOW, HUD_BMW: visible.HUD_BMW, CAMERA: visible.CAMERA } };
 }
 let sceneTimer = null;
+function panelLog() {
+    const on = Array.from(layers.values()).filter((l) => l.target === 'panel' && l.kind !== 'asset');
+    const vis = on.filter((l) => l.visible).length, pre = on.filter((l) => l.preload).length;
+    const st = vis ? 'wanted: ' + vis + ' visible layers, scene mapped' + (panelState.indexOf('fetched') >= 0 ? ' (its loaded scene, no fetch)' : '')
+        : pre ? 'not wanted: scene fetched, not mapped (' + pre + ' layers with preload 1); BMW\'s own cluster shows' : on.length ? 'not wanted: ' + on.length + ' invisible layers, no preload' : 'no layers';
+    if (st !== panelState) { panelState = st; log('info', 'bench: target panel ' + st); }
+}
 function sceneChanged() {
     if (mapHost) setImmediate(hostEval);
+    if (PRELOAD) setTimeout(panelLog, 20);
     if (sceneTimer) return;
     sceneTimer = setTimeout(() => { sceneTimer = null; send({ t: 'scene', layers: sceneMeta(), pixels: pixelBytes() }); }, 16);
 }
@@ -253,7 +265,7 @@ const renderServer = net.createServer((sock) => {
             st.app = m.app || '?';
             if (m.proto !== 1) bad('hello proto ' + m.proto + ', service speaks 1');
             log('info', 'renderer: hello from ' + st.app + ' (proto ' + m.proto + ')');
-            writeEv(sock, Object.assign({ ev: 'hello', backend: 'bench', targets: Object.keys(TARGETS).join(',') }, HOST_LAYERS ? { host_layers: 1 } : {}));
+            writeEv(sock, Object.assign({ ev: 'hello', backend: 'bench', targets: Object.keys(TARGETS).join(',') }, HOST_LAYERS ? { host_layers: 1 } : {}, PRELOAD ? { preload: 1 } : {}));
             return;
         }
         if (!st.hello) return bad(m.op + ' before hello');
@@ -273,7 +285,7 @@ const renderServer = net.createServer((sock) => {
                     key, conn, ref: m.ref, app: st.app, kind: m.kind, target: m.target,
                     class: m.class || 'content', z: m.z || 0, x: m.x || 0, y: m.y || 0, w: m.w || 0, h: m.h || 0,
                     visible: m.visible === undefined ? 1 : m.visible, opacity: m.opacity === undefined ? 1 : m.opacity,
-                    exclusive: m.exclusive || 0, uniforms: {}, state: 'shown', reason: '',
+                    exclusive: m.exclusive || 0, preload: m.preload || 0, uniforms: {}, state: 'shown', reason: '',
                 };
                 // scale / rotation about the pivot (PROTOCOL.md: sx, sy default 1; px, py default the rect's centre)
                 ['sx', 'sy', 'px', 'py', 'rotate'].forEach((k) => { if (m[k] !== undefined) nl[k] = m[k]; });
@@ -347,7 +359,7 @@ const renderServer = net.createServer((sock) => {
             }
             case 'set': {
                 if (!l) return refuse('set', m.ref, 'no such layer');
-                ['class', 'z', 'x', 'y', 'w', 'h', 'visible', 'exclusive', 'opacity', 'sx', 'sy', 'px', 'py', 'rotate'].forEach((k) => { if (m[k] !== undefined) l[k] = m[k]; });
+                ['class', 'z', 'x', 'y', 'w', 'h', 'visible', 'exclusive', 'preload', 'opacity', 'sx', 'sy', 'px', 'py', 'rotate'].forEach((k) => { if (m[k] !== undefined) l[k] = m[k]; });
                 sceneChanged();
                 return;
             }

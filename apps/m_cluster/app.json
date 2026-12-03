@@ -2,7 +2,7 @@
   "id": "m_cluster",
   "title": "M Cluster",
   "description": "M-style instrument cluster in SPORT and SPORT PLUS (an M8's cluster: shift lights, boost and temperatures); in every other mode BMW's own cluster stays, untouched (and Waze on Cluster's map with it). The light version of Cluster Themes: install one or the other, not both.",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "vendor": "custom",
   "loggingId": "OAC2",
   "autostart": true,
@@ -244,8 +244,8 @@
       "key": "readyInBackground",
       "label": "M ready in the background",
       "type": "bool",
-      "default": false,
-      "help": "Leave it off. On: the M theme stays loaded (hidden) in the other modes, so Sport switches at once, but the cluster then counts our screen as shown: BMW takes its right-hand display (the one the turn-signal stalk's button changes: range, kW / torque, music, tyre pressures...) off the cluster in every mode, and it holds part of cluster-render's memory. Off: nothing of ours on the cluster outside Sport, BMW's right-hand display stays; the switch takes a second or two."
+      "default": true,
+      "help": "On (default): in the other modes the M theme is loaded on the cluster but invisible (cluster-render's preload, 0.8.18 or newer), so Sport shows it at once, without sending its 5 MB of pictures again. BMW's own cluster stays untouched, its right-hand display included. It holds 9.7 of cluster-render's 16 MiB of pixel memory. With an older cluster-render nothing is kept ready and Sport takes a second or two, as with Off."
     },
     {
       "key": "keepStrip",
@@ -1226,6 +1226,7 @@
     },
     "media": false,
     "hideMap": true,
+    "parkFallback": false,
     "slotWatch": true
   }
 }

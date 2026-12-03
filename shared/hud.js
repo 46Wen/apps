@@ -313,6 +313,13 @@ const MODE_WAIT_MS = 60000;
 // where the driver sees nothing (shared/visible.js), so its shaders are compiled and its pictures sent before the
 // first switch to it, which then only moves the layers back.
 const PARK = { x: 0, y: 0, w: 1, h: 1 };
+// Ready in the background with cluster-render's preload (hello preload 1, 0.8.18 on the car): every layer of the theme
+// kept but invisible, with preload 1, so the service has the KOMBI fetch our scene (pictures uploaded, shaders built)
+// without mapping it. The panel is then not "wanted": BMW's own cluster shows untouched, its right-hand display
+// (slot 0x200) included, and Waze's map stays on BMW's cluster. A drive mode switch only makes the layers visible:
+// "wanted: mapping its loaded scene, no fetch" (cluster-render's log), no 5 MB upload through the 2500 KB/s budget.
+// Leaving the theme's modes hides them again and the scene stays fetched (preload 1), so every switch is quick.
+const PRELOAD_HIDE = { visible: false, preload: true };
 const HOLD_FS = 'precision mediump float;\nvoid main() { gl_FragColor = vec4(0.0); }\n';
 const LAYER_BUDGET = 8;          // cluster-render's limit per client connection (CompositorLimits.per_client; confirmed on the car Nov 5 2026)
 const MAX_CONN = 4;              // connections a layout may ask for ("conn"): 32 layers service-wide / 8 per connection
@@ -2101,7 +2108,10 @@ class HudApp {
     /* ---------------- layers ---------------- */
 
     _rebuild() {
+        const t0 = process.hrtime();
         this._guard('rebuild', () => this._rebuildInner());
+        const dt = process.hrtime(t0), ms = Math.round(dt[0] * 1e4 + dt[1] / 1e5) / 10;
+        if (this.activeName && this.activeName !== 'off') this.log.info('rebuild "' + this.activeName + '": ' + ms + ' ms in JS');
         this._guard('ready in the background', () => this._applyHidden());
         this._status();
     }
@@ -2114,6 +2124,7 @@ class HudApp {
     _prebuildName() {
         if (this.target !== 'panel' || this.setting('byMode') !== true) return null;
         if (this.setting('readyInBackground') === false) return null;   // nothing of ours on the cluster outside the theme's modes
+        if (this.config.parkFallback === false && !this._preloadMode()) return null;   // M Cluster: only by preload
         if (this.screen.yielded || this.claimBy || this.vstate.hold()) return null;
         if (this._chosenName() !== 'off') return null;
         const themes = [];
@@ -2125,15 +2136,37 @@ class HudApp {
     /** The layout on the cluster now ('off' while BMW's own shows, also with a theme ready in the background). */
     shownLayout() { return this.hidden ? 'off' : this.activeName; }
 
+    /**
+     * Whether a theme kept ready goes by cluster-render's preload (PRELOAD_HIDE): the service says it knows a layer's
+     * preload (every connection in use). Otherwise the old way, parked at 1 x 1 px under a hold layer (PARK), which
+     * keeps the panel shown and so takes BMW's right-hand display away; config.parkFallback false (M Cluster) then
+     * keeps nothing ready at all.
+     */
+    _preloadMode() {
+        if (this.target !== 'panel' || !this.client || !this.client.ready || !this.client.preload) return false;
+        return this.clients.every((c) => !c.ready || c.preload);
+    }
+
+    /** The options of a layer kept ready, and of one shown (preload kept on, so the scene stays fetched after). */
+    _hideOpts() { return this._preloadMode() ? PRELOAD_HIDE : PARK; }
+
+    /** A new layer's extra options: kept ready (hidden), or shown with preload kept on while preload is in use. */
+    _layerExtra() { return this.hidden ? this._hideOpts() : null; }
+
     /** Park or show the layout built as wanted (a drive mode switch between BMW's own and the theme ready). */
     _applyHidden() {
         const want = this.activeName !== 'off' && !!this._prebuildName();
         if (want === this.hidden) return;
         this.hidden = want;
-        this.placed.forEach((l) => l.c.set(l.ref, want ? PARK : { x: l.x, y: l.y, w: l.w, h: l.h }));
+        const pre = this._preloadMode(), t0 = Date.now();
+        // shown bottom layer first (the backdrop covers BMW's at once), hidden top layer first (BMW's comes back last)
+        (want ? this.placed.slice().reverse() : this.placed).forEach((l) => l.c.set(l.ref, want ? this._hideOpts() : Object.assign({ x: l.x, y: l.y, w: l.w, h: l.h }, pre ? { visible: true, preload: true } : null)));
         this._wazeWant();
-        if (want) { this.log.info('"' + this.activeName + '" ready in the background, BMW\'s own cluster shows'); return; }
-        this.log.info('"' + this.activeName + '" shown from the background');
+        if (want) {
+            this.log.info('"' + this.activeName + '" ready in the background' + (pre ? ' (preloaded: on the cluster, invisible; BMW\'s own cluster and its right-hand display untouched)' : ' (parked)') + ', BMW\'s own cluster shows');
+            return;
+        }
+        this.log.info('"' + this.activeName + '" shown from the background' + (pre ? ' (preloaded: made visible, ' + this.placed.length + ' layers in ' + (Date.now() - t0) + ' ms)' : ''));
         // the readouts kept still while hidden: up to date now
         this.widgets.forEach((x) => { x.last = null; });
         this._guard('tick', () => this._tick());
@@ -2143,6 +2176,7 @@ class HudApp {
     _standbyWanted() {
         if (this.target !== 'panel' || !this.started || this.setting('byMode') !== true) return false;
         if (this.setting('readyInBackground') === false) return false;
+        if (this._preloadMode()) return false;   // preloaded layers need no hold: the panel stays unwanted, BMW's own shows
         if (this.scenesApart === false || this.claimBy || this.screen.yielded) return false;   // the HUD needs the shared scene
         if (this.vstate.hold() || this.vstate.drop()) return false;                            // switching off: let go of everything
         return this._modeThemes().some((v) => v && v !== 'off');
@@ -2355,7 +2389,7 @@ class HudApp {
     /** One image layer for a sheet: every member painted into a local buffer, then sent whole once. */
     _createSheet(s) {
         const c = this._clientAt(s.conn);
-        const ref = c.image(Object.assign({ target: this.target, klass: s.klass, z: s.z, x: s.x, y: s.y, w: s.w, h: s.h, iw: s.w, ih: s.h }, this.hidden ? PARK : null));
+        const ref = c.image(Object.assign({ target: this.target, klass: s.klass, z: s.z, x: s.x, y: s.y, w: s.w, h: s.h, iw: s.w, ih: s.h }, this._layerExtra()));
         if (!ref) { this.log.warn('sheet ' + s.klass + '/' + s.z + ' at ' + s.x + ',' + s.y + ' ' + s.w + 'x' + s.h + ': layer refused'); return; }
         s.ref = ref; s.c = c; s.ci = s.conn;
         this.placed.push({ c, ref, x: s.x, y: s.y, w: s.w, h: s.h });
@@ -2414,7 +2448,7 @@ class HudApp {
         if (sheet) { ref = sheet.ref; c = sheet.c; }
         else {
             c = this._clientAt(this._connOf(w));
-            const base = Object.assign({ target: this.target, klass: w.class || 'content', z: w.z || 0, x: w.x, y: w.y, w: w.w, h: w.h }, this.hidden ? PARK : null);
+            const base = Object.assign({ target: this.target, klass: w.class || 'content', z: w.z || 0, x: w.x, y: w.y, w: w.w, h: w.h }, this._layerExtra());
             if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, w.type === 'nav' ? this._navImage(w) : null, base));
             else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, base));
             if (!ref) { this.log.warn('widget "' + w.id + '": layer refused'); return; }
