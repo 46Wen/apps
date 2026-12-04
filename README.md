@@ -9,7 +9,6 @@
 | App | Para qué sirve | De dónde viene | Licencia |
 |---|---|---|---|
 | **Cluster Themes** (`cluster_themes`) | Redibuja el cuadro de instrumentos con un tema (GT3, M, M view, Vector, Sport, Cruise...), también según el modo de conducción | [bimmer-lab/apps](https://github.com/bimmer-lab/apps) + cambios propios | MIT |
-| **Fuel Link** (`fuel_link`) | Combustible y autonomía en el móvil por la tailnet; sin icono ni pantalla, funciona en segundo plano | propia | MIT |
 | **Copiloto de voz** (`copiloto_voz`) | Su BMW le habla, por prioridad y nunca durante una llamada: bienvenida al arrancar, fin del viaje, combustible bajo, neumáticos, hielo, motor frío y caliente, mantenimiento, ventanillas y pausas, con la voz Elvira. [Cómo funciona](apps/copiloto_voz/README.md) | propia | MIT |
 | **Redline** (`redline`) | Cuentarrevoluciones a pantalla completa con luces de cambio, marcha y puntuación de cambios. Sin la parte de HUD | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | MIT |
 | **Drag Timer** (`draggy`) | 0-100, ¼ de milla, 100-200, mejores tiempos | cauliflowermossgrape/idrive7-apps | MIT |
@@ -36,7 +35,7 @@ El Store compila cada app en el coche desde este repositorio; el SDK de BMW no e
 
 ## Estructura
 
-- `apps/`, `kit/`, `shared/`: Cluster Themes y Fuel Link, con el kit de bimmer-lab.
+- `apps/`, `kit/`, `shared/`: Cluster Themes, M Cluster y Copiloto de voz, con el kit de bimmer-lab.
 - `vendor/<origen>/`: cada app traída con el kit de su propio repositorio, para que se compile igual que en el original. `vendor/README.md` dice de qué commit viene cada una y qué se ha cambiado.
 - `tools-prebuilt/<id>/`: los componentes nativos, como carpetas de herramienta del Store (`component.json` y sus archivos).
 - `mgu-repo.json`: la lista para el Store. Cada app de `vendor/` lleva en `build.shared` solo lo que su compilación lee, así el coche descarga lo mínimo.

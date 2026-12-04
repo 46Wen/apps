@@ -106,30 +106,6 @@
       }
     },
     {
-      "id": "fuel_link",
-      "kind": "app",
-      "path": "apps/fuel_link",
-      "mguHmi": [
-        "ID7"
-      ],
-      "build": {
-        "python": "kit/tools/build.py",
-        "args": [
-          "{id}"
-        ],
-        "sdk": "oap-sdk",
-        "output": "dist/{id}@{version}.tgz",
-        "shared": [
-          "kit/tools",
-          "kit/runtime",
-          "kit/platform",
-          "kit/localization",
-          "kit/LICENSE",
-          "oap-sdk"
-        ]
-      }
-    },
-    {
       "id": "copiloto_voz",
       "kind": "app",
       "path": "apps/copiloto_voz",

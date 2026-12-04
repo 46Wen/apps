@@ -2,6 +2,13 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 4 2026
+
+- **Fuel Link removed:** the phone's fuel page no longer reads the car over the tailnet, so the app that served the
+  fuel and range (`apps/fuel_link`, autostart, an HTTP server on the loopback and the tailnet address, a tailnet look
+  every 30 s / 5 min) is gone from the repository and the Store list: one background process less on the head unit.
+  Uninstall it from the Store if it is still on the car.
+
 ## Dec 3 2026
 
 - **M Cluster 0.3.0 (Comfort to Sport at once):** the switch took a second or two because the M theme was built from
