@@ -85,6 +85,7 @@ const ENGINE_RUNS = 400;      // rpm: below = engine off
 const TEST_MS = 11000;        // the test sound (10 s of beeps) owns the route this long
 const RELEASE_MS = 4000;      // muted this long: the audio route goes back to the car
 const HOLD_FADE_MS = 120;     // stepping aside for the volume knob: most of the synth's fade (100 ms time constant), then the route goes
+const IDLE_TICK_MS = 250;     // 46Wen: the tick while nothing plays
 const SEND_MS = 10;           // P lines at 100 Hz, each with the rpm estimated for that moment (track.js)
 const RATE_LOG_MS = 600000;   // how often the car's rpm samples come: logged after a minute, then every 10 minutes
 const STALE_MS = 1500;        // no rpm for this long: no P lines (the synth fades)
@@ -171,7 +172,9 @@ class Core {
         if (this.timer) return;
         this.daemon.send('M 1');
         this._applySettings();
-        this.timer = setInterval(() => this.tick(), SEND_MS);
+        // 46Wen: 100 Hz only while playing (or the route held), 4 Hz otherwise
+        const loop = () => { this.timer = setTimeout(() => { this.tick(); loop(); }, this.playing || this.routed || this.now() < this.testUntil ? SEND_MS : IDLE_TICK_MS); };
+        loop();
     }
 
     soundEngine() { return soundEngineId(this.settings.get('soundEngine')); }

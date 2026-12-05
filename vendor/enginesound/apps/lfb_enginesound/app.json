@@ -1,8 +1,8 @@
 {
   "id": "lfb_enginesound",
   "title": "Engine Sound",
-  "description": "A synthesized engine sound (Inline 6, V8, V12, or bass for the car's own diesel) on the car's speakers, following the car's real rpm, gear and load; exclusive or over the music (46Wen: six-cylinder diesel, 650 Nm)",
-  "version": "1.2.601",
+  "description": "A synthesized engine sound (Inline 6, V8, V12, or bass for the car's own diesel) on the car's speakers, following the car's real rpm, gear and load; exclusive or over the music (46Wen: six-cylinder diesel, 650 Nm, idle tick)",
+  "version": "1.2.602",
   "vendor": "loenne007",
   "license": "MIT",
   "loggingId": "LFES",

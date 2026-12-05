@@ -21,6 +21,14 @@ Newest first. Dates are when the build was pushed.
   - **For the 430d:** rev scale 0-6 (numerals every 1500), red from 4800, torque scale to 700 Nm, km/h, °C, 24 h,
     CET, 59 l tank, petrol or diesel by default.
   - Not yet tested on a car. Uninstall Cluster Themes / Cluster Layouts if installed: one full-cluster app at a time.
+- **Lighter on the head unit:**
+  - **Waze on Cluster 0.14.2503:** the map at 20 updates a second instead of 30, and a picture converted only for an
+    update the cluster takes (`picture_fps` 20; was every phone frame: decode, VPP, copy and packing, most never
+    shown). Its biggest CPU cost, about a third less.
+  - **Engine Sound 1.2.602:** its 100 Hz tick only while the sound plays; 4 Hz with the engine off, switched off or
+    waiting for Sport (it runs with the car all the time).
+  - **M Cluster 0.4.1:** nice 5: below CarPlay and the HMI, above the other apps (all at 19), so its frames and a drive
+    mode change are never late.
 ## Dec 3 2026
 
 - **M Cluster 0.3.0 (Comfort to Sport at once):** the switch took a second or two because the M theme was built from

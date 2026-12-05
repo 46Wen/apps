@@ -2,7 +2,7 @@
   "id": "m_cluster",
   "title": "M Cluster",
   "description": "M-style instrument cluster (an M8's: two glass rev blades, boost, torque and temperatures) in SPORT and SPORT PLUS; BMW's own cluster in every other mode. Drawn by the cluster's own GPU (shaders, no pictures sent); kept ready on the cluster invisible, so Comfort to Sport shows at once. Based on eroobeeroo's Cluster Layouts (M layout, PolyForm Noncommercial). Install one full-cluster app at a time.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OAC2",
@@ -1013,11 +1013,12 @@
         }
       ]
     },
-    "comment": "scaling and dme as M Vitals (cauliflowermossgrape/idrive7-apps apps/car_vitals) reads them",
+    "comment": "scaling and dme as M Vitals (cauliflowermossgrape/idrive7-apps apps/car_vitals) reads them 46Wen: nice 5 (kit/runtime/priority.js): below CarPlay and the HMI (0), above the other apps (19), so the 60 Hz feed and a drive mode change are never late.",
     "dap": {
       "posScale": 0.01,
       "note": "Modern wide's road (dap.js): metres a unit of an object's x and y in ObjectListSuAAR (not yet seen on a car: check 'dap raw objects' in the log against a car followed at a known distance)"
-    }
+    },
+    "nice": 5
   },
   "requires": {
     "idrive7-renderd": "2.1.7",

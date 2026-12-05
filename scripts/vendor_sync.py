@@ -17,6 +17,7 @@ Needs git, node and network to github.com. Exit status 0 when everything checks 
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -340,6 +341,19 @@ def ridetube_d_on_demand(tool_dir):
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(c, indent=2, ensure_ascii=False) + '\n')
 
 
+def woc_light(tool_dir):
+    """Waze on Cluster's map at 20 updates a second (46Wen; was 30), each picture made only for an update the cluster
+    takes (picture_fps 20; was 0: every phone frame converted, VPP + copy + packing, most of them never shown)."""
+    p = os.path.join(tool_dir, 'files', 'waze-on-cluster.conf')
+    s = open(p, encoding='utf-8').read()
+    for k, v in (('target_fps', '20'), ('picture_fps', '20')):
+        line = re.search(r'\n' + k + r' = \d+\n', s)
+        if not line:
+            raise PatchError('waze-on-cluster.conf: no "%s = n" line' % k)
+        s = s.replace(line.group(0), '\n# 46Wen: %s (was %s)\n%s = %s\n' % (v, line.group(0).split('=')[1].strip(), k, v), 1)
+    open(p, 'w', encoding='utf-8', newline='\n').write(s)
+
+
 def woc_no_journal(tool_dir):
     """Waze on Cluster without its journal keeper (46Wen): waze-on-cluster-journal.timer is no longer enabled, so the
     Node process that follows the whole journal (the kernel's, CarPlay's, systemd's) from 10 s after boot until the
@@ -363,8 +377,11 @@ def woc_no_journal(tool_dir):
     # nor restarted (and health-checked) by the installer: off by its condition it is "inactive", which the installer
     # took for a failure and kept the previous version (0.14.2501 in the car, Dec 1)
     c['restart'] = [r for r in c.get('restart', []) if r != 'waze-on-cluster-journal.service']
-    c['description'] = c['description'] + ' (46Wen: without the journal keeper)'
-    mark_version(c, 2)
+    # and lighter on the CPU: 20 map updates a second instead of 30, and pictures made only for those (picture_fps:
+    # the frames the cluster never takes were converted for nothing; the conf's own advice: picture_fps = target_fps)
+    woc_light(tool_dir)
+    c['description'] = c['description'] + ' (46Wen: without the journal keeper; 20 fps)'
+    mark_version(c, 3)
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(c, indent=2, ensure_ascii=False) + '\n')
 
 
@@ -393,7 +410,8 @@ def enginesound_six(app_dir):
     """Engine Sound on a six-cylinder car (46Wen: G22 430d, B57): the "locked" rev ratios assume the car's own engine is
     a four-cylinder (firing order 2). A setting "Car's engine" (default six-cylinder) picks ratios that put each
     preset's firing order on an order of the car's six (3): i6 1, V8 1.5, V10 1.2, V12 1; and the max torque goes to
-    650 Nm (B57 in the 430d). Fails (PatchError) when Engine Sound's code moved."""
+    650 Nm (B57 in the 430d). The 100 Hz tick only while it plays (4 Hz otherwise). Fails (PatchError) when Engine
+    Sound's code moved."""
     p = os.path.join(app_dir, 'core.js')
     s = open(p, encoding='utf-8').read()
 
@@ -406,6 +424,13 @@ def enginesound_six(app_dir):
         "        // 46Wen: on a six-cylinder car (setting carCyl) the ratios that put the firing order on an order of 3\n"
         "        const lock = String(this.settings.get('carCyl')) === '4' ? p.lock : ({ i6: 1, v8: 1.5, v10: 1.2, v12: 1 })[this.preset()] || 1;\n"
         "        if (map !== 'scaled') return Math.min(real * lock, p.red * 1.03);          // locked")
+    # 46Wen: the 100 Hz tick only while the sound plays or its route is held; 4 Hz otherwise (engine off, switched
+    # off, waiting for Sport): the app runs with the car all the time, and 100 wake-ups a second for nothing add up
+    rep("        this.timer = setInterval(() => this.tick(), SEND_MS);",
+        "        // 46Wen: 100 Hz only while playing (or the route held), 4 Hz otherwise\n"
+        "        const loop = () => { this.timer = setTimeout(() => { this.tick(); loop(); }, this.playing || this.routed || this.now() < this.testUntil ? SEND_MS : IDLE_TICK_MS); };\n"
+        "        loop();")
+    rep("const SEND_MS = 10;", "const IDLE_TICK_MS = 250;     // 46Wen: the tick while nothing plays\nconst SEND_MS = 10;")
     open(p, 'w', encoding='utf-8', newline='\n').write(s)
     subprocess.run(['node', '--check', p], check=True)
     p = os.path.join(app_dir, 'app.json')
@@ -420,8 +445,8 @@ def enginesound_six(app_dir):
     if 'carCyl' not in keys:
         a['settings'].insert(keys.index('rpmMap') + 1, {'key': 'carCyl', 'label': "Car's engine", 'type': 'choice', 'default': '6',
                                                         'options': [['6', 'Six-cylinder (430d, 40d)'], ['4', 'Four-cylinder (320d, 20d)']]})
-    a['description'] = a['description'] + ' (46Wen: six-cylinder diesel, 650 Nm)'
-    mark_version(a, 1)
+    a['description'] = a['description'] + ' (46Wen: six-cylinder diesel, 650 Nm, idle tick)'
+    mark_version(a, 2)
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
 
 
