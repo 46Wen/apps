@@ -126,6 +126,19 @@
         "LICENSE": "LICENSE",
         "LICENSE.idrive7-apps": "LICENSE.idrive7-apps"
       }
+    },
+    {
+      "dir": "eroobeeroo",
+      "repo": "eroobeeroo/idrive7-cluster-info",
+      "commit": "f3942272c9dcc790bda5eeec170bc10177e66e9d",
+      "apps": [],
+      "copy": {
+        "kit": "kit",
+        "LICENSE": "LICENSE",
+        "LICENSE-MIT": "LICENSE-MIT",
+        "NOTICE.md": "NOTICE.md"
+      },
+      "note": "M Cluster (apps/m_cluster) is 46Wen's own app made from Cluster Layouts 0.31.1's M layout and engine: not synced; only the kit is"
     }
   ],
   "tools": [

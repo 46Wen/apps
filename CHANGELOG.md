@@ -2,6 +2,25 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 6 2026
+
+- **M Cluster 0.4.0: the M layout of eroobeeroo's Cluster Layouts, made instant.** M Cluster is now built from Cluster
+  Layouts 0.31.1 (`vendor/eroobeeroo`, PolyForm Noncommercial; its M layout is after bimmer-lab's M theme): 46 shader
+  layers the cluster's own GPU draws, no pictures (0.3.0 sent ~5 MB). Shown in Sport and Sport+ (Settings > Show M in:
+  also Sport+ only, or always); BMW's own cluster in every other mode.
+  - **Comfort to Sport at once:** the layers are built when the car is live and kept on the cluster invisible with
+    cluster-render's preload; the drive mode signal pokes the engine at once (no wait for a tick, no settle, no
+    rebuild), the values are already current, and the layers are made visible **top first**, so there is never a
+    frame of the black backdrop alone. The needle sweep only the first time after the car starts. Bench: visible 6 ms
+    after the drive mode signal.
+  - **No black cluster after leaving Sport:** cluster-render 0.8.1901 gives the panel back 0.3 s after the last layer
+    hides (`panel_linger_ms` 3000 -> 300; `scripts/vendor_sync.py` cr_quick_release). Before, the panel stayed on
+    screen empty for 3 s.
+  - **Lighter:** 10 Hz instead of 60 while hidden; the engine unit (boost, torque) read over the diagnostic link only
+    while M shows; Waze on Cluster's map hidden under M (1 picture a second) unless Settings > Centre is Waze.
+  - **For the 430d:** rev scale 0-6 (numerals every 1500), red from 4800, torque scale to 700 Nm, km/h, °C, 24 h,
+    CET, 59 l tank, petrol or diesel by default.
+  - Not yet tested on a car. Uninstall Cluster Themes / Cluster Layouts if installed: one full-cluster app at a time.
 ## Dec 3 2026
 
 - **M Cluster 0.3.0 (Comfort to Sport at once):** the switch took a second or two because the M theme was built from

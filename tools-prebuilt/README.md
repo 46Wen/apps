@@ -6,7 +6,7 @@ entrada de `component.json` dice dónde está su archivo; el Store calcula los s
 
 | Carpeta | Versión | De dónde | Fuente | Licencia |
 |---|---|---|---|---|
-| `cluster-render/` | 0.8.19 | release `cluster-render@0.8.19` de robertnisipeanu/idrive-apps | `vendor/robertnisipeanu/native/cluster-render` | GPL-3.0 (cliente MPL-2.0) |
+| `cluster-render/` | 0.8.19 (46Wen: 0.8.1901, `panel_linger_ms` 300) | release `cluster-render@0.8.19` de robertnisipeanu/idrive-apps | `vendor/robertnisipeanu/native/cluster-render` | GPL-3.0 (cliente MPL-2.0) |
 | `waze-on-cluster/` | 0.14.23 (46Wen: 0.14.2301, sin el journal keeper) | release `waze-on-cluster@0.14.25` de robertnisipeanu/idrive-apps | `vendor/robertnisipeanu/native/waze-on-cluster` | GPL-3.0 |
 | `idrive7-renderd/` | 2.1.19 | `kit/renderd/prebuilt` de cauliflowermossgrape/idrive7-apps | `vendor/idrive7-apps/native/renderd` | MIT |
 | `lfb-enginesound/` | 1.2.3 | `tool/lfb-enginesound` de loenne007/idrive-enginesound (sintetizadores en C, x86-64) | `vendor/enginesound` → `synth/` del origen | MIT |

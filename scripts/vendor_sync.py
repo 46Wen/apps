@@ -368,7 +368,25 @@ def woc_no_journal(tool_dir):
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(c, indent=2, ensure_ascii=False) + '\n')
 
 
-TOOL_PATCHES = {'jap-ridetube-d': ridetube_d_on_demand, 'waze-on-cluster': woc_no_journal}
+def cr_quick_release(tool_dir):
+    """cluster-render giving the panel back quickly (46Wen): panel_linger_ms 3000 -> 300. When an app's last visible
+    layer on the panel goes (M Cluster leaving Sport: its layers kept invisible with preload), the panel stayed on
+    screen for the linger with nothing drawn on it: about 3 s of a black cluster before BMW's own came back. A client
+    that shows again within the 300 ms is shown at once as before. The version as x.y.(z*100+1)."""
+    p = os.path.join(tool_dir, 'files', 'cluster-render.conf')
+    s = open(p, encoding='utf-8').read()
+    if s.count('\npanel_linger_ms = 3000\n') != 1:
+        raise PatchError('cluster-render.conf: no "panel_linger_ms = 3000" line')
+    s = s.replace('\npanel_linger_ms = 3000\n', '\n# 46Wen: 300 (was 3000): no black panel for 3 s after an app hides its layers (M Cluster leaving Sport)\npanel_linger_ms = 300\n')
+    open(p, 'w', encoding='utf-8', newline='\n').write(s)
+    c = os.path.join(tool_dir, 'component.json')
+    j = json.load(open(c, encoding='utf-8'))
+    j['description'] = j['description'] + ' (46Wen: the panel given back 0.3 s after its last layer hides, not 3 s)'
+    mark_version(j, 1)
+    open(c, 'w', encoding='utf-8', newline='\n').write(json.dumps(j, indent=2, ensure_ascii=False) + '\n')
+
+
+TOOL_PATCHES = {'jap-ridetube-d': ridetube_d_on_demand, 'waze-on-cluster': woc_no_journal, 'cluster-render': cr_quick_release}
 
 
 def enginesound_six(app_dir):
