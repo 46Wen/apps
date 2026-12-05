@@ -1,0 +1,45 @@
+# Copiloto de voz: graba las frases (scripts/generar_voces.py, voz neuronal de Edge) cuando cambia frases.json, o a mano
+# (Actions -> Voces -> Run workflow), y sube las grabaciones y el component.json de copiloto-voz-voces.
+name: Voces
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools-prebuilt/copiloto-voz-voces/frases.json']
+  workflow_dispatch:
+    inputs:
+      todo:
+        description: 'Todas otra vez, aunque no hayan cambiado'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voces
+  cancel-in-progress: false
+
+jobs:
+  voces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install -q edge-tts
+      - name: Grabar
+        run: python3 scripts/generar_voces.py --idioma es ${{ inputs.todo && '--todo' || '' }}
+      - name: Subir
+        run: |
+          git config user.name 'voces'
+          git config user.email 'voces@users.noreply.github.com'
+          git add tools-prebuilt/copiloto-voz-voces apps/copiloto_voz/app.json
+          if git diff --cached --quiet; then echo 'sin cambios'; exit 0; fi
+          git commit -m "Voces: grabaciones de Copiloto de voz ($(date -u +%F))"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}"

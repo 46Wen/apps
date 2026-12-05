@@ -2,6 +2,15 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 6 2026 (2)
+
+- **Cluster Themes and Ambient config removed** from this source (M Cluster replaces Cluster Themes; Cabin Light stays
+  for the ambient light). Uninstall them in the Store. `shared/` keeps only `tz.js`; the bench and the theme tools went
+  with Cluster Themes.
+- **Copiloto de voz 0.10.0:** no welcome any more (no good morning / afternoon / evening, nothing at the engine start);
+  the windows notice says «Atención, ventanilla abierta.» Nine notices. The recordings are made by the new **Voces**
+  workflow (`.github/workflows/voces.yml`: edge-tts and ffmpeg on GitHub, when `frases.json` changes), which pushes
+  the new `ventanillas.m4a` and copiloto-voz-voces' version.
 ## Dec 6 2026
 
 - **M Cluster 0.4.0: the M layout of eroobeeroo's Cluster Layouts, made instant.** M Cluster is now built from Cluster

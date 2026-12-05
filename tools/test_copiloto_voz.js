@@ -41,21 +41,18 @@ let r = rig();
 r.e.condition(5); r.e.openings([]);
 ok(r.said.length === 0, 'nothing before the engine starts');
 r.e.condition(7); r.e.condition(8); r.e.condition(10);
-ok(r.said.join() === 'bienvenida', 'welcome at the start, got ' + r.said);
-r.at(20); r.stop(); r.t += MIN; r.start();
-ok(count(r, 'bienvenida') === 1, 'no welcome on a restart within 3 min, got ' + r.said);
-r.at(40); r.stop(); r.at(60); r.start();
-ok(count(r, 'bienvenida') === 2, 'welcome again later, got ' + r.said);
+ok(r.said.length === 0, 'no welcome at the start any more (0.10.0), got ' + r.said);
+ok(EVENTS.indexOf('bienvenida') < 0, 'no welcome notice');
 r = rig(); r.e.condition(10);
 ok(r.said.length === 0, 'no welcome when the app starts on the road');
 
 // end of the trip, and the windows left open
 r = rig(); r.start(); r.at(10); r.e.openings(['ventanilla del conductor']); r.stop();
-ok(r.said.join() === 'bienvenida,ventanillas,fin_viaje', 'windows and end at the switch-off, got ' + r.said);
+ok(r.said.join() === 'ventanillas,fin_viaje', 'windows and end at the switch-off, got ' + r.said);
 r = rig(); r.start(); r.at(10); r.stop(); r.t += 5000; r.e.openings(['techo']);
-ok(r.said.join() === 'bienvenida,fin_viaje,ventanillas', 'a window reported just after the switch-off, got ' + r.said);
+ok(r.said.join() === 'fin_viaje,ventanillas', 'a window reported just after the switch-off, got ' + r.said);
 r = rig(); r.start(); r.t += 30000; r.stop();
-ok(r.said.join() === 'bienvenida', 'no end for a 30 s move, got ' + r.said);
+ok(r.said.length === 0, 'no end for a 30 s move, got ' + r.said);
 
 // fuel: once, again only after a refuel (kept across a restart of the head unit)
 r = rig(); r.start(); r.e.fuel(30, 400); r.e.fuel(6, 50); r.e.fuel(6, 45);
@@ -90,7 +87,7 @@ ok(count(r, 'motor_frio') + count(r, 'motor_caliente') === 0, 'a warm start: nei
     e1.condition(10);
     const e2 = new Engine({ now: () => 0, say: (ev) => said.push('late:' + ev), freshStart: () => false });
     e2.condition(10);
-    ok(said.join() === 'bienvenida', 'late start: welcome only on a fresh head unit, got ' + said);
+    ok(said.length === 0, 'late start: no welcome either, got ' + said);
 }
 // no battery notice any more (0.7.0)
 ok(EVENTS.indexOf('bateria') < 0, 'no battery notice');
@@ -117,8 +114,8 @@ r.at(121); r.at(241);
 ok(count(r, 'descanso') === 2, 'break at 2 h and 4 h, got ' + count(r, 'descanso'));
 
 // an event switched off is not said
-r = rig((ev) => ev !== 'bienvenida'); r.start();
-ok(r.said.length === 0, 'welcome off in the settings');
+r = rig((ev) => ev !== 'mantenimiento'); r.e.service(svc); r.start();
+ok(count(r, 'mantenimiento') === 0, 'a notice off in the settings is not said');
 
 // ---------- the queue ----------
 (async () => {
@@ -127,16 +124,16 @@ ok(r.said.length === 0, 'welcome off in the settings');
     const an = new Announcer({ gapMs: 0, priority: PRIORITY, keep: KEEP, now: () => q.t, inCall: () => q.call,
         speak: (ev) => new Promise((res) => { q.said.push(ev); q.release = res; }) });
     // two at once: the higher priority first, never together
-    an.add('motor_caliente'); await tick(); an.add('bienvenida');
+    an.add('motor_caliente'); await tick(); an.add('descanso');
     ok(q.said.join() === 'motor_caliente', 'the first one starts at once (nothing playing)');
-    an.add('combustible'); an.add('bienvenida');
+    an.add('combustible'); an.add('descanso');
     await tick();
     ok(q.said.length === 1, 'one voice at a time');
     q.release(); await tick(); await tick();
     ok(q.said.join() === 'motor_caliente,combustible', 'then the highest priority waiting, got ' + q.said);
     q.release(); await tick(); await tick();
     q.release(); await tick(); await tick();
-    ok(q.said.join() === 'motor_caliente,combustible,bienvenida' && an.state().waiting.length === 0, 'the same one waiting twice is said once, got ' + q.said);
+    ok(q.said.join() === 'motor_caliente,combustible,descanso' && an.state().waiting.length === 0, 'the same one waiting twice is said once, got ' + q.said);
     // during a call: nothing; after it, what waited (stale ones dropped, fuel kept)
     q.call = true; q.said = [];
     an.add('descanso'); an.add('combustible');
@@ -144,7 +141,7 @@ ok(r.said.length === 0, 'welcome off in the settings');
     q.t += KEEP_MS + 1000; q.call = false; an.pump(); await tick();
     ok(q.said.join() === 'combustible' && an.state().waiting.length === 0, 'after the call: fuel said, the stale break dropped, got ' + q.said);
     q.release(); await tick();
-    ok(EVENTS.length === 10 && PRIORITY.combustible === 1 && PRIORITY.motor_caliente === 10, 'ten notices, fuel first, warm engine last');
+    ok(EVENTS.length === 9 && PRIORITY.combustible === 1 && PRIORITY.motor_caliente === 9, 'nine notices, fuel first, warm engine last');
 
     // ---------- what the signals mean ----------
     ok(D.oilOf({ temperatureEngineOilDrive: 128 }) === 80 && D.oilOf({ temperatureEngineOilDrive: 255 }) === null, 'oil temperature');
@@ -165,8 +162,6 @@ ok(r.said.length === 0, 'welcome off in the settings');
     const settings = { get: (k) => (k === 'timeZone' ? 10012 : undefined) };
     const have = (names) => ({ file: (n) => (names.indexOf(n) >= 0 ? '/x/' + n + '.m4a' : null) });
     const jan = Date.UTC(2026, 0, 15);
-    ok(phraseFor('bienvenida', settings, have(['bienvenida_manana']), jan + 7 * 3600000) === 'bienvenida_manana', 'morning welcome');
-    ok(phraseFor('bienvenida', settings, have(['bienvenida_manana']), jan + 19 * 3600000) === 'bienvenida', 'no evening recording: the plain one');
     ok(phraseFor('motor_frio', settings, have([]), jan) === 'motor_frio', 'other notices: their own name');
 
     // ---------- the speaker: connect, play, wait for the end, stop, disconnect, the radio back ----------
@@ -315,10 +310,10 @@ ok(r.said.length === 0, 'welcome off in the settings');
     ok(/AlvaroNeural.hielo\.mp3$/.test(sp2.file('hielo')) && /ElviraNeural.fin_viaje\.mp3$/.test(sp2.file('fin_viaje')) && !sp2.file('bateria'), 'speaker looks in the chosen voice, then the others');
     const VOC = path.join(__dirname, '..', 'tools-prebuilt', 'copiloto-voz-voces');
     const fr = JSON.parse(fs.readFileSync(path.join(VOC, 'frases.json'), 'utf8'));
-    ok(Object.keys(fr.frases).length === 13 && Object.keys(fr.frases).every((k) => fr.frases[k].es && fs.existsSync(path.join(VOC, 'es', 'es-ES-ElviraNeural', k + '.m4a'))), 'frases.json: 13 Spanish phrases, each recorded with Elvira');
+    ok(Object.keys(fr.frases).length === 9 && Object.keys(fr.frases).every((k) => fr.frases[k].es && fs.existsSync(path.join(VOC, 'es', 'es-ES-ElviraNeural', k + '.m4a'))), 'frases.json: 9 Spanish phrases, each recorded with Elvira');
     const comp = JSON.parse(fs.readFileSync(path.join(VOC, 'component.json'), 'utf8'));
     const appj = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
-    ok(comp.files.length === 13 && appj.requires['copiloto-voz-voces'] === comp.version && !appj.settings.some((x) => /^voz_|^idioma$|bateria/.test(x.key)), 'the voices tool: 13 files, the version the app asks for; no language, voice or battery settings')
+    ok(comp.files.length === 9 && appj.requires['copiloto-voz-voces'] === comp.version && !appj.settings.some((x) => /^voz_|^idioma$|bateria/.test(x.key)), 'the voices tool: 9 files, the version the app asks for; no language, voice or battery settings')
 
     // demo.js: a simulated trip gives the 10 notices; through the real queue they are said in the order of priority
     const { Demo } = require(path.join(APP, 'demo'));
@@ -329,11 +324,11 @@ ok(r.said.length === 0, 'welcome off in the settings');
     ok(EVENTS.every((ev) => given.indexOf(ev) >= 0), 'demo gives all 10, got ' + given.join(' '));
     for (let i = 0; i < 40 && demo.running; i++) await tick();
     const sm = demo.summary();
-    ok(!sm.running && sm.ok === 9 && sm.failed === 1 && /hielo/.test(sm.results.hielo), 'demo results, got ' + JSON.stringify(sm));
+    ok(!sm.running && sm.ok === 8 && sm.failed === 1 && /hielo/.test(sm.results.hielo), 'demo results, got ' + JSON.stringify(sm));
     ok(spoken.join(' ') === EVENTS.join(' '), 'demo said in the order of priority, got ' + spoken.join(' '));
     const d2 = new Demo({ add: () => {} });
     d2.run(); d2.expire(Date.now() + 6 * 60000);
-    ok(!d2.running && d2.summary().failed === 10, 'demo: never said -> failed after 5 minutes');
+    ok(!d2.running && d2.summary().failed === 9, 'demo: never said -> failed after 5 minutes');
 
     // windows.js: learned from the car: closed, then each opening (a press with nothing changed skips it)
     const { Windows } = require(path.join(APP, 'windows'));

@@ -7,12 +7,11 @@
  *    2 neumaticos      el aviso de presión de BMW (Check Control), una vez por viaje
  *    3 hielo           3 °C o menos fuera, conduciendo, una vez por viaje
  *    4 motor_frio      aceite por debajo de 80 °C y más de 2.500 rpm, una vez por viaje
- *    5 bienvenida      al arrancar el motor (bienvenida_manana / _tarde / _noche, o bienvenida)
- *    6 mantenimiento   al arrancar, si faltan 2.000 km o 60 días para algo (aceite, frenos, inspección), una vez por semana
- *    7 ventanillas     al apagar, una ventanilla o el techo abierto
- *    8 fin_viaje       al apagar después de conducir
- *    9 descanso        cada 2 horas conduciendo
- *   10 motor_caliente  el aceite llega a 80 °C (en un viaje que empezó en frío), siempre el último
+ *    5 mantenimiento   al arrancar, si faltan 2.000 km o 60 días para algo (aceite, frenos, inspección), una vez por semana
+ *    6 ventanillas     al apagar, una ventanilla o el techo abierto («Atención, ventanilla abierta.»)
+ *    7 fin_viaje       al apagar después de conducir
+ *    8 descanso        cada 2 horas conduciendo
+ *    9 motor_caliente  el aceite llega a 80 °C (en un viaje que empezó en frío), siempre el último
  *
  * Las frases, en español con la voz Elvira, las instala la herramienta del Store copiloto-voz-voces en /var/opt
  * (voices.js; las genera scripts/generar_voces.py a partir de su frases.json).
@@ -22,7 +21,7 @@
  * después, así la pantalla se abre sin esperar al coche.
  * La pantalla (start), tres páginas: Avisos (cada aviso con su icono, si está activo y cuándo sonó), Diagnóstico (cada
  * señal del coche, la voz y el resultado de la demo, con ✓ / ✗) y Registro (las últimas líneas del registro).
- * Demo: un viaje simulado en el que pasan los 10 avisos (demo.js), por la cola y el altavoz de verdad, solo aparcado.
+ * Demo: un viaje simulado en el que pasan los 9 avisos (demo.js), por la cola y el altavoz de verdad, solo aparcado.
  * Node 8 (el del coche, 8.16.2).
  */
 const fs = require('fs');
@@ -40,7 +39,7 @@ const V = require('./voices');
 const { Demo } = require('./demo');
 const { Windows } = require('./windows');
 
-const PHRASES = ['bienvenida', 'bienvenida_manana', 'bienvenida_tarde', 'bienvenida_noche'].concat(EVENTS.filter((e) => e !== 'bienvenida'));
+const PHRASES = EVENTS.slice();   // (no welcome since Dec 6 2026)
 const TITLES = { combustible: 'Combustible', neumaticos: 'Neumáticos', hielo: 'Posible hielo', motor_frio: 'Motor frío',
     bienvenida: 'Bienvenida', mantenimiento: 'Mantenimiento', ventanillas: 'Ventanillas',
     fin_viaje: 'Fin del viaje', descanso: 'Pausa', motor_caliente: 'Motor caliente' };
@@ -408,7 +407,7 @@ mgu.run({
                 const last = s.lastAt[ev];
                 const line = !on ? 'Desactivado' : speaking ? 'Hablando…' : waiting ? 'En cola' : last ? 'Último: ' + ago(last) : WHEN[ev];
                 cv.text(fit(cv, line, 19, TW - 100), tx + 84, ty + 78, 19, speaking ? C.light : C.dim, { literal: true });
-                if (!found[ev === 'bienvenida' ? 'bienvenida' : ev] && !(ev === 'bienvenida' && (found.bienvenida_manana || found.bienvenida_tarde || found.bienvenida_noche))) {
+                if (!found[ev]) {
                     cv.text('sin grabación', tx + 84, ty + 104, 15, C.amber, { literal: true });
                 }
             });
@@ -513,13 +512,13 @@ mgu.run({
             });
             ctx.ui.onClick('BTN_DEMO', () => {
                 const why = bgs.startDemo();
-                note = why || 'Demo: un viaje simulado con los 10 avisos, uno tras otro (unos dos minutos)';
+                note = why || 'Demo: un viaje simulado con los 9 avisos, uno tras otro (unos dos minutos)';
                 page = 1;
                 show();
             });
             ctx.ui.onClick('BTN_TEST', () => {
-                // «Probar voz»: one phrase at each press, the next one each time (the welcome of this time of day first)
-                const p = testIdx === 0 ? phraseFor('bienvenida', ctx.settings, speaker, Date.now()) : PHRASES[testIdx % PHRASES.length];
+                // «Probar voz»: one phrase at each press, the next one each time
+                const p = PHRASES[testIdx % PHRASES.length];
                 testIdx++;
                 note = 'Probando la voz: ' + p.replace(/_/g, ' ') + ' (pulse otra vez para la siguiente frase)';
                 show();

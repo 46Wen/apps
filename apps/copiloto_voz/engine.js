@@ -17,7 +17,7 @@
  */
 
 // in order of priority: the first one is said first when two come together (announcer.js)
-const EVENTS = ['combustible', 'neumaticos', 'hielo', 'motor_frio', 'bienvenida', 'mantenimiento',
+const EVENTS = ['combustible', 'neumaticos', 'hielo', 'motor_frio', 'mantenimiento',
     'ventanillas', 'fin_viaje', 'descanso', 'motor_caliente'];
 const PRIORITY = {};
 EVENTS.forEach((e, i) => { PRIORITY[e] = i + 1; });
@@ -102,10 +102,8 @@ class Engine {
             oilWasCold: isNum(this.oilC) ? this.oilC < this.cfg.coldOilC : null };
         if (this.stoppedAt !== null && t - this.stoppedAt >= this.cfg.stopResetsBreakMs) { this.driveMs = 0; this.breakSaid = 0; }
         this.stoppedAt = null;
-        // the welcome when the engine starts; not when the app itself starts on the road (was unknown), not on a
-        // restart right after a trip (a stall, moving the car)
-        if (was !== null && !restart) this._emit('bienvenida', 'motor arrancado');
-        else if (was === null && this.freshStart()) this._emit('bienvenida', 'la app arrancó con el motor ya en marcha (unidad recién encendida)');
+        // (no welcome any more, 46Wen Dec 6 2026: nothing is said when the engine starts)
+        void restart;
         this._serviceCheck();
         this._tyres();
     }

@@ -10,7 +10,7 @@ function localHour(settings, now) {
 
 /** Which recording to play for an event: the welcome by the time of day when that one is there. */
 function phraseFor(event, settings, speaker, now) {
-    if (event !== 'bienvenida') return event;
+    if (event !== 'bienvenida') return event;   // (no welcome any more: only the other notices come here)
     const h = localHour(settings, now);
     const part = h >= 6 && h < 12 ? 'manana' : h >= 12 && h < 20 ? 'tarde' : 'noche';
     return speaker.file('bienvenida_' + part) ? 'bienvenida_' + part : 'bienvenida';

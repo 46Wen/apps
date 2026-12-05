@@ -15,12 +15,13 @@ salvo el de combustible y el de neumáticos.
 | 2 | Neumáticos | el propio BMW avisa de presión baja | una vez por viaje |
 | 3 | Posible hielo | 3 °C o menos fuera, conduciendo | una vez por viaje |
 | 4 | Motor frío | aceite por debajo de 80 °C y más de 2.500 rpm | una vez por viaje |
-| 5 | Bienvenida | al arrancar el motor: buenos días / tardes / noches | una vez por viaje (no al volver a arrancar en menos de 3 min) |
-| 6 | Mantenimiento | al arrancar, si faltan 2.000 km o 60 días para el aceite, los frenos o la inspección | como mucho una vez por semana |
-| 7 | Ventanillas | al apagar, con una ventanilla o el techo abierto | una vez por apagado |
-| 8 | Fin del viaje | al apagar después de conducir más de 1 minuto | una vez por viaje |
-| 9 | Pausa | cada 2 horas conduciendo (una parada de 15 min reinicia la cuenta) | cada 2 horas |
-| 10 | Motor caliente | el aceite llega a 80 °C, en un viaje que empezó en frío | una vez por viaje, siempre el último |
+| 5 | Mantenimiento | al arrancar, si faltan 2.000 km o 60 días para el aceite, los frenos o la inspección | como mucho una vez por semana |
+| 6 | Ventanillas | al apagar, con una ventanilla o el techo abierto: «Atención, ventanilla abierta.» | una vez por apagado |
+| 7 | Fin del viaje | al apagar después de conducir más de 1 minuto | una vez por viaje |
+| 8 | Pausa | cada 2 horas conduciendo (una parada de 15 min reinicia la cuenta) | cada 2 horas |
+| 9 | Motor caliente | el aceite llega a 80 °C, en un viaje que empezó en frío | una vez por viaje, siempre el último |
+
+Desde la 0.10.0 no hay bienvenida al arrancar (ni buenos días / tardes / noches).
 
 Cada aviso se activa o desactiva en **Ajustes**, donde también se elige la autonomía del aviso de combustible.
 
@@ -69,7 +70,7 @@ Debajo de las pestañas: la voz, el estado del audio y del coche.
 ## Demo: viaje simulado
 
 **Demo: viaje simulado con los 10 avisos** (solo con el coche parado): simula un viaje completo (mantenimiento y aviso de neumáticos antes de salir; arranque; hielo y motor frío a los dos minutos; autonomía de 45 km;
-dos horas conduciendo; aceite a 85 °C; ventanilla abierta y apagado) con las mismas reglas que el coche, y pasa los 10
+dos horas conduciendo; aceite a 85 °C; ventanilla abierta y apagado) con las mismas reglas que el coche, y pasa los 9
 avisos por la cola y el altavoz de verdad, por orden de prioridad, con 1,5 s entre una frase y la siguiente
 (unos dos minutos). No toca las señales del coche.
 Se abre la página Diagnóstico: cada aviso en azul (en cola), verde (sonó) o rojo con el motivo (p. ej. «falta la

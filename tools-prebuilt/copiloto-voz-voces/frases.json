@@ -26,23 +26,11 @@
     "motor_frio": {
       "es": "El motor aún está frío. Le recomiendo no superar las dos mil quinientas revoluciones."
     },
-    "bienvenida_manana": {
-      "es": "Buenos días. Bienvenido a bordo. Su BMW está listo para el viaje."
-    },
-    "bienvenida_tarde": {
-      "es": "Buenas tardes. Bienvenido a bordo. Su BMW está listo para el viaje."
-    },
-    "bienvenida_noche": {
-      "es": "Buenas noches. Bienvenido a bordo. Su BMW está listo para el viaje."
-    },
-    "bienvenida": {
-      "es": "Bienvenido a bordo. BMW listo para el viaje."
-    },
     "mantenimiento": {
       "es": "Se acerca un mantenimiento. Puede consultarlo en el estado del vehículo."
     },
     "ventanillas": {
-      "es": "Atención: ha quedado una ventanilla o el techo abierto."
+      "es": "Atención, ventanilla abierta."
     },
     "fin_viaje": {
       "es": "Fin del viaje. Hasta la próxima."

@@ -2,19 +2,16 @@
 
 <p align="center">Las apps que uso en mi BMW con iDrive 7 (MGU), todas en un solo origen para el MGU Store. Coche sin HUD: nada de lo que hay aquí dibuja en el head-up display.</p>
 
-<p align="center"><img src="docs/images/cluster-gt3.gif" width="900" alt="GT3 race dash on the instrument cluster"></p>
-
 ## Apps
 
 | App | Para qué sirve | De dónde viene | Licencia |
 |---|---|---|---|
-| **Cluster Themes** (`cluster_themes`) | Redibuja el cuadro de instrumentos con un tema (GT3, M, M view, Vector, Sport, Cruise...), también según el modo de conducción | [bimmer-lab/apps](https://github.com/bimmer-lab/apps) + cambios propios | MIT |
+| **M Cluster** (`m_cluster`) | El cuadro M (el de un M8) en Sport y Sport+, al instante; el de BMW en los demás modos. Dibujado por la GPU del propio cuadro | [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) (layout M de Cluster Layouts) + cambios propios | PolyForm Noncommercial |
 | **Fuel Link** (`fuel_link`) | Combustible y autonomía en el móvil por la tailnet; sin icono ni pantalla, funciona en segundo plano | propia | MIT |
-| **Copiloto de voz** (`copiloto_voz`) | Su BMW le habla, por prioridad y nunca durante una llamada: bienvenida al arrancar, fin del viaje, combustible bajo, neumáticos, hielo, motor frío y caliente, mantenimiento, ventanillas y pausas, con la voz Elvira. [Cómo funciona](apps/copiloto_voz/README.md) | propia | MIT |
+| **Copiloto de voz** (`copiloto_voz`) | Su BMW le habla, por prioridad y nunca durante una llamada: fin del viaje, combustible bajo, neumáticos, hielo, motor frío y caliente, mantenimiento, ventanillas y pausas, con la voz Elvira. [Cómo funciona](apps/copiloto_voz/README.md) | propia | MIT |
 | **Redline** (`redline`) | Cuentarrevoluciones a pantalla completa con luces de cambio, marcha y puntuación de cambios. Sin la parte de HUD | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | MIT |
 | **Drag Timer** (`draggy`) | 0-100, ¼ de milla, 100-200, mejores tiempos | cauliflowermossgrape/idrive7-apps | MIT |
 | **Virtual Dyno** (`dyno`) | Curvas de potencia y par a partir de una aceleración a fondo | cauliflowermossgrape/idrive7-apps | MIT |
-| **Ambient config** (`ambient_config`) | Cualquier color en la luz ambiente, un color por modo de conducción, animaciones (46Wen: ritmo de animación ligero) | cauliflowermossgrape/idrive7-apps + ritmo de animación propio | MIT |
 | **iDrive Monitor** (`jap_sysmon`) | CPU, memoria y swap de la unidad; avisa cuando va justa | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | MIT |
 | **Maps on cluster** (`robertn_waze_cluster`) | El mapa de CarPlay (Waze, Apple o Google Maps) en el cuadro | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | GPL-3.0 |
 | **RideTube** (`jap_ridetube`) | Cliente de YouTube; al conducir solo el audio | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | GPL-3.0 |
@@ -30,27 +27,23 @@ Componentes nativos que se instalan solos con las apps que los necesitan (`tools
 1. En el Store: **Settings, Add source**, `46Wen/apps`, canal **branch** (la rama `main`; si tenías puesto `branch:pruebas` o `branch:mgu-bundle`, cámbialo a **branch**).
 2. Para RideTube, añade también `JustAnotherPU/mgu-apps` (Releases), por `jap-node22`.
 3. Si tenías instaladas estas apps desde sus orígenes originales (bimmer-lab, cauliflowermossgrape, robertnisipeanu, JustAnotherPU), desinstálalas de allí o quita esos orígenes, para que cada app y cada componente venga de un solo sitio.
-4. El reloj de la unidad va en UTC: en Cluster Themes pon **Settings, Time zone (clock)** a tu zona una vez.
+4. Si tenías **Cluster Themes** o **Ambient config**, desinstálalos: ya no están en este origen (M Cluster sustituye a Cluster Themes).
 
 El Store compila cada app en el coche desde este repositorio; el SDK de BMW no está en él (lo genera el coche).
 
 ## Estructura
 
-- `apps/`, `kit/`, `shared/`: Cluster Themes y Fuel Link, con el kit de bimmer-lab.
+- `apps/`, `kit/`, `shared/`: las apps propias (Copiloto de voz, Fuel Link, Waze Cards), con el kit de bimmer-lab.
 - `vendor/<origen>/`: cada app traída con el kit de su propio repositorio, para que se compile igual que en el original. `vendor/README.md` dice de qué commit viene cada una y qué se ha cambiado.
 - `tools-prebuilt/<id>/`: los componentes nativos, como carpetas de herramienta del Store (`component.json` y sus archivos).
 - `mgu-repo.json`: la lista para el Store. Cada app de `vendor/` lleva en `build.shared` solo lo que su compilación lee, así el coche descarga lo mínimo.
 
-## Cluster Themes
+## M Cluster
 
-<img src="apps/cluster_themes/icon.png" width="72" align="left" alt="Cluster Themes icon">
+The M layout of eroobeeroo's Cluster Layouts (after an M8's cluster) in Sport and Sport+, BMW's own cluster in every
+other mode. Kept ready on the cluster invisible, so pressing SPORT shows it at once. [Read more](vendor/eroobeeroo/apps/m_cluster/README.md)
 
-Redraws the whole instrument cluster in a theme of your choice: a GT3 race dash, an M-style cluster, an M view like the newer M cars, Vector with a music panel, a Sport view, Minimal, Track, Drag with a 0 to 60 timer, Rally with a G-meter, Retro 80s, Cruise, Dyno, a tile dash in BMW M colours, or Ribbon, with holiday editions. Pick the theme on the center screen, or let it follow the SPORT / COMFORT / ECO PRO buttons. [Read more](apps/cluster_themes/README.md)
-
-<p align="center"><img src="docs/images/cluster-gt3-shift.png" width="900" alt="GT3 theme at the shift point"></p>
-<p align="center"><img src="docs/images/cluster-m.png" width="900" alt="M theme"></p>
-<p align="center"><img src="docs/images/cluster-sport.png" width="900" alt="Sport theme"></p>
-<p align="center"><img src="docs/images/cluster-dyno.png" width="900" alt="Dyno theme"></p>
+<p align="center"><img src="docs/images/m-cluster.png" width="900" alt="M Cluster in Sport (bench render)"></p>
 
 ## Use at your own risk
 

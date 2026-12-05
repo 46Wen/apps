@@ -8,8 +8,7 @@
       "apps": [
         "redline",
         "draggy",
-        "dyno",
-        "ambient_config"
+        "dyno"
       ],
       "copy": {
         "kit/runtime": "kit/runtime",
@@ -26,8 +25,7 @@
       ],
       "patch": {
         "redline": "redline_no_hud",
-        "draggy": "draggy_idle_hidden",
-        "ambient_config": "ambient_pace"
+        "draggy": "draggy_idle_hidden"
       }
     },
     {
