@@ -407,6 +407,28 @@
         "ID7",
         "ID8"
       ]
+    },
+    {
+      "id": "remote_start_diagnostics",
+      "kind": "app",
+      "path": "vendor/namelsmissing-beta/apps/remote_start_diagnostics",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/namelsmissing-beta/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/namelsmissing-beta/oap-sdk",
+        "output": "vendor/namelsmissing-beta/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/namelsmissing-beta/kit",
+          "vendor/namelsmissing-beta/oap-sdk",
+          "vendor/namelsmissing-beta/LICENSE",
+          "vendor/namelsmissing-beta/THIRD_PARTY_NOTICES.md"
+        ]
+      }
     }
   ]
 }
