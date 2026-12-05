@@ -78,7 +78,8 @@
         "LICENSES": "LICENSES"
       }
     },
-    {"dir": "namelsmissing-beta", "repo": "NamelsMissing/mgu-apps-beta", "commit": "a5d283e7fdce280568323daf4d2b7301d5ae8323", "apps": ["remote_start_diagnostics"], "copy": {"kit": "kit", "LICENSE": "LICENSE", "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"}}
+    {"dir": "namelsmissing-beta", "repo": "NamelsMissing/mgu-apps-beta", "commit": "a5d283e7fdce280568323daf4d2b7301d5ae8323", "apps": ["remote_start_diagnostics"], "copy": {"kit": "kit", "LICENSE": "LICENSE", "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"}},
+    {"dir": "arefahmad", "repo": "arefahmad/idrive7-apps", "commit": "9b3646c7ae9929a1cfb481464d669e64ed9de9cc", "apps": ["aref_ambient"], "copy": {"kit": "kit", "LICENSE": "LICENSE"}}
   ],
   "tools": [
     {

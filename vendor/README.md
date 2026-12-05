@@ -10,6 +10,7 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
 | `ridetube/` | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | `3aa3667` | GPL-3.0 | jap_ridetube 0.7.0 (aquí 0.7.2) |
 | `robertnisipeanu/` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | `1069770` | GPL-3.0 (cliente de cluster-render: MPL-2.0) | robertn_waze_cluster 0.6.20 |
 | `namelsmissing-beta/` | [NamelsMissing/mgu-apps-beta](https://github.com/NamelsMissing/mgu-apps-beta) | `a5d283e` | GPL-3.0 | remote_start_diagnostics 0.2.2 (experimental, solo lectura; para probar y desinstalar) |
+| `arefahmad/` | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) | `9b3646c` | MIT | aref_ambient (Cabin Light) 0.3.7 |
 
 ## Qué se ha cambiado respecto al original
 

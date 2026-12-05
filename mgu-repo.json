@@ -429,6 +429,27 @@
           "vendor/namelsmissing-beta/THIRD_PARTY_NOTICES.md"
         ]
       }
+    },
+    {
+      "id": "aref_ambient",
+      "kind": "app",
+      "path": "vendor/arefahmad/apps/aref_ambient",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/arefahmad/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/arefahmad/oap-sdk",
+        "output": "vendor/arefahmad/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/arefahmad/kit",
+          "vendor/arefahmad/oap-sdk",
+          "vendor/arefahmad/LICENSE"
+        ]
+      }
     }
   ]
 }
