@@ -1,0 +1,25 @@
+{
+  "id": "wzc_wazecards",
+  "title": "Waze Cards",
+  "description": "Switch and settings for the Waze Cards service: Waze's turn card (arrow, distance, street, exit when Waze shows it) and arrival card on the instrument cluster while Waze guides in CarPlay. 46Wen's own settings app for the MIT service by h4m4d.",
+  "version": "1.0.0",
+  "vendor": "custom",
+  "loggingId": "OAWZ",
+  "iconGlyph": "WZC",
+  "requires": {"wazecard": "1.0.1"},
+  "signals": {},
+  "screens": [
+    {"name": "MAIN", "kind": "menu", "title": "Waze Cards", "settings": true,
+     "items": [["text3", "MENU_INFO", ""]]}
+  ],
+  "settings": [
+    {"key": "enabled", "label": "Cards on the cluster", "type": "bool", "default": true},
+    {"key": "mode", "label": "What the cluster shows", "type": "choice", "default": "cards",
+     "options": [["cards", "Cards over the cluster"], ["map", "Waze's map in the map area"]]},
+    {"key": "turnSize", "label": "Turn card size", "type": "choice", "default": "medium",
+     "options": [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]},
+    {"key": "etaSize", "label": "Arrival card size", "type": "choice", "default": "medium",
+     "options": [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]},
+    {"key": "arrival", "label": "Arrival card", "type": "bool", "default": true}
+  ]
+}

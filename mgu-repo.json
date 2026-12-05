@@ -504,6 +504,70 @@
       "mguHmi": [
         "ID7"
       ]
+    },
+    {
+      "id": "wzc_wazecards",
+      "kind": "app",
+      "path": "apps/wzc_wazecards",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "wazecard": "1.0.1"
+      },
+      "build": {
+        "python": "kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "shared": [
+          "kit/tools",
+          "kit/runtime",
+          "kit/platform",
+          "kit/localization",
+          "kit/LICENSE",
+          "oap-sdk"
+        ]
+      }
+    },
+    {
+      "id": "wazecard",
+      "kind": "tool",
+      "path": "tools-prebuilt/wazecard",
+      "title": "Waze Cards service",
+      "description": "Draws Waze's turn and arrival cards (or Waze's map) on the instrument cluster while Waze guides in CarPlay; about one screen grab a second when not guiding (installed with Waze Cards)",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "cluster-render": "0.3.10"
+      },
+      "optional": true,
+      "uninstallable": true
+    },
+    {
+      "id": "ags_control",
+      "kind": "app",
+      "path": "vendor/kokaonee/apps/ags_control",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/kokaonee/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/kokaonee/oap-sdk",
+        "output": "vendor/kokaonee/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/kokaonee/kit",
+          "vendor/kokaonee/oap-sdk",
+          "vendor/kokaonee/LICENSE"
+        ]
+      }
     }
   ]
 }

@@ -12,6 +12,7 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
 | `namelsmissing-beta/` | [NamelsMissing/mgu-apps-beta](https://github.com/NamelsMissing/mgu-apps-beta) | `a5d283e` | GPL-3.0 | remote_start_diagnostics 0.2.2 (experimental, solo lectura; para probar y desinstalar) |
 | `arefahmad/` | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) | `9b3646c` | MIT | aref_ambient (Cabin Light) 0.3.7, aref_apps (App Manager) 0.1.7 |
 | `tomwrks/` | [pnda420/sounds](https://github.com/pnda420/sounds) | `344be10` | MIT | tomwrks_sound (TomWrks Sound) 1.6.0 |
+| `kokaonee/` | [kokaonee/MGU-Apps](https://github.com/kokaonee/MGU-Apps) | `25e27fd` | MIT | ags_control (AGS Control) 0.4.0 — sale desarmado (simulado) |
 
 ## Qué se ha cambiado respecto al original
 

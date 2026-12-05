@@ -1,0 +1,17 @@
+[Unit]
+Description=wazecard: Waze's turn and arrival cards, or Waze's map, on the instrument cluster
+RequiresMountsFor=/var/opt
+Wants=cluster-render.socket
+After=local-fs.target cluster-render.socket
+
+[Service]
+# root: winston-grabber reads the screen through the compositor's own socket
+ExecStart=/usr/bin/node /var/opt/wazecard/current/wazecard.js
+Restart=on-failure
+RestartSec=10
+# never in the way of the HMI: low priority, at most 40% of one core (46Wen: was Nice=10, 50%)
+Nice=15
+CPUQuota=40%
+
+[Install]
+WantedBy=multi-user.target

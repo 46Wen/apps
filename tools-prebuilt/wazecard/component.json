@@ -1,0 +1,52 @@
+{
+  "id": "wazecard",
+  "kind": "tool",
+  "version": "1.0.1",
+  "license": "MIT",
+  "title": "Waze Cards service",
+  "description": "Shows Waze's turn and arrival cards, or Waze's map, on the instrument cluster while Waze guides on the central screen. Switched and set up in the Waze Cards app. 46Wen: grabs about once a second while no Waze card is on screen, 4 times a second while guiding; lower priority.",
+  "author": "h4m4d",
+  "requires": {
+    "mgu-deploy": "0.7.0",
+    "cluster-render": "0.3.10"
+  },
+  "uninstallable": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "files": [
+    {
+      "path": "wazecard.js",
+      "mode": "0644",
+      "sha256": "70aa1244fd9d77347d4d6823eab72b748fcaec1745c03c0d4132e23dd7bf280f",
+      "from": "files/wazecard.js"
+    },
+    {
+      "path": "card.js",
+      "mode": "0644",
+      "sha256": "532ac46ca43eb265cb33472baafdcdb6d84f8983095ba3f24de1a4e1ec71d20c",
+      "from": "files/card.js"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "0644",
+      "sha256": "ba67f85d8aece4b64625071eaba74c6b824b2c8ddca17734801d61bc2903ed32",
+      "from": "files/LICENSE"
+    }
+  ],
+  "units": [
+    {
+      "name": "wazecard.service",
+      "from": "units/wazecard.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "wazecard.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "restart": [
+    "wazecard.service"
+  ]
+}

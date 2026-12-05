@@ -1,0 +1,4 @@
+Waze Cards (wzc_wazecards) - 46Wen's own settings app (MIT, like the rest of this repo's kit apps).
+It only stores the settings that the wazecard service reads. The service in tools-prebuilt/wazecard is
+by h4m4d, MIT (tools-prebuilt/wazecard/files/LICENSE), taken from bmwstore/mgu-app-store- @ f47360e.
+The original prebuilt settings app (marked UNLICENSED) is not redistributed here.

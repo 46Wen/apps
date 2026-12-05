@@ -115,6 +115,25 @@
         "kit": "kit",
         "LICENSE": "LICENSE"
       }
+    },
+    {
+      "dir": "kokaonee",
+      "repo": "kokaonee/MGU-Apps",
+      "commit": "25e27fd37e2ad2b9cac7c0d84109fec8713d995a",
+      "apps": [
+        "ags_control"
+      ],
+      "copy": {
+        "kit/runtime": "kit/runtime",
+        "kit/platform": "kit/platform",
+        "kit/tools/build.py": "kit/tools/build.py",
+        "kit/tools/pack_data.py": "kit/tools/pack_data.py",
+        "kit/tools/localize.py": "kit/tools/localize.py",
+        "kit/tools/locale-revisions.json": "kit/tools/locale-revisions.json",
+        "kit/tools/oapgen": "kit/tools/oapgen",
+        "kit/tools/make_icon.js": "kit/tools/make_icon.js",
+        "LICENSE": "LICENSE"
+      }
     }
   ],
   "tools": [
