@@ -1,0 +1,38 @@
+{
+ "combustible": [
+  "Nivel de combustible bajo.",
+  "-5%"
+ ],
+ "neumaticos": [
+  "Atención: el sistema indica presión baja en un neumático. Revíselo en cuanto pueda.",
+  "-5%"
+ ],
+ "hielo": [
+  "Atención: la temperatura exterior es baja. Puede haber hielo en la carretera.",
+  "-5%"
+ ],
+ "motor_frio": [
+  "El motor aún está frío. Le recomiendo no superar las dos mil quinientas revoluciones.",
+  "-5%"
+ ],
+ "mantenimiento": [
+  "Se acerca un mantenimiento. Puede consultarlo en el estado del vehículo.",
+  "-5%"
+ ],
+ "ventanillas": [
+  "Atención, ventanilla abierta.",
+  "-5%"
+ ],
+ "fin_viaje": [
+  "Fin del viaje. Hasta la próxima.",
+  "-5%"
+ ],
+ "descanso": [
+  "Lleva dos horas conduciendo. Le recomiendo hacer una pausa.",
+  "-5%"
+ ],
+ "motor_caliente": [
+  "Motor a temperatura. Ya puede exigirle.",
+  "-5%"
+ ]
+}

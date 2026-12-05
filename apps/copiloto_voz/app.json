@@ -6,7 +6,7 @@
   "vendor": "custom",
   "autostart": true,
   "requires": {
-    "copiloto-voz-voces": "1.1.1"
+    "copiloto-voz-voces": "1.1.2"
   },
   "loggingId": "OAV1",
   "iconGlyph": "VOZ",
