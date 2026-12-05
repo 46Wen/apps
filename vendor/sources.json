@@ -105,24 +105,15 @@
       }
     },
     {
-      "dir": "tomwrks",
-      "repo": "pnda420/sounds",
-      "commit": "344be10f3e0c5308b2af00db01cb7438a958c108",
+      "dir": "enginesound",
+      "repo": "loenne007/idrive-enginesound",
+      "commit": "f6d66d1b17ab16a3c20a4b51af18771041c5acde",
       "apps": [
-        "tomwrks_sound"
+        "lfb_enginesound"
       ],
-      "copy": {
-        "kit": "kit",
-        "LICENSE": "LICENSE"
-      }
-    },
-    {
-      "dir": "kokaonee",
-      "repo": "kokaonee/MGU-Apps",
-      "commit": "25e27fd37e2ad2b9cac7c0d84109fec8713d995a",
-      "apps": [
-        "ags_control"
-      ],
+      "patch": {
+        "lfb_enginesound": "enginesound_six"
+      },
       "copy": {
         "kit/runtime": "kit/runtime",
         "kit/platform": "kit/platform",
@@ -132,7 +123,8 @@
         "kit/tools/locale-revisions.json": "kit/tools/locale-revisions.json",
         "kit/tools/oapgen": "kit/tools/oapgen",
         "kit/tools/make_icon.js": "kit/tools/make_icon.js",
-        "LICENSE": "LICENSE"
+        "LICENSE": "LICENSE",
+        "LICENSE.idrive7-apps": "LICENSE.idrive7-apps"
       }
     }
   ],
@@ -168,9 +160,9 @@
       "version": "1.2.1"
     },
     {
-      "id": "tomwrks-audiod",
-      "folder": "tomwrks:tools/tomwrks-audiod",
-      "version": "1.6.0"
+      "id": "lfb-enginesound",
+      "folder": "enginesound:tool/lfb-enginesound",
+      "version": "1.2.3"
     }
   ],
   "upstream": {

@@ -11,8 +11,7 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
 | `robertnisipeanu/` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | `1069770` | GPL-3.0 (cliente de cluster-render: MPL-2.0) | robertn_waze_cluster 0.6.20 |
 | `namelsmissing-beta/` | [NamelsMissing/mgu-apps-beta](https://github.com/NamelsMissing/mgu-apps-beta) | `a5d283e` | GPL-3.0 | remote_start_diagnostics 0.2.2 (experimental, solo lectura; para probar y desinstalar) |
 | `arefahmad/` | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) | `9b3646c` | MIT | aref_ambient (Cabin Light) 0.3.7, aref_apps (App Manager) 0.1.7 |
-| `tomwrks/` | [pnda420/sounds](https://github.com/pnda420/sounds) | `344be10` | MIT | tomwrks_sound (TomWrks Sound) 1.6.0 |
-| `kokaonee/` | [kokaonee/MGU-Apps](https://github.com/kokaonee/MGU-Apps) | `25e27fd` | MIT | ags_control (AGS Control) 0.4.0 — sale desarmado (simulado) |
+| `enginesound/` | [loenne007/idrive-enginesound](https://github.com/loenne007/idrive-enginesound) | `f6d66d1` | MIT | lfb_enginesound (Engine Sound) 1.2.6 (46Wen: 1.2.601, seis cilindros, 650 Nm) |
 
 ## Qué se ha cambiado respecto al original
 

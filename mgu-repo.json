@@ -473,39 +473,6 @@
       }
     },
     {
-      "id": "tomwrks_sound",
-      "kind": "app",
-      "path": "vendor/tomwrks/apps/tomwrks_sound",
-      "mguHmi": [
-        "ID7"
-      ],
-      "build": {
-        "python": "vendor/tomwrks/kit/tools/build.py",
-        "args": [
-          "{id}"
-        ],
-        "sdk": "vendor/tomwrks/oap-sdk",
-        "output": "vendor/tomwrks/dist/{id}@{version}.tgz",
-        "shared": [
-          "vendor/tomwrks/kit",
-          "vendor/tomwrks/oap-sdk",
-          "vendor/tomwrks/LICENSE"
-        ]
-      }
-    },
-    {
-      "id": "tomwrks-audiod",
-      "kind": "tool",
-      "path": "tools-prebuilt/tomwrks-audiod",
-      "title": "TomWrks Sound Audio",
-      "description": "Audio service for TomWrks Sound: synthesizes the engine sound and plays it through SmartX (installed with the app)",
-      "optional": true,
-      "uninstallable": true,
-      "mguHmi": [
-        "ID7"
-      ]
-    },
-    {
       "id": "wzc_wazecards",
       "kind": "app",
       "path": "apps/wzc_wazecards",
@@ -549,25 +516,40 @@
       "uninstallable": true
     },
     {
-      "id": "ags_control",
+      "id": "lfb_enginesound",
       "kind": "app",
-      "path": "vendor/kokaonee/apps/ags_control",
+      "path": "vendor/enginesound/apps/lfb_enginesound",
       "mguHmi": [
         "ID7"
       ],
       "build": {
-        "python": "vendor/kokaonee/kit/tools/build.py",
+        "python": "vendor/enginesound/kit/tools/build.py",
         "args": [
           "{id}"
         ],
-        "sdk": "vendor/kokaonee/oap-sdk",
-        "output": "vendor/kokaonee/dist/{id}@{version}.tgz",
+        "sdk": "vendor/enginesound/oap-sdk",
+        "output": "vendor/enginesound/dist/{id}@{version}.tgz",
         "shared": [
-          "vendor/kokaonee/kit",
-          "vendor/kokaonee/oap-sdk",
-          "vendor/kokaonee/LICENSE"
+          "vendor/enginesound/kit",
+          "vendor/enginesound/oap-sdk",
+          "vendor/enginesound/LICENSE",
+          "vendor/enginesound/LICENSE.idrive7-apps"
         ]
       }
+    },
+    {
+      "id": "lfb-enginesound",
+      "kind": "tool",
+      "path": "tools-prebuilt/lfb-enginesound",
+      "title": "Engine Sound service",
+      "description": "Synthesizes the engine sound (C synth, runs as nobody, not root) from the car's rpm, gear and load and plays it through SmartX; installed with Engine Sound",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-deploy": "0.7.0"
+      },
+      "uninstallable": true
     }
   ]
 }

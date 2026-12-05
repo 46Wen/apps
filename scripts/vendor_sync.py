@@ -371,7 +371,43 @@ def woc_no_journal(tool_dir):
 TOOL_PATCHES = {'jap-ridetube-d': ridetube_d_on_demand, 'waze-on-cluster': woc_no_journal}
 
 
-PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand}
+def enginesound_six(app_dir):
+    """Engine Sound on a six-cylinder car (46Wen: G22 430d, B57): the "locked" rev ratios assume the car's own engine is
+    a four-cylinder (firing order 2). A setting "Car's engine" (default six-cylinder) picks ratios that put each
+    preset's firing order on an order of the car's six (3): i6 1, V8 1.5, V10 1.2, V12 1; and the max torque goes to
+    650 Nm (B57 in the 430d). Fails (PatchError) when Engine Sound's code moved."""
+    p = os.path.join(app_dir, 'core.js')
+    s = open(p, encoding='utf-8').read()
+
+    def rep(a, b):
+        nonlocal s
+        if s.count(a) != 1:
+            raise PatchError('enginesound core.js: %r found %d times, expected once' % (a[:60], s.count(a)))
+        s = s.replace(a, b)
+    rep("        if (map !== 'scaled') return Math.min(real * p.lock, p.red * 1.03);          // locked",
+        "        // 46Wen: on a six-cylinder car (setting carCyl) the ratios that put the firing order on an order of 3\n"
+        "        const lock = String(this.settings.get('carCyl')) === '4' ? p.lock : ({ i6: 1, v8: 1.5, v10: 1.2, v12: 1 })[this.preset()] || 1;\n"
+        "        if (map !== 'scaled') return Math.min(real * lock, p.red * 1.03);          // locked")
+    open(p, 'w', encoding='utf-8', newline='\n').write(s)
+    subprocess.run(['node', '--check', p], check=True)
+    p = os.path.join(app_dir, 'app.json')
+    a = json.load(open(p, encoding='utf-8'))
+    keys = [x['key'] for x in a['settings']]
+    if 'maxTorque' not in keys or 'rpmMap' not in keys:
+        raise PatchError('enginesound app.json: no maxTorque or rpmMap setting')
+    for x in a['settings']:
+        if x['key'] == 'maxTorque':
+            x['steps'] = sorted(set(x['steps']) | {650, 700})
+            x['default'] = 650
+    if 'carCyl' not in keys:
+        a['settings'].insert(keys.index('rpmMap') + 1, {'key': 'carCyl', 'label': "Car's engine", 'type': 'choice', 'default': '6',
+                                                        'options': [['6', 'Six-cylinder (430d, 40d)'], ['4', 'Four-cylinder (320d, 20d)']]})
+    a['description'] = a['description'] + ' (46Wen: six-cylinder diesel, 650 Nm)'
+    mark_version(a, 1)
+    open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
+
+
+PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand, 'enginesound_six': enginesound_six}
 
 PRIORITY_MARK = "require('./priority').lower(log, SPEC.config)"
 
