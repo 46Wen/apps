@@ -450,6 +450,60 @@
           "vendor/arefahmad/LICENSE"
         ]
       }
+    },
+    {
+      "id": "aref_apps",
+      "kind": "app",
+      "path": "vendor/arefahmad/apps/aref_apps",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/arefahmad/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/arefahmad/oap-sdk",
+        "output": "vendor/arefahmad/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/arefahmad/kit",
+          "vendor/arefahmad/oap-sdk",
+          "vendor/arefahmad/LICENSE"
+        ]
+      }
+    },
+    {
+      "id": "tomwrks_sound",
+      "kind": "app",
+      "path": "vendor/tomwrks/apps/tomwrks_sound",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/tomwrks/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/tomwrks/oap-sdk",
+        "output": "vendor/tomwrks/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/tomwrks/kit",
+          "vendor/tomwrks/oap-sdk",
+          "vendor/tomwrks/LICENSE"
+        ]
+      }
+    },
+    {
+      "id": "tomwrks-audiod",
+      "kind": "tool",
+      "path": "tools-prebuilt/tomwrks-audiod",
+      "title": "TomWrks Sound Audio",
+      "description": "Audio service for TomWrks Sound: synthesizes the engine sound and plays it through SmartX (installed with the app)",
+      "optional": true,
+      "uninstallable": true,
+      "mguHmi": [
+        "ID7"
+      ]
     }
   ]
 }

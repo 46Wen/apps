@@ -78,8 +78,44 @@
         "LICENSES": "LICENSES"
       }
     },
-    {"dir": "namelsmissing-beta", "repo": "NamelsMissing/mgu-apps-beta", "commit": "a5d283e7fdce280568323daf4d2b7301d5ae8323", "apps": ["remote_start_diagnostics"], "copy": {"kit": "kit", "LICENSE": "LICENSE", "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"}},
-    {"dir": "arefahmad", "repo": "arefahmad/idrive7-apps", "commit": "9b3646c7ae9929a1cfb481464d669e64ed9de9cc", "apps": ["aref_ambient"], "copy": {"kit": "kit", "LICENSE": "LICENSE"}}
+    {
+      "dir": "namelsmissing-beta",
+      "repo": "NamelsMissing/mgu-apps-beta",
+      "commit": "a5d283e7fdce280568323daf4d2b7301d5ae8323",
+      "apps": [
+        "remote_start_diagnostics"
+      ],
+      "copy": {
+        "kit": "kit",
+        "LICENSE": "LICENSE",
+        "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "dir": "arefahmad",
+      "repo": "arefahmad/idrive7-apps",
+      "commit": "9b3646c7ae9929a1cfb481464d669e64ed9de9cc",
+      "apps": [
+        "aref_ambient",
+        "aref_apps"
+      ],
+      "copy": {
+        "kit": "kit",
+        "LICENSE": "LICENSE"
+      }
+    },
+    {
+      "dir": "tomwrks",
+      "repo": "pnda420/sounds",
+      "commit": "344be10f3e0c5308b2af00db01cb7438a958c108",
+      "apps": [
+        "tomwrks_sound"
+      ],
+      "copy": {
+        "kit": "kit",
+        "LICENSE": "LICENSE"
+      }
+    }
   ],
   "tools": [
     {
@@ -111,6 +147,11 @@
       "id": "mgu-inputgate",
       "folder": "idrive7-apps:kit/renderd/inputgate/tool",
       "version": "1.2.1"
+    },
+    {
+      "id": "tomwrks-audiod",
+      "folder": "tomwrks:tools/tomwrks-audiod",
+      "version": "1.6.0"
     }
   ],
   "upstream": {

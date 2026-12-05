@@ -1,0 +1,868 @@
+'use strict';
+/*
+ * TomWrks Sound – Tonweg zu den Fahrzeuglautsprechern über den BMW-Audiomanager (GENIVI AM)
+ *
+ * Ton, der in einen SmartX-Kanal geschrieben wird (ALSA "plug:smartx:<Kanal>"), ist erst hörbar, wenn der
+ * Audiomanager die passende Quelle mit einer Lautsprecher-Senke verbindet. Diese Verbindung fordert die App
+ * hier an (SOME/IP, app.json "signals": org.genivi.am.*), den Ton selbst schreibt der Dienst tomwrks-audiod.
+ *
+ * Overlay-Weg (wie bei M850i-amn/idrive7-apps, loenne007/idrive-enginesound, Moonride): Quelle 1048 OAPGenericOverlay
+ * (Kanal Media_Overlay_Converter_Source, 24 kHz mono) an 1024 MediaSink_Front – ein Mix über der Musik, die das Auto dafür
+ * absenkt. Andere Senken (1 MainSink, 130 zweiter Verstärker-Eingang) lehnt das Auto ab (E_UNKNOWN), CarLife-Quellen
+ * pausieren die Musik, und der Verstärker spielt Ton aus dem Head Unit nur mit angemeldeter Verbindung (Radio-Test 1.1.2).
+ *
+ * Musik-Mix (mixCarplay, mixAndroid): ganz ohne Audiomanager. Läuft Musik über CarPlay oder Android Auto, mischt der Dienst den
+ * Motorsound direkt in deren Ringpuffer (alsa_play.py mix). Dann regelt der Lautstärkeknopf beides zusammen, die Musik wird
+ * nicht abgesenkt und nichts unterbrochen. "auto" nimmt ihn, solange solche Musik läuft, sonst den Overlay-Mix.
+ *
+ * Audio-Modi (Einstellung "route", seit 1.6.0):
+ *   media        Standard. Nur der Medienweg: Stereo 48 kHz im CarPlay-/Android-Auto-Musikstrom, über alle Lautsprecher wie
+ *                Musik. Der einzige Stereo-Medienweg, den das Auto (G26, Logfahrt 04.12.2026) tatsächlich hat: Die Quelle
+ *                "ActiveSoundMedia" gibt es dort nicht (getListMainSources, 60 Quellen), und eine eigene Medienquelle
+ *                (OAPGenericMedia 1046) hat keinen SmartX-Kanal und würde CarPlay als Musikquelle ablösen. Läuft keine
+ *                CarPlay-/Android-Auto-Wiedergabe, bleibt der Motorsound stumm und die Anzeige sagt es (kein Overlay).
+ *   overlayOnly  Overlay-Mix (mono, Mitten-Lautsprecher, Auto senkt Musik ab) – der bewährte Weg, manuell wählbar.
+ *   auto         Media, solange CarPlay/Android Auto spielt, sonst Overlay.
+ *   activeSound  Experimentell: eigene Quelle "ActiveSoundMedia" (bis 1.5 hieß der Wert "media"); im G26 nicht vorhanden.
+ *
+ * Eigene Verbindungen werden mit der Boot-ID in dataDir/tomwrks_route.json gemerkt; nach einem App-Neustart
+ * im selben Boot wird eine liegengebliebene eigene Verbindung zuerst getrennt.
+ *
+ * Nur Node-8-kompatible Syntax.
+ */
+const fs = require('fs');
+const path = require('path');
+const Clock = require('./clock');
+const AudioLink = require('./audio_link');
+
+const AM = 'org.genivi.am.commandinterface.CommandControl';
+const INSTANCE = '1';
+const SINK_FRONT = 1024, SINK_MAIN = 1;
+// Das Auto meldet Änderungen der Lautstärke selbst; welcher Name gilt, hängt vom Softwarestand ab. Ohne Meldung wird gefragt.
+const VOL_EVENTS = ['volumeChanged', 'mainVolumeChanged', 'sinkVolumeChanged'];
+const CHECK_MS = 500;       // Takt der Steuerung (kurz: nach einer Pause soll der Sound schnell zurück sein)
+const VERIFY_MS = 5000;     // so oft prüfen, ob die eigene Verbindung noch besteht
+const RETRY_MS = 1500;      // nach einem Fehler (z. B. E_NOT_POSSIBLE während einer CarPlay-Ansage) so schnell erneut
+const CALL_MS = 5000;
+
+// device: Kanal für den Dienst. "smartx:<Name>" löst der Dienst gegen die Kanäle in /dev/shm auf
+// (exakter Name oder erster Kanal, der mit <Name>_ beginnt) und öffnet "plug:smartx:<Kanal>".
+const ROUTES = {
+  overlay:     { label: 'Overlay', source: 1048, sink: SINK_FRONT, device: 'smartx:Media_Overlay_Converter_Source_CF_24_MONO' },
+  // music: Quelle des Audiomanagers, die dort spielt; channel: ihr SmartX-Kanal
+  mixCarplay:  { label: 'Media (CarPlay-Musik)', source: null, sink: null, device: 'mix:CarPlayMain_CF_48_STEREO', channel: 'CarPlayMain_CF_48_STEREO', music: 266 },
+  mixAndroid:  { label: 'Media (Android-Auto-Musik)', source: null, sink: null, device: 'mix:AndroidAutoMedia_CF_48_STEREO', channel: 'AndroidAutoMedia_CF_48_STEREO', music: 273 },
+  // EXPERIMENTELL, nur auf ausdrücklichen Wunsch (Einstellung Tonweg): eigene Medienquelle "ActiveSoundMedia" (Stereo, 48 kHz,
+  // über alle Lautsprecher wie Musik). Nicht in jedem Softwarestand vorhanden und im Auto noch nicht bestätigt hörbar;
+  // die Quellnummer wird beim Verbinden nach Namen gesucht (getListMainSources). Fehlt sie, bleibt der Ton aus und die
+  // Diagnose sagt es – es wird nichts anderes versucht. Kann die Musik pausieren (Medienquelle).
+  activeSound: { label: 'Active-Sound-Kanal (experimentell)', source: null, sourceName: 'ActiveSoundMedia', sink: SINK_FRONT, device: 'smartx:ActiveSoundMedia_CF_48_STEREO' }
+};
+const DEFAULT_ROUTE = 'overlay';
+const MEDIA_ROUTE = 'mixCarplay';      // Medienweg, solange noch keine Wiedergabe gesehen wurde
+const DEFAULT_MODE = 'media';          // Einstellung "route" (Audio-Modus), Standard seit 1.6.0
+const MODES = ['media', 'overlayOnly', 'auto'];
+const MIX_IDS = ['mixCarplay', 'mixAndroid'];
+const MIX_CHANNELS = MIX_IDS.map(function (k) { return ROUTES[k].channel; });
+// Wechsel zwischen Musik-Mix und Overlay: so lange muss die Musik laufen / stehen (kurze Lücken zwischen zwei Titeln nicht)
+const MIX_ON_MS = 600, MIX_OFF_MS = 2000;
+const MIX_BLOCK_MS = 60000;     // Mischen schlug fehl: so lange beim Overlay bleiben
+const MUSIC_POLL_MS = 1000;     // ohne eigene Verbindung: so oft nachsehen, welche Musikquelle spielt
+const MUSIC_OLD_MS = 10000;     // älter: unbekannt
+// Absenken (Ducking): solange eine dieser Quellen verbunden ist, wird der Motorsound leiser – Telefon,
+// Sprachassistent, Parkpiepser, Warngongs. Navigation und Verkehrsdurchsagen bewusst NICHT (Ton bleibt).
+// Namen aus dem Audiomanager (getListMainSources); Musikquellen zählen nicht.
+const DUCK_RE = /phone|tel|call|hfp|handsfree|siri|assist|sds|pdc|park|chime|gong|warn|alert|ecall|bcall/i;
+const NO_DUCK_RE = /media|radio|tuner|usb|a2dp|music|audio_stream|carlife|overlay|tomwrks|navi|guidance|tts|prompt|announce|traffic/i;
+const DUCK_POLL_MS = 1500;
+// Lautstärkeknopf: Das Auto behandelt unsere Quelle wie eine Durchsage – solange sie verbunden ist, regelt der Knopf
+// sie statt der Musik (so beschrieben von loenne007/idrive-enginesound). Die Lautstärke, die der Knopf bewegt, steht
+// bei der Haupt-Senke (1). Ändert sie sich, tritt der Motorsound zur Seite (stumm, Verbindung frei), der Knopf gehört
+// wieder der Musik; nach KNOB_REST_MS ohne Drehen kommt der Sound zurück.
+// Die Lautstärke selbst setzt die App nie (setVolume, setConnectionVolumeStep): Im Auto ließ sich danach die Musik
+// nicht mehr lauter drehen (loenne007/idrive-enginesound 1.2.5/1.2.6).
+// KNOB_REST_MS lang genug für mehrere Drehs nacheinander: Käme der Sound dazwischen zurück, senkte das Auto das Radio wieder
+// ab, der Knopf läge beim Motorsound und die Lautstärke spränge hin und her.
+const KNOB_POLL_MS = 100, KNOB_REST_MS = 2200;
+const KNOB_IDLE_MS = 200;      // so oft fragen, wenn gerade nicht gedreht wird (sonst bei jedem KNOB_POLL_MS)
+// Größere Sprünge zwischen zwei Abfragen macht das Auto (Ansage: 34 -> 23, danach zurück), keine Hand am Knopf
+const KNOB_STEP_MAX = 7;
+// kommt oder geht eine andere Verbindung (Navi-Ansage, Telefon), gehören Änderungen so lange dem Auto
+const KNOB_OTHERS_MS = 2500;
+// älter darf der letzte gelesene Wert nicht sein, um einen Dreh daraus abzuleiten
+const KNOB_GAP_MS = 3000;
+// Beim Verbinden/Trennen unseres Kanals stellt das Auto die Lautstärke der Haupt-Senke selbst um (eine Durchsage ist
+// nie leiser als die Musik). Das ist kein Knopf: nach jedem eigenen Wechsel so lange nur den neuen Wert merken.
+const KNOB_SETTLE_MS = 2500;
+// Eine Verbindung gilt als hörbar, sobald sie CS_CONNECTED meldet (im Auto ~6 s nach connect) – spätestens nach 8 s.
+const AUDIBLE_AFTER_MS = 8000;
+// Ausgleich: Bei dieser Auto-Lautstärke gilt der Regler der App unverändert; je Stufe am Knopf wird gegengeregelt.
+// Grenzen: lauter als der Kanal geht nicht (leise Musik), leiser immer.
+const COMP_REF = 25, COMP_MAX_DB = 14, COMP_MIN_DB = -36;
+const COMP_STABLE_MS = 4000;   // so lange unverändert gilt auch ein Wert, der nicht nach Knopf aussah
+const COMP_JUMP_MS = 500;      // großer Sprung ohne Ansage (schnell gedreht): so lange unverändert
+const LOST_MAX_MS = 20000;     // Verbindung bricht immer gleich wieder ab: Pause wächst bis dahin
+// Musikquellen (Klasse CP_ENTERTAINMENT); alles andere am vorderen Weg ist eine Ansage, ein Telefonat ...
+const MUSIC_SOURCES = [1, 266, 273, 287, 1024, 1033, 1034, 1035, 1036, 1044, 1045, 1046, 1049];
+const CS = ['CS_UNKNOWN', 'CS_CONNECTING', 'CS_CONNECTED', 'CS_DISCONNECTING', 'CS_DISCONNECTED', 'CS_SUSPENDED'];
+
+function bootId() {
+  try { return fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim(); } catch (e) { return null; }
+}
+function okReply(r) {
+  const e = r && typeof r === 'object' ? r.amError : r;
+  return e === undefined || e === 'E_OK' || e === 0 || e === 'E_ALREADY_EXISTS';
+}
+function errOf(r) {
+  const e = r && typeof r === 'object' ? r.amError : r;
+  return e === undefined ? null : String(e);
+}
+/** Erstes Array im Ergebnis (listMainConnections, listConnections, listMainSources ...). */
+function listOf(r, prefer) {
+  if (Array.isArray(r)) return r;
+  if (!r || typeof r !== 'object') return [];
+  for (let i = 0; i < prefer.length; i++) if (Array.isArray(r[prefer[i]])) return r[prefer[i]];
+  const k = Object.keys(r).filter(function (x) { return Array.isArray(r[x]); })[0];
+  return k ? r[k] : [];
+}
+function csName(v) { return typeof v === 'number' ? (CS[v] || String(v)) : String(v); }
+
+class CarRoute {
+  /**
+   * @param signals  kit/runtime/signals (proxy, call); ohne native SOME/IP bleibt alles aus
+   * @param log      ctx.log
+   * @param dataDir  Ordner für tomwrks_route.json
+   */
+  constructor(signals, log, dataDir) {
+    this.signals = signals;
+    this.log = log || console;
+    this.file = dataDir ? path.join(dataDir, 'tomwrks_route.json') : null;
+    this.am = null; this.proxyErr = null;
+    this.routeId = DEFAULT_ROUTE;
+    this.wanted = false;
+    this.conn = null;           // { id, routeId, source, sink }
+    this.state = 'aus';
+    this.connState = null;
+    this.lastError = null;
+    this.busy = false;
+    this.nextTry = 0; this.lastVerify = 0;
+    this.timer = null;
+    this.cleanupDone = false;
+    this.duckOn = true;         // Einstellung "Bei Telefon/Ansagen leiser"
+    this.ducked = false; this.duckBy = null;
+    this.duckBusy = false; this.lastDuck = 0;
+    this.srcNames = {}; this.srcAt = 0;
+    this.knobOn = true;         // Einstellung "Lautstärkeknopf regelt die Musik"
+    this.knobVol = null; this.knobAt = 0; this.knobBusy = false; this.knobTimer = null; this.knobErr = null;
+    this.knobSig = null; this.knobQuiet = 0; this.knobIgnored = 0; this.knobTurns = 0; this.knobWake = null; this.knobReadAt = 0;
+    this.others = null; this.othersAt = 0;   // andere aktive Verbindungen (Musik, Ansagen) und wann sie sich änderten
+    this.warned = null; this.warnedAt = 0;
+    this.stopped = false; this.unavail = 0;
+    this.orphans = []; this.sweepAt = 0;     // Verbindungen, deren Trennen fehlschlug (Nummern)
+    this.compStep = 0; this.compVol = null; this.compCand = null; this.compAt = 0; this.compDbLast = 0;
+    this.interrupt = false;     // Ansage oder Telefon aktiv
+    this.onComp = null;         // fn(dB): Ausgleich hat sich geändert
+    this.page = false;          // unsere Seite ist zu sehen: Lautstärke mitlesen, auch wenn sie sonst nicht gebraucht wird
+    this.onTurn = null;         // fn(Lautstärke): jemand hat am Knopf gedreht
+    this.curve = {}; this.curveFile = dataDir ? path.join(dataDir, 'tomwrks_volume.json') : null;   // Abgleich: { Lautstärke: dB }
+    this.volMovedAt = 0; this.volReadAt = 0; this.volEvents = 0;
+    this.lost = 0;              // so oft ging die Verbindung verloren, ohne je hörbar gewesen zu sein
+    this._loadCurve();
+    this.auto = false; this.pickId = DEFAULT_ROUTE; this.goodId = null; this.goodAt = 0; this.badAt = 0; this.mixBlock = 0;
+    this.radioOn = true; this.startAt = Clock.now();   // Einstellung "Motorsound bei Radio ..."
+    this.music = null; this.musicAt = 0;     // Musikquelle am vorderen Lautsprecherweg (Nummer) und wann gelesen
+    this.onChange = null;       // fn(): hörbar/gehalten hat sich geändert (die App schaltet den Ton weich)
+    this.lastAudible = null;
+  }
+
+  static route(id) { return ROUTES[id] || ROUTES[DEFAULT_ROUTE]; }
+
+  /** Gültige Einstellung "Audio-Modus"? */
+  static setting(id) { return MODES.indexOf(id) >= 0 || !!ROUTES[id]; }
+
+  /**
+   * Weg zur Einstellung. "auto": Musik-Mix, solange CarPlay oder Android Auto Musik spielt, sonst Overlay.
+   * @param mix  Zustand der Musikströme vom Dienst: { <Kanal>: { alive, err, ring } } (null: alter Dienst)
+   * @param err  Fehler der Ausgabe im Dienst
+   */
+  pick(id, mix, err) {
+    this.auto = id === 'auto';
+    this.media = id === 'media';
+    this.mixSeen = !!mix;        // der Dienst beobachtet die Musikströme
+    this.mixInfo = mix || null; this.mixErr = err || null;
+    if (!this.auto && !this.media) return (this.pickId = id === 'overlayOnly' || !ROUTES[id] ? DEFAULT_ROUTE : id);
+    const now = Clock.now(), known = this.musicAt > 0 && now - this.musicAt < MUSIC_OLD_MS;
+    if (this.media) {
+      // Nur Medienweg: der Kanal, in dem gerade Wiedergabe läuft (CarPlay oder Android Auto); sonst der zuletzt benutzte –
+      // dort verwirft der Dienst den Ton, bis Musik läuft. Nie Overlay.
+      if (MIX_IDS.indexOf(this.pickId) < 0) this.pickId = MEDIA_ROUTE;
+      const live = MIX_IDS.filter((k) => {
+        const m = mix && mix[ROUTES[k].channel];
+        return !!(m && m.alive) && (!known || this.music == null || this.music === ROUTES[k].music);
+      })[0] || null;
+      if (live !== this.goodId) { this.goodId = live; this.goodAt = now; }
+      if (live && live !== this.pickId && now - this.goodAt >= MIX_ON_MS) {
+        this.pickId = live;
+        this.log.info('tomwrks: Medienweg jetzt: ' + ROUTES[live].label);
+      }
+      return this.pickId;
+    }
+    if (MIX_IDS.indexOf(this.pickId) < 0 && this.pickId !== DEFAULT_ROUTE) this.pickId = DEFAULT_ROUTE;
+    const cur = ROUTES[this.pickId], mixing = !!cur.channel;
+    if (mixing && err && now >= this.mixBlock) {
+      this.mixBlock = now + MIX_BLOCK_MS;
+      this.log.warn('tomwrks: Mischen in die Musik geht nicht (' + String(err).slice(0, 120) + ') – nehme den Overlay-Weg');
+    }
+    const good = now < this.mixBlock ? null : MIX_IDS.filter((k) => {
+      const m = mix && mix[ROUTES[k].channel];
+      // keine Musikquelle verbunden (Ansage unterbricht sie kurz): nicht deswegen wechseln
+      return !!(m && m.alive) && (!known || this.music == null || this.music === ROUTES[k].music);
+    })[0] || null;
+    if (good !== this.goodId) { this.goodId = good; this.goodAt = now; }
+    let next = this.pickId;
+    if (good) {
+      this.badAt = 0;
+      if (good !== this.pickId && now - this.goodAt >= MIX_ON_MS) next = good;
+    } else if (mixing) {
+      if (!this.badAt) this.badAt = now;
+      // andere Musikquelle gewählt oder Mischen gesperrt: gleich; sonst (Pause, Lücke) erst nach einer Weile
+      if (now - this.badAt >= MIX_OFF_MS || now < this.mixBlock || (known && this.music != null && this.music !== cur.music)) next = DEFAULT_ROUTE;
+    }
+    if (next !== this.pickId) {
+      this.pickId = next; this.badAt = 0;
+      const c = ROUTES[next].channel;
+      this.log.info('tomwrks: Tonweg jetzt: ' + ROUTES[next].label + (c ? ' (Ringpuffer ' + mix[c].ring + ')' : ''));
+    }
+    return next;
+  }
+
+  /** Welche Musikquelle spielt am vorderen Weg? */
+  _noteMusic(list) {
+    // unsere eigenen Quellen zählen nie mit (auch nicht kurz nach dem Trennen, wenn sie noch gelistet sind)
+    const l = list.filter((c) => c.sink === SINK_FRONT && !Object.keys(ROUTES).some((k) => ROUTES[k].source === c.source) && (!c.state || c.state === 'CS_CONNECTED'));
+    this.interrupt = l.some((c) => MUSIC_SOURCES.indexOf(c.source) < 0);
+    const hit = l.filter((c) => MIX_IDS.some((k) => ROUTES[k].music === c.source))[0] || l[0];
+    const music = hit ? hit.source : null;
+    // ins Log nur echte Wechsel: zwischen zwei Titeln meldet CarPlay kurz "keine"
+    if (music !== null && music !== this.loggedMusic) this.log.info('tomwrks: Musikquelle jetzt ' + (music === null ? 'keine' : music + (this.srcNames[music] ? ' ' + this.srcNames[music] : '')));
+    if (music !== null) this.loggedMusic = music;
+    this.music = music;
+    this.musicAt = Clock.now();
+  }
+
+  start() {
+    if (this.timer) return;
+    this.timer = setInterval(() => this._step(), CHECK_MS);
+    // wird gerade gedreht, schneller fragen
+    this.knobTimer = setInterval(() => {
+      const now = Clock.now();
+      if (now - this.volMovedAt < 2000 || now - this.volReadAt >= KNOB_IDLE_MS - 10) this._knobTick(); else this._changed();
+    }, KNOB_POLL_MS);
+    this._step();
+  }
+
+  /** App wird beendet: Verbindung freigeben (sonst hält das Auto die Musik abgesenkt und der nächste Start erbt sie). */
+  stop() {
+    this.stopped = true;
+    if (this.timer) clearInterval(this.timer);
+    if (this.knobTimer) clearInterval(this.knobTimer);
+    if (this.knobWake) clearTimeout(this.knobWake);
+    this.timer = this.knobTimer = this.knobWake = null;
+    this.wanted = false;
+    // beim Trennen nicht aufgeben: bis zu drei Versuche (die Plattform lässt ~200 ms)
+    const again = (n) => (n > 0 && this.orphans.length && this.am ? this._sweep().catch(() => again(n - 1)) : Promise.resolve());
+    return this.conn && this.am ? this._disconnect().catch(() => {}).then(() => again(3)) : again(3);
+  }
+
+  /** Motorsound bei Radio, Bluetooth und USB an/aus (Einstellung): deren Ton kommt nicht durch CarPlays Kanal, es geht nur der Overlay-Weg. */
+  setRadio(on) { this.radioOn = !!on; }
+
+  /** Spielt gerade Musik, bei der der Motorsound laut Einstellung aus bleibt? Nur im Automatik-Betrieb. */
+  skipped() {
+    if (this.radioOn || !this.auto || !this.needsAm() || !this.mixSeen) return false;
+    const now = Clock.now();
+    if (!this.musicAt) return now - this.startAt < 5000;           // gerade gestartet: erst nachsehen
+    return now - this.musicAt < MUSIC_OLD_MS && this.music != null && this._musicPlays();
+  }
+
+  /** Lautstärkeknopf der Musik überlassen an/aus (Einstellung). */
+  setKnob(on) { this.knobOn = !!on; if (!on) this.knobAt = 0; }
+
+  /** Ausgleich des Lautstärkeknopfs: dB je Stufe (0 = aus, Motorsound folgt dem Knopf). */
+  setComp(dbPerStep) {
+    const v = Number(dbPerStep), n = isFinite(v) ? Math.max(0, Math.min(3, v)) : 0;
+    if (n === this.compStep) return;
+    this.compStep = n;
+    if (!n) this.compVol = null;
+    // ein Abgleich gehört zu der Stärke, mit der er gemacht wurde
+    if (n && this.curveStep !== undefined && this.curveStep !== n) this.resetCurve();
+    this._compChanged();
+  }
+
+  // ---- Abgleich: der Verlauf der Lautstärke im Auto ist nicht überall gleich steil. Was bei einer Lautstärke von Hand
+  // nachgestellt wurde, gilt dort; dazwischen gerade Linien, außerhalb wie am Rand.
+  _loadCurve() {
+    if (!this.curveFile) return;
+    try {
+      const x = JSON.parse(fs.readFileSync(this.curveFile, 'utf8'));
+      Object.keys(x.points || {}).forEach((k) => { const v = Number(x.points[k]); if (/^\d{1,3}$/.test(k) && isFinite(v) && Math.abs(v) <= 24) this.curve[k] = v; });
+      if (isFinite(Number(x.step))) this.curveStep = Number(x.step);
+    } catch (e) { this.curve = {}; }
+  }
+  _saveCurve() {
+    this.curveStep = this.compStep;
+    if (!this.curveFile) return;
+    try { fs.writeFileSync(this.curveFile, JSON.stringify({ step: this.compStep, points: this.curve })); } catch (e) { this.log.warn('tomwrks: Abgleich nicht gespeichert: ' + (e && e.message || e)); }
+  }
+  resetCurve() { this.curve = {}; this._saveCurve(); this._compChanged(); }
+  curveAt(v) {
+    const ks = Object.keys(this.curve).map(Number).sort((a, b) => a - b);
+    if (!ks.length) return 0;
+    if (v <= ks[0]) return this.curve[ks[0]];
+    for (let i = 1; i < ks.length; i++) {
+      if (v <= ks[i]) return this.curve[ks[i - 1]] + (this.curve[ks[i]] - this.curve[ks[i - 1]]) * (v - ks[i - 1]) / (ks[i] - ks[i - 1]);
+    }
+    return this.curve[ks[ks.length - 1]];
+  }
+  curveText() { const k = Object.keys(this.curve); return k.length ? k.map((x) => x + ': ' + (this.curve[x] > 0 ? '+' : '') + this.curve[x]).join(', ') : 'keiner'; }
+  /** Abgleich beginnt: die jetzige Lautstärke festhalten, damit spätere Punkte sie nicht mitverschieben. */
+  calStart() { if (this.compStep && this.compVol !== null) { this._point(this.compVol, this.curveAt(this.compVol)); this._saveCurve(); } }
+  /** Motorsound bei der jetzigen Lautstärke um d dB nachstellen. */
+  calAdjust(d) {
+    if (!this.compStep || this.compVol === null) return false;
+    this._point(this.compVol, Math.max(-24, Math.min(24, Math.round((this.curveAt(this.compVol) + d) * 2) / 2)));
+    this._saveCurve();
+    this._compChanged();
+    this.log.info('tomwrks: Abgleich (' + this.compStep + ' dB je Stufe): ' + this.curveText());
+    return true;
+  }
+  _point(v, db) {
+    Object.keys(this.curve).forEach((k) => { if (Number(k) !== v && Math.abs(Number(k) - v) <= 1) delete this.curve[k]; });
+    this.curve[v] = db;
+  }
+
+  /** Pegel gegen die Auto-Lautstärke (dB). */
+  compDb() {
+    if (!this.compStep || this.compVol === null) return 0;
+    return Math.max(COMP_MIN_DB, Math.min(COMP_MAX_DB, (COMP_REF - this.compVol) * this.compStep + this.curveAt(this.compVol)));
+  }
+  _compChanged() {
+    const d = this.compDb();
+    if (d === this.compDbLast) return;
+    this.compDbLast = d;
+    if (this.onComp) { try { this.onComp(d); } catch (e) { /* egal */ } }
+  }
+  _setVol(v) { this.compVol = v; this.compCand = null; this._compChanged(); }
+
+  /**
+   * Gelesene Lautstärke der Haupt-Senke für den Ausgleich. Beim Overlay ist es unsere eigene: gilt sofort. Im Musikstrom ist
+   * es die der Musik – aber nicht, während eine Ansage läuft (dann zeigt das Auto deren Lautstärke).
+   */
+  async _noteVol(v, mixing) {
+    if (!this.compStep || v === this.compVol) { this.compCand = null; return; }
+    if (this.compVol === null || !mixing) { this._setVol(v); return; }
+    const now = Clock.now();
+    if (v !== this.compCand) { this.compCand = v; this.compAt = now; }
+    if (this.interrupt || this.ducked) { this.compAt = now; return; }
+    // frisch nachsehen, ob gerade eine Ansage begonnen hat – dann stellt das Auto die Lautstärke um, nicht die Hand
+    let calm = true;
+    try { const list = await this._connections(); this._noteMusic(list); if (this._noteOthers(list)) calm = false; } catch (e) { /* Liste nicht lesbar: nach der Größe */ }
+    if (this.interrupt) { this.compAt = Clock.now(); return; }
+    if (Clock.now() - this.othersAt <= KNOB_OTHERS_MS && this.othersAt) calm = false;
+    const held = Clock.now() - this.compAt, step = Math.abs(v - this.compVol);
+    if (calm ? step <= KNOB_STEP_MAX || held >= COMP_JUMP_MS : held >= COMP_STABLE_MS) this._setVol(v);
+  }
+
+  /** Gerade gedreht (oder vor < KNOB_REST_MS): Motorsound macht Platz. */
+  knobHeld() { return this.knobOn && this.knobAt > 0 && Clock.now() - this.knobAt < KNOB_REST_MS; }
+
+  /**
+   * Hört man unseren Kanal gerade? Wege ohne Audiomanager immer; sonst nur mit bestehender Verbindung, die
+   * verbunden meldet (oder seit AUDIBLE_AFTER_MS besteht) und solange der Knopf nicht gerade gedreht wird.
+   */
+  audible() {
+    if (!this.needsAm()) return true;
+    if (!this.conn || this.knobHeld()) return false;
+    return this.connState === 'CS_CONNECTED' || Clock.now() - (this.conn.at || 0) > AUDIBLE_AFTER_MS;
+  }
+
+  _changed() {
+    if (this.conn && this.connState === 'CS_CONNECTED') this.wasOn = this.conn.id;
+    const a = this.audible();
+    if (a !== this.lastAudible) { this.lastAudible = a; if (this.onChange) { try { this.onChange(a); } catch (e) { /* egal */ } } }
+  }
+
+  /** Lautstärke der Haupt-Senke lesen; jede Änderung = Knopf gedreht. Nur solange unser Weg gewünscht ist. */
+  async _knobTick() {
+    this._changed();
+    const t0 = Clock.now();
+    // nur mit bestehender Verbindung oder während der Pause (weiter drehen verlängert sie) – keine Abfragen beim Hochfahren
+    const r = CarRoute.route(this.routeId), mixing = !!r.channel;
+    const knob = this.knobOn && this.needsAm() && !!(this.conn || this.knobHeld());
+    const watch = this.compStep > 0 && this.wanted && (mixing || !!this.conn);
+    if (!(knob || watch || this.page) || this.knobBusy) return;
+    this.knobBusy = true;
+    try {
+      if (!(await this._proxies())) return;
+      const sinks = listOf(await this._call(this.am, 'getListMainSinks', {}, 1500), ['listMainSinks']);
+      const s1 = sinks.filter((x) => x.sinkID === SINK_MAIN)[0];
+      const v = s1 ? Number(s1.volume) : NaN;
+      this.volReadAt = t0;
+      // eigener Verbindungswechsel (verbunden, Zustand, getrennt)? dann eine Weile nur beobachten
+      const sig = this.conn ? this.conn.id + ':' + this.connState : '-';
+      if (this.knobSig === null && !this.conn) this.knobSig = sig;
+      if (sig !== this.knobSig) { this.knobSig = sig; this.knobQuiet = Clock.now() + KNOB_SETTLE_MS; }
+      if (isFinite(v) && v !== this.volLast) {
+        const step = this.volLast === undefined ? 0 : Math.abs(v - this.volLast);
+        if (step) this.volMovedAt = t0;
+        this.volLast = v;
+        // von Hand gedreht (nicht: Ansage, Telefon, unser eigenes Verbinden): BMWs Anzeige der Lautstärke zeigen
+        if (step && step <= KNOB_STEP_MAX && !this.interrupt && !this.ducked && (this.knobHeld() || Clock.now() >= this.knobQuiet) && this.onTurn) { try { this.onTurn(v); } catch (e) { /* egal */ } }
+      }
+      this.knobErr = s1 ? null : 'Haupt-Senke 1 fehlt';
+      if (watch && isFinite(v)) await this._noteVol(v, mixing);
+      if (!knob) return;
+      const now = Clock.now();
+      // Als Knopfdreh zählt eine Änderung
+      //  - während der Pause immer (weiter gedreht verlängert sie; auch während der Beruhigung nach unserem Trennen –
+      //    sonst käme der Sound 1,5 s nach dem ersten Dreh zurück, obwohl noch gedreht wird), und
+      //  - sonst bei hörbarer Verbindung nach der Beruhigung (hörbar = CS_CONNECTED oder ohne Zustandsmeldung nach
+      //    AUDIBLE_AFTER_MS – sonst wäre der Knopf bei einem Auto ohne Zustand wieder beim Motorsound).
+      // Der Sprung des Autos beim Trennen kann die Pause einmal verlängern, aber keine Schleife auslösen: Nach dem
+      // Wiederverbinden zählt erst nach der Beruhigung wieder etwas.
+      const counts = this.knobHeld() || (now >= this.knobQuiet && this.audible());
+      if (isFinite(v)) {
+        // nach einer Lücke (Audiomanager antwortete nicht) ist der alte Wert nichts wert: nur neu merken
+        if (now - this.knobReadAt > KNOB_GAP_MS) this.knobVol = null;
+        this.knobReadAt = now;
+        const moved = this.knobVol !== null && v !== this.knobVol;
+        const step = moved ? Math.abs(v - this.knobVol) : 0;
+        // in der Pause zählt nur die Größe: unser eigenes Trennen kann andere Verbindungen im Zustand ändern
+        // Spielt gerade keine Musik, gibt es nichts, wofür der Motorsound Platz machen müsste: keine Pause
+        const hand = moved && counts && (this.knobHeld() || this._musicPlays()) && (this.knobHeld() ? step <= KNOB_STEP_MAX : await this._byHand(step));
+        if (moved && !hand) this.knobIgnored++;
+        if (hand) {
+          const was = this.knobHeld();
+          this.knobAt = Clock.now();
+          // genau nach der Ruhezeit weitermachen, nicht erst mit dem nächsten Takt
+          if (this.timer) {
+            if (this.knobWake) clearTimeout(this.knobWake);
+            this.knobWake = setTimeout(() => { this.knobWake = null; this._changed(); this._step(); }, KNOB_REST_MS + 20);
+          }
+          if (!was) {
+            this.knobTurns++;
+            this.log.info('tomwrks: Lautstärkeknopf gedreht (' + this.knobVol + ' -> ' + v + ') – Motorsound macht der Musik Platz');
+            this._changed();
+            setTimeout(() => this._step(), 100);   // erst ausblenden (App), dann Verbindung freigeben
+          }
+        }
+        this.knobVol = v;
+      }
+    } catch (e) { this.knobErr = String(e && e.message || e).slice(0, 60); } finally { this.knobBusy = false; }
+  }
+
+  /**
+   * Läuft Musik, die der Knopf regeln soll? Unbekannt zählt als ja. CarPlay/Android Auto im Automatik-Betrieb: Dann läuft
+   * der Overlay-Weg nur, weil deren Musik gerade steht.
+   */
+  _musicPlays() {
+    if (!this.musicAt || Clock.now() - this.musicAt > MUSIC_OLD_MS) return true;
+    if (this.music == null) return false;
+    return !((this.auto || this.media) && this.mixSeen && MIX_IDS.some((k) => ROUTES[k].music === this.music));
+  }
+
+  /** Andere aktive Verbindungen (ohne unsere) merken; true = sie haben sich geändert. */
+  _noteOthers(list) {
+    const own = this.conn ? this.conn.source : CarRoute.route(this.routeId).source;
+    const sig = list.filter((c) => c.source !== own && (!c.state || c.state === 'CS_CONNECTED' || c.state === 'CS_CONNECTING'))
+      .map((c) => c.source).sort((a, b) => a - b).join(',');
+    const changed = this.others !== null && sig !== this.others;
+    if (changed) this.othersAt = Clock.now();
+    this.others = sig;
+    return changed;
+  }
+
+  /** Hat eine Hand am Knopf gedreht, oder hat das Auto die Lautstärke umgestellt (Ansage beginnt oder endet)? */
+  async _byHand(step) {
+    if (step > KNOB_STEP_MAX) return false;
+    try { if (this._noteOthers(await this._connections())) return false; } catch (e) { /* Liste nicht lesbar: nach der Größe */ }
+    return Clock.now() - this.othersAt > KNOB_OTHERS_MS;
+  }
+
+  /** Gewünschten Weg und ob gerade Ton gebraucht wird setzen; die Steuerung folgt im nächsten Takt. */
+  want(routeId, on) {
+    const id = ROUTES[routeId] ? routeId : DEFAULT_ROUTE;
+    if (id !== this.routeId) { this.compVol = null; this.compCand = null; this.routeId = id; this.nextTry = 0; this.lastError = null; }
+    if (!!on !== this.wanted) { this.wanted = !!on; this.nextTry = 0; }
+  }
+
+  /** Absenken an/aus (Einstellung). */
+  setDuck(on) { this.duckOn = !!on; if (!on) { this.ducked = false; this.duckBy = null; } }
+
+  /** Ist eine Quelle, bei der abgesenkt wird (nur nach Namen; eigene Quelle und Musik zählen nicht)? */
+  static duckName(name) { return !!name && DUCK_RE.test(name) && !NO_DUCK_RE.test(name); }
+
+  /** Andere aktive Verbindungen prüfen: Telefon, Navi-Ansage, Parkpiepser ... -> ducked. */
+  async _pollDuck() {
+    if (this.duckBusy) return;
+    this.duckBusy = true; this.lastDuck = Clock.now();
+    try {
+      if (!(await this._proxies())) return;
+      const c0 = this.conn;      // vor der Abfrage merken: wird inzwischen neu verbunden, gilt die Liste dafür nicht
+      const list = await this._connections();
+      // eigene Verbindung weg (z. B. CarPlay-Navi hat den Overlay-Platz übernommen)? sofort merken -> stumm
+      if (c0 && c0 === this.conn && !this.busy && !list.some((x) => (c0.id != null && x.id === c0.id) || (x.source === c0.source && x.sink === c0.sink))) {
+        this.log.warn('tomwrks: AM-Verbindung ' + c0.id + ' ist weg – verbinde neu');
+        this._lost();
+        this.conn = null; this.connState = null; this.state = 'verbinde';
+        this._save(); this._changed();
+      } else if (c0 && c0 === this.conn) {
+        const hit0 = list.filter((x) => (c0.id != null && x.id === c0.id) || (x.source === c0.source && x.sink === c0.sink))[0];
+        if (hit0 && hit0.state && hit0.state !== this.connState) { this.log.info('tomwrks: AM-Verbindung ' + hit0.id + ': ' + hit0.state); this.connState = hit0.state; this._changed(); }
+      }
+      this._noteOthers(list);
+      this._noteMusic(list);
+      if (!this.duckOn) return;
+      const own = this.conn ? this.conn.source : null;
+      const active = list.filter((c) => c.source !== own && (!c.state || c.state === 'CS_CONNECTED' || c.state === 'CS_CONNECTING'));
+      // Namen der Quellen nachladen, wenn eine unbekannt ist (höchstens alle 30 s)
+      if (active.some((c) => !(c.source in this.srcNames)) && Clock.now() - this.srcAt > 30000) {
+        this.srcAt = Clock.now();
+        try {
+          const src = listOf(await this._call(this.am, 'getListMainSources', {}, 3000), ['listMainSources']);
+          src.forEach((x) => { this.srcNames[x.sourceID] = String(x.name || ''); });
+        } catch (e) { this.srcAt = Clock.now() - 27000; /* in 3 s noch einmal: ohne Namen kein Absenken */ }
+      }
+      const hit = active.filter((c) => CarRoute.duckName(this.srcNames[c.source]))[0];
+      const by = hit ? this.srcNames[hit.source] + ' (' + hit.source + ')' : null;
+      if (!!hit !== this.ducked) this.log.info('tomwrks: ' + (hit ? 'leiser wegen ' + by : 'wieder normal laut'));
+      this.ducked = !!hit; this.duckBy = by;
+    } catch (e) { /* Liste nicht lesbar: Zustand lassen */ } finally { this.duckBusy = false; }
+  }
+
+  needsAm() { const r = ROUTES[this.routeId]; return !!(r && (r.source != null || r.sourceName)); }
+
+  /** Zustand für die Diagnose (diagnose.js). */
+  info() {
+    const r = CarRoute.route(this.routeId);
+    return { label: r.label, state: this.state, conn: this.connState, needsAm: this.needsAm(), error: this.lastError, mixing: !!r.channel, held: this.knobHeld(), skipped: this.wanted && this.skipped(),
+      mode: this.media ? 'media' : this.auto ? 'auto' : 'fest', status: this.status(), ok: this.ok(),
+      vol: this.compVol, compStep: this.compStep, compDb: this.compDb(), compMax: COMP_MAX_DB, points: Object.keys(this.curve).length };
+  }
+
+  /**
+   * Tatsächlicher Zustand des Tonwegs, nur aus Beobachtetem (nie nur aus dem Rückgabewert von connect):
+   *   Medienweg: 'aktiv' (Wiedergabe im Musikstrom läuft, kein Fehler des Dienstes), 'wartet' (keine Wiedergabe), 'fehler'
+   *   Overlay:   'verbunden' (CS_CONNECTED), 'bestaetigt-ohne-zustand' (verbunden, das Auto meldet keinen Zustand, > 8 s),
+   *              'verbindet', 'pause', 'aus', 'fehler', 'nicht-verfuegbar' (Quelle fehlt)
+   */
+  status() {
+    const r = CarRoute.route(this.routeId);
+    if (r.channel) {
+      const m = this.mixInfo && this.mixInfo[r.channel];
+      if (this.mixErr) return 'fehler';
+      if (!this.mixSeen) return 'wartet';
+      return m && m.alive ? 'aktiv' : (m && m.err && m.err !== 'ENOENT' ? 'fehler' : 'wartet');
+    }
+    if (!this.needsAm()) return 'aktiv';
+    if (this.knobHeld()) return 'pause';
+    if (this.conn) return this.connState === 'CS_CONNECTED' ? 'verbunden' : this.audible() ? 'bestaetigt-ohne-zustand' : 'verbindet';
+    if (this.lastError) return /gibt es in diesem Auto nicht/.test(this.lastError) ? 'nicht-verfuegbar' : 'fehler';
+    return this.wanted ? 'verbindet' : 'aus';
+  }
+
+  /** Grün in der Statuszeile? Nur bei bestätigtem Weg (oder bewusst aus). */
+  ok() { const st = this.status(); return st === 'aktiv' || st === 'verbunden' || st === 'bestaetigt-ohne-zustand' || st === 'aus' || st === 'pause'; }
+
+  /** Kurzer Text für die Statuszeile. */
+  short() {
+    const r = CarRoute.route(this.routeId), st = this.status(), duck = this.ducked ? ' · leiser (Telefon/PDC)' : '';
+    const pre = this.auto ? 'Automatisch · ' : '';
+    if (r.channel) {
+      const m = this.mixInfo && this.mixInfo[r.channel];
+      if (st === 'aktiv') return pre + r.label + ': aktiv, Stereo 48 kHz' + duck;
+      if (st === 'fehler') return pre + r.label + ': Fehler – ' + String(this.mixErr || (m && m.err) || '?').slice(0, 60);
+      return pre + 'Media wartet: keine CarPlay-/Android-Auto-Wiedergabe' + (this.media ? ' (Overlay: Audio-Modus wählen)' : '');
+    }
+    if (!this.needsAm()) return pre + r.label + ' (ohne Audiomanager)';
+    const words = { verbunden: 'verbunden', 'bestaetigt-ohne-zustand': 'verbunden (Auto meldet keinen Zustand)', verbindet: 'verbindet' + (this.connState ? ' (' + this.connState + ')' : ''),
+      pause: 'Pause (Lautstärkeknopf)', aus: this.state === 'aus bei Radio' ? 'aus bei Radio' : 'aus', fehler: 'Verbindung fehlgeschlagen', 'nicht-verfuegbar': 'Audioquelle nicht verfügbar' };
+    let s = pre + r.label + ': ' + (words[st] || st);
+    if (this.lastError && (st === 'fehler' || st === 'nicht-verfuegbar' || st === 'verbindet')) s += ' – ' + this.lastError;
+    return s + duck;
+  }
+
+  async _proxies() {
+    if (this.am) return true;
+    if (!this.signals || !this.signals.proxy) { this.proxyErr = 'kein SOME/IP'; return false; }
+    try {
+      this.am = await this.signals.proxy(AM, INSTANCE);
+      // erst nach diesem Abo nimmt die Schnittstelle Aufrufe an, wenn der Dienst beim Hochfahren später kommt
+      if (this.signals.on) {
+        VOL_EVENTS.forEach((n) => {
+          try { Promise.resolve(this.signals.on(this.am, n, () => { this.volEvents++; this._knobTick(); }, this.log)).catch(() => {}); } catch (e) { /* gibt es hier nicht */ }
+        });
+      }
+      if (this.signals.onAvailable) Promise.resolve(this.signals.onAvailable(this.am, () => {})).catch(() => {});
+      this.proxyErr = null;
+      return true;
+    } catch (e) {
+      this.proxyErr = 'Audiomanager nicht erreichbar: ' + (e && e.message || e);
+      return false;
+    }
+  }
+
+  async _call(p, method, params, ms) {
+    try {
+      const r = await this.signals.call(p, method, params || {}, ms || CALL_MS);
+      if (this.onDiagnosticList && method.indexOf('getListMain') === 0) this.onDiagnosticList(method, r);
+      this.unavail = 0;
+      return r;
+    } catch (e) {
+      // Verbindung zum Audiomanager bleibt tot (Dienst beim Hochfahren neu gestartet): neu aufbauen
+      if (/unavailable/i.test(String(e && e.message || e)) && ++this.unavail >= 5) {
+        this.unavail = 0;
+        this.log.warn('tomwrks: Audiomanager antwortet nicht – baue die Verbindung neu auf');
+        const x = this.am;
+        try { if (x && x.shutdown) Promise.resolve(x.shutdown()).catch(() => {}); } catch (x2) { /* egal */ }
+        this.am = null;
+      }
+      throw e;
+    }
+  }
+
+  async _connections() {
+    const r = await this._call(this.am, 'getListMainConnections', {});
+    return listOf(r, ['listMainConnections', 'listConnections']).map(function (c) {
+      return { id: c.mainConnectionID, source: c.sourceID, sink: c.sinkID, state: c.connectionState !== undefined ? csName(c.connectionState) : null };
+    });
+  }
+
+  _save() {
+    if (!this.file) return;
+    try {
+      if (this.conn) fs.writeFileSync(this.file, JSON.stringify({ mainConnectionID: this.conn.id, source: this.conn.source, sink: this.conn.sink, bootId: bootId() }));
+      else fs.unlinkSync(this.file);
+    } catch (e) { /* egal */ }
+  }
+
+  /** Eine im selben Boot liegengebliebene eigene Verbindung trennen (App wurde neu gestartet). */
+  async _cleanup() {
+    this.cleanupDone = true;
+    if (!this.file) return;
+    let saved = null;
+    try { saved = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch (e) { saved = null; }
+    if (!saved || saved.mainConnectionID == null) return;
+    if (saved.bootId && saved.bootId === bootId()) {
+      try {
+        await this._call(this.am, 'disconnect', { mainConnectionID: saved.mainConnectionID });
+        this.log.info('tomwrks: alte eigene AM-Verbindung ' + saved.mainConnectionID + ' getrennt');
+      } catch (e) { /* schon weg */ }
+    }
+    try { fs.unlinkSync(this.file); } catch (e) { /* egal */ }
+  }
+
+  async _step() {
+    if (this.stopped) return;
+    const now = Clock.now();
+    if ((this.duckOn || this.knobOn || this.auto || this.compStep) && this.conn && now - this.lastDuck >= DUCK_POLL_MS) this._pollDuck();
+    else if ((this.auto || this.media) && this.wanted && !this.conn && now - this.lastDuck >= MUSIC_POLL_MS) this._pollDuck();
+    else if (!this.wanted && this.ducked) { this.ducked = false; this.duckBy = null; }
+    if (this.busy) return;
+    if (this.orphans.length && now - this.sweepAt > RETRY_MS) {
+      this.sweepAt = now; this.busy = true;
+      try { if (await this._proxies()) await this._sweep(); } catch (e) { /* nächstes Mal */ } finally { this.busy = false; }
+    }
+    const skip = this.skipped();
+    const target = this.wanted && this.needsAm() && !this.knobHeld() && !skip ? this.routeId : null;
+    const rest = () => (this.knobHeld() ? 'Pause (Lautstärkeknopf)' : skip && this.wanted ? 'aus bei Radio' : null);
+    const r = target ? ROUTES[target] : null;
+    // nichts zu tun?
+    if (!target && !this.conn) {
+      if (!this.wanted) this.lastError = null;
+      if (skip) this.lastError = null;
+      this.state = rest() || (this.lastError ? 'Fehler' : 'aus');
+      return;
+    }
+    if (target && this.conn && this.conn.routeId === target && now - this.lastVerify < (this.connState === 'CS_CONNECTED' ? VERIFY_MS : CHECK_MS - 100)) return;
+    if (target && !this.conn && now < this.nextTry) return;
+    this.busy = true;
+    try {
+      if (!(await this._proxies())) { this.state = 'Fehler'; this.lastError = this.proxyErr; this.nextTry = now + RETRY_MS; return; }
+      if (!this.cleanupDone) await this._cleanup();
+      // falscher Weg oder nicht mehr gewünscht -> trennen
+      if (this.conn && (!target || this.conn.routeId !== target)) await this._disconnect();
+      if (!target) { this.state = rest() || 'aus'; return; }
+      if (this.conn) await this._verify();
+      else await this._connect(target, r);
+    } catch (e) {
+      this.lastError = String(e && e.message || e).slice(0, 80);
+      this.state = 'Fehler';
+      this.nextTry = Clock.now() + RETRY_MS;
+      // während einer Ansage lehnt das Auto jeden Versuch ab: dieselbe Meldung nur alle 15 s ins Log
+      if (this.lastError !== this.warned || now - this.warnedAt > 15000) { this.warned = this.lastError; this.warnedAt = now; this.log.warn('tomwrks: Audiomanager: ' + this.lastError); }
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async _connect(id, r) {
+    this.state = 'verbinde';
+    if (r.sourceName && r.source == null) {
+      const src = listOf(await this._call(this.am, 'getListMainSources', {}, 3000), ['listMainSources']);
+      const hit = src.filter(function (x) { return String(x.name || '') === r.sourceName; })[0];
+      if (!hit || hit.sourceID == null) throw new Error('Quelle ' + r.sourceName + ' gibt es in diesem Auto nicht');
+      r.source = hit.sourceID;
+      this.log.info('tomwrks: Quelle ' + r.sourceName + ' = ' + r.source);
+    }
+    // belegte Verbindungen derselben Quelle übernehmen
+    let list = [];
+    try { list = await this._connections(); } catch (e) { list = []; }
+    const same = list.filter(function (c) { return c.source === r.source; });
+    for (let i = 0; i < same.length; i++) {
+      if (same[i].sink === r.sink) {
+        // besteht schon (z. B. von einem früheren Lauf): übernehmen
+        this.conn = { id: same[i].id, routeId: id, source: r.source, sink: r.sink, at: Clock.now() - (same[i].state === 'CS_CONNECTING' ? 0 : AUDIBLE_AFTER_MS) };
+        this.connState = same[i].state;
+        this.state = 'verbunden'; this.lastError = null; this.lastVerify = Clock.now();
+        this._save(); this._changed();
+        this.log.info('tomwrks: AM-Verbindung ' + same[i].id + ' (' + r.source + ' -> ' + r.sink + ') übernommen');
+        return;
+      }
+      try { await this._call(this.am, 'disconnect', { mainConnectionID: same[i].id }); } catch (e) { /* egal */ }
+      this.log.info('tomwrks: fremde AM-Verbindung ' + same[i].id + ' der Quelle ' + r.source + ' getrennt');
+    }
+    const res = await this._call(this.am, 'connect', { sourceID: r.source, sinkID: r.sink });
+    if (!okReply(res)) {
+      throw new Error('connect ' + r.source + '->' + r.sink + ' abgelehnt: ' + errOf(res));
+    }
+    let cid = res && res.mainConnectionID;
+    // ID (bei E_ALREADY_EXISTS fehlt sie) und Zustand gleich aus der Liste – hörbar ist sie erst ab CS_CONNECTED
+    this.connState = null;
+    try {
+      const hit = (await this._connections()).filter(function (c) { return (cid != null && c.id === cid) || (c.source === r.source && c.sink === r.sink); })[0];
+      if (hit) { if (cid == null) cid = hit.id; this.connState = hit.state; }
+    } catch (e) { /* egal */ }
+    this.conn = { id: cid, routeId: id, source: r.source, sink: r.sink, at: Clock.now() };
+    this.state = 'verbunden'; this.lastError = null; this.lastVerify = Clock.now();
+    this._save(); this._changed();
+    this.log.info('tomwrks: AM verbunden ' + r.source + ' -> ' + r.sink + ' (' + r.label + '), mainConnectionID ' + cid + ', amError ' + errOf(res));
+  }
+
+  /**
+   * Verbindung verloren. War sie nie hörbar (Auto nimmt sie an und wirft sie gleich wieder weg, z. B. bei ausgeschaltetem
+   * Ton), wächst die Pause bis zum nächsten Versuch – sonst ginge das alle 4 Sekunden so weiter.
+   */
+  _lost() {
+    this.lost = this.connState === 'CS_CONNECTED' || this.wasOn === (this.conn && this.conn.id) ? 0 : this.lost + 1;
+    this.nextTry = this.lost > 1 ? Clock.now() + Math.min(LOST_MAX_MS, 2500 * Math.pow(2, this.lost - 2)) : 0;
+  }
+
+  async _verify() {
+    this.lastVerify = Clock.now();
+    let list;
+    try { list = await this._connections(); } catch (e) { return; } // Liste nicht lesbar: so lassen
+    const c = this.conn;
+    if (!c) return;                       // inzwischen schon als verloren erkannt (_pollDuck)
+    const hit = list.filter(function (x) { return (c.id != null && x.id === c.id) || (x.source === c.source && x.sink === c.sink); })[0];
+    if (!hit) {
+      this.log.warn('tomwrks: AM-Verbindung ' + c.id + ' ist weg – verbinde neu');
+      this._lost();
+      this.conn = null; this.connState = null; this.state = 'verbinde';
+      this._save(); this._changed();
+      return;
+    }
+    if (hit.state !== this.connState) this.log.info('tomwrks: AM-Verbindung ' + hit.id + ': ' + hit.state);
+    this.connState = hit.state;
+    this._changed();
+  }
+
+  async _disconnect() {
+    const c = this.conn;
+    if (!c) return;
+    this.conn = null; this.connState = null;
+    this._save(); this._changed();
+    if (c.id != null) {
+      try { await this._call(this.am, 'disconnect', { mainConnectionID: c.id }); } catch (e) {
+        // sonst bliebe sie im Auto offen: Musik leise, Knopf beim Motorsound – später erneut trennen
+        this.log.warn('tomwrks: AM disconnect: ' + e);
+        this.orphans.push(c.id);
+      }
+    }
+    this.log.info('tomwrks: AM getrennt ' + c.source + ' -> ' + c.sink);
+  }
+
+  /** Verbindungen trennen, deren Trennen fehlschlug. Vergebene Nummern prüfen: nur, wenn sie noch unsere Quelle hat. */
+  async _sweep() {
+    const ids = this.orphans.slice();
+    const list = await this._connections();
+    for (let i = 0; i < ids.length; i++) {
+      const x = list.filter((y) => y.id === ids[i])[0];
+      const ours = x && Object.keys(ROUTES).some((k) => ROUTES[k].source === x.source) && !(this.conn && this.conn.id === x.id);
+      if (ours) await this._call(this.am, 'disconnect', { mainConnectionID: x.id });   // wirft: bleibt in der Liste
+      this.orphans = this.orphans.filter((y) => y !== ids[i]);
+      if (ours) this.log.info('tomwrks: AM-Verbindung ' + x.id + ' nachträglich getrennt');
+    }
+  }
+
+  /**
+   * Quellen mit Klasse, Senken und Verbindungen des Audiomanagers ins Log (QR-Log), je App-Start einmal. Nur lesend; fehlende Aufrufe werden übergangen.
+   */
+  async _logCar(src) {
+    if (this.loggedCar) return;
+    this.loggedCar = true;
+    const put = (t) => AudioLink.logLong(this.log, t);
+    put('AM-Quellen ' + src.map((x) => x.sourceID + ' ' + x.name + (x.sourceClassID !== undefined ? ' K' + x.sourceClassID : '')).join(', '));
+    const each = async (m, key, what, params, fn) => {
+      try { const l = listOf(await this._call(this.am, m, params, 3000), [key]); put(what + ' ' + (l.map(fn).join(', ') || 'keine')); } catch (e) { put(what + ': ' + String(e && e.message || e).slice(0, 120)); }
+    };
+    await each('getListMainSinks', 'listMainSinks', 'AM-Senken', {}, (x) => x.sinkID + ' ' + (x.name || '') + (x.sinkClassID !== undefined ? ' K' + x.sinkClassID : '') + ' vol ' + x.volume);
+    await each('getListMainConnections', 'listConnections', 'AM-Verbindungen', {}, (c) => c.sourceID + '->' + c.sinkID + ' ' + csName(c.connectionState));
+    put('Lautstärke: Auto ' + this.volLast + ', Ausgleich ' + this.compStep + ' dB je Stufe, Abgleich ' + this.curveText() + ', Meldungen vom Auto ' + this.volEvents);
+  }
+
+  /** Zeilen für die Audio-Diagnose: Weg, Verbindung, Quellen und Senken des Audiomanagers. */
+  async diagLines() {
+    const r = CarRoute.route(this.routeId);
+    const out = ['--- Tonweg (Audiomanager) ---', 'Weg: ' + r.label + (r.source != null ? ' · Quelle ' + r.source + ' -> Senke ' + r.sink : '') +
+      (r.device ? ' · Kanal ' + r.device.replace(/^smartx:/, '') : '')];
+    out.push('Status: ' + this.short() + (this.conn ? ' · ID ' + this.conn.id : ''));
+    out.push('Lautstärkeknopf (Overlay-Weg): ' + (!this.knobOn ? 'regelt den Motorsound (wie im Auto vorgesehen)' : 'regelt die Musik – Motorsound macht beim Drehen Platz') +
+      (this.knobVol !== null ? ' · Senke 1: ' + this.knobVol : '') + (this.knobTurns ? ' · ' + this.knobTurns + 'x gedreht' : '') + (this.knobIgnored ? ' · ' + this.knobIgnored + ' Änderungen durchs Auto ignoriert' : '') + (this.knobErr ? ' · ' + this.knobErr : ''));
+    if (this.auto || this.media) out.push('Musik: ' + (!this.musicAt ? 'unbekannt' : this.music == null ? 'keine' : 'Quelle ' + this.music + (this.srcNames[this.music] ? ' ' + this.srcNames[this.music] : '')) + ' · gewählt: ' + ROUTES[this.pickId].label + (Clock.now() < this.mixBlock ? ' · Mischen gesperrt (Fehler)' : ''));
+    out.push('Ausgleich: ' + (!this.compStep ? 'aus (Motorsound folgt dem Knopf)' : this.compStep + ' dB je Stufe' + (this.compVol === null ? '' : ' · Auto ' + this.compVol + ' -> ' + (this.compDb() > 0 ? '+' : '') + this.compDb().toFixed(1) + ' dB · Abgleich ' + this.curveText())) + (this.volEvents ? ' · Auto meldet Änderungen' : ''));
+    out.push('Absenken: ' + (!this.duckOn ? 'aus' : this.ducked ? 'aktiv wegen ' + this.duckBy : 'bereit (Telefon, PDC, Gong – nicht bei Navigation)'));
+    if (!(await this._proxies())) { out.push(this.proxyErr); return out; }
+    const fmt = (a, idKey) => a.map(function (x) { return x[idKey] + ' ' + (x.name || ''); }).join(', ');
+    try {
+      const conns = await this._connections();
+      out.push('Verbindungen: ' + (conns.length ? conns.map(function (c) { return c.id + ': ' + c.source + '->' + c.sink + (c.state ? ' ' + c.state.replace('CS_', '') : ''); }).join(', ') : 'keine'));
+    } catch (e) { out.push('Verbindungen: ' + e); }
+    try {
+      const src = listOf(await this._call(this.am, 'getListMainSources', {}, 3000), ['listMainSources']);
+      out.push('Quellen: ' + (fmt(src, 'sourceID') || 'keine'));
+      await this._logCar(src);
+    } catch (e) { out.push('Quellen: ' + e); }
+    try {
+      const snk = listOf(await this._call(this.am, 'getListMainSinks', {}, 3000), ['listMainSinks']);
+      out.push('Senken: ' + (fmt(snk, 'sinkID') || 'keine'));
+    } catch (e) { out.push('Senken: ' + e); }
+    return out;
+  }
+}
+
+module.exports = CarRoute;
+module.exports.ROUTES = ROUTES;
+module.exports.DEFAULT_ROUTE = DEFAULT_ROUTE;
+module.exports.DEFAULT_MODE = DEFAULT_MODE;
+module.exports.MEDIA_ROUTE = MEDIA_ROUTE;
+module.exports.MODES = MODES;
+module.exports.COMP_REF = COMP_REF;
+module.exports.COMP_STABLE_MS = COMP_STABLE_MS;
+module.exports.MIX_CHANNELS = MIX_CHANNELS;
+module.exports.MIX_ON_MS = MIX_ON_MS;
+module.exports.MIX_OFF_MS = MIX_OFF_MS;
+module.exports.DUCK_POLL_MS = DUCK_POLL_MS;
+module.exports.KNOB_REST_MS = KNOB_REST_MS;
+module.exports.KNOB_SETTLE_MS = KNOB_SETTLE_MS;
+module.exports.AUDIBLE_AFTER_MS = AUDIBLE_AFTER_MS;

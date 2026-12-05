@@ -1,0 +1,26 @@
+# TomWrks Sound audio service, installed from the Store (tools/tomwrks-audiod/component.json).
+# Aufbau wie idrive7-renderd.service (kit/renderd/prebuilt) aus idrive7-apps.
+[Unit]
+Description=TomWrks Sound audio service (experimental)
+After=oapcontroller.service
+RequiresMountsFor=/var/opt
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+# Socket-Ordner /run/tomwrks-audiod (die App verbindet sich zu /run/tomwrks-audiod/audiod.sock)
+RuntimeDirectory=tomwrks-audiod
+RuntimeDirectoryMode=0755
+ExecStart=/bin/sh /var/opt/tomwrks-audiod/current/tomwrks-audiod.sh
+Restart=always
+RestartSec=3
+# Nicht vor der Bedienoberfläche: ohne Slice landet ein Dienst in system.slice, die etwa das dreifache Gewicht der
+# Oberfläche hat und das Hochfahren bremst (gemessen in robertnisipeanu/mgu-store #372). Vorrang gibt es nur, solange Ton
+# läuft: Echtzeit-Priorität, sonst Nice (beides setzt alsa_play.py).
+Slice=standard.slice
+# Echtzeit-Priorität für den Player (alsa_play.py setzt SCHED_RR selbst): erlauben, auch falls nicht als root
+LimitRTPRIO=10
+
+[Install]
+WantedBy=oapcontroller.service

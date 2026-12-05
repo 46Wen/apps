@@ -9,6 +9,7 @@ entrada de `component.json` dice dónde está su archivo; el Store calcula los s
 | `cluster-render/` | 0.8.19 | release `cluster-render@0.8.19` de robertnisipeanu/idrive-apps | `vendor/robertnisipeanu/native/cluster-render` | GPL-3.0 (cliente MPL-2.0) |
 | `waze-on-cluster/` | 0.14.23 (46Wen: 0.14.2301, sin el journal keeper) | release `waze-on-cluster@0.14.25` de robertnisipeanu/idrive-apps | `vendor/robertnisipeanu/native/waze-on-cluster` | GPL-3.0 |
 | `idrive7-renderd/` | 2.1.19 | `kit/renderd/prebuilt` de cauliflowermossgrape/idrive7-apps | `vendor/idrive7-apps/native/renderd` | MIT |
+| `tomwrks-audiod/` | 1.6.0 | `tools/tomwrks-audiod` de pnda420/sounds (JS y Python, sin binarios) | `vendor/tomwrks` | MIT |
 | `mgu-inputgate/` | 1.2.1 | `kit/renderd/inputgate/tool` de cauliflowermossgrape/idrive7-apps | `vendor/idrive7-apps/native/renderd/inputgate` | MIT |
 | `jap-ridetube-d/` | 0.5.9 (46Wen: 0.5.901, on demand) | release `catalog` de JustAnotherPU/ridetube | `vendor/ridetube/native/jap-ridetube-d`, `ytdec` | GPL-3.0 |
 | `mgu-render-id7-touch/` | 1.4.0 | release `catalog` de JustAnotherPU/ridetube | `vendor/ridetube/native/mgu-render-id7-touch` | GPL-3.0 |

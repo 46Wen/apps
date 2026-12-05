@@ -1,0 +1,650 @@
+{
+  "id": "tomwrks_sound",
+  "title": "TomWrks Sound",
+  "description": "Virtueller Motorsound abhängig von Drehzahl und Last: XTREME, Custom, Power Four, Supra, B58, Flat Four, Flat Six, Rally Five, Muscle V8, Track V10 und Grand V12. Ton über die Fahrzeuglautsprecher (Audiomanager + SmartX), startet mit dem Auto. Braucht das Tool TomWrks Sound Audio.",
+  "version": "1.6.0",
+  "vendor": "custom",
+  "loggingId": "TWSD",
+  "iconGlyph": "engine",
+  "mguHmi": [
+    "ID7"
+  ],
+  "autostart": true,
+  "vehicleDiagnostics": true,
+  "maxDiskUsage": 134217728,
+  "requires": {
+    "tomwrks-audiod": "1.6.0"
+  },
+  "diagnosticCandidates": {
+    "de.bmw.infotainment.vehicle.CDS": ["statusEngineTemperature"],
+    "de.bmw.infotainment.vehicle.CDS2": ["statusLongitudinalAccelerationMassCenter", "statusLateralAccelerationMassCenter"],
+    "de.bmw.infrastructure.VehicleCondition": ["VehicleCondition"]
+  },
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusActualValueTorque2": "s",
+      "statusFESVehicleDynamicSwitchHMI": "s",
+      "_optional": "Motormoment als Lastquelle und Fahrmodus (ohne: Gaspedal oder Drehzahlanstieg, Sound wie Comfort)"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s",
+      "_optional": "Gang für Anzeige und Schalteffekt (ohne: kein Gang, kein Schalteffekt)"
+    },
+    "de.bmw.powertrain.Powertrain": {
+      "WheelMomentDrive4": "s",
+      "_optional": "50-Hz-Antriebsdaten: Drehzahl-Feinauflösung, Pedal-Flag, Schaltvorgang (ohne: Drehzahl nur ~9 Hz, Schub aus dem Moment)"
+    },
+    "de.bmw.powertrain.AcceleratorPedal": {
+      "AngleAcceleratorPedal": "s",
+      "_optional": "Gaspedal als Lastquelle (Skalierung unbestätigt)"
+    },
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_instances": "1",
+      "_methods": [
+        "connect",
+        "disconnect",
+        "getListMainConnections",
+        "getListMainSources",
+        "getListMainSinks"
+      ],
+      "_broadcasts": [
+        "volumeChanged",
+        "mainVolumeChanged",
+        "sinkVolumeChanged"
+      ],
+      "_optional": "Ton auf den Fahrzeuglautsprechern (Audiomanager-Verbindung)"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "TomWrks Sound",
+      "barEqual": true,
+      "buttons": [
+        ["BTN_PROFILE", "Sound wechseln"],
+        ["BTN_MUTE", "Stumm / Ton an"],
+        ["BTN_TEST", "Testsound"],
+        ["BTN_DIAG", "Audio-Diagnose"],
+        ["BTN_SETTINGS", "Einstellungen"]
+      ]
+    },
+    {
+      "name": "SETTINGS",
+      "kind": "menu",
+      "title": "Settings",
+      "settings": true,
+      "items": [["button", "OPEN_LOGFAHRT", "Logfahrt & Vehicle Diagnostics"]]
+    },
+    {
+      "name": "LOGFAHRT",
+      "kind": "menu",
+      "title": "Logfahrt & Vehicle Diagnostics",
+      "items": [
+        ["button", "TRIP_ROW0", "Neue Logfahrt starten"],
+        ["button", "TRIP_ROW1"], ["button", "TRIP_ROW2"], ["button", "TRIP_ROW3"], ["button", "TRIP_ROW4"],
+        ["button", "TRIP_PREV", "Vorherige Seite"], ["button", "TRIP_NEXT", "Nächste Seite"],
+        ["button", "TRIP_BACK", "Zurück"]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "enabled",
+      "label": "Sound aktiv",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "profile",
+      "label": "Sound-Profil",
+      "type": "choice",
+      "default": "turbo4",
+      "aliases": {
+        "diesel4": "turbo4",
+        "turbo4s": "turbo4"
+      },
+      "options": [
+        ["xtreme", "XTREME (experimentell)"],
+        ["turbo4", "Power Four"],
+        ["supra", "Supra (Reihensechser)"],
+        ["b58", "B58 (BMW Reihensechser 3.0 Turbo)"],
+        ["b58x", "B58 Brutal (offen, Pfeifen, Backfire)"],
+        ["boxer", "Flat Four (Boxer)"],
+        ["boxer6", "Flat Six (Boxer)"],
+        ["turbo5", "Rally Five (Fünfzylinder)"],
+        ["v8", "Muscle V8"],
+        ["v8x", "V8 Brutal (offen, Backfire)"],
+        ["v10", "Track V10"],
+        ["v12", "Grand V12"],
+        ["custom", "Custom (selbst einstellen)"],
+        ["cinema", "Cinema (Elektro, Filmmusik)"],
+        ["ship", "Raumschiff (Elektro)"],
+        ["jet", "Düsenjet"],
+        ["arcade", "8-Bit"],
+        ["orgel", "Orgel"],
+        ["furz", "Furzmobil"],
+        ["kater", "Kater"],
+        ["wankel", "Wankel"],
+        ["traktor", "Traktor"]
+      ]
+    },
+    {
+      "key": "route",
+      "label": "Audio-Modus",
+      "type": "choice",
+      "default": "media",
+      "reset": 160,
+      "aliases": {
+        "overlay": "overlayOnly",
+        "overlayMain": "auto",
+        "carlifeMain": "auto",
+        "carplay": "auto",
+        "alsa": "auto",
+        "direct": "auto",
+        "carlife": "auto",
+        "carlifeNav": "auto"
+      },
+      "options": [
+        ["media", "Media: Stereo in der CarPlay-/Android-Auto-Musik (Standard)"],
+        ["overlayOnly", "Overlay: mono, Mitten-Lautsprecher, Auto senkt Musik ab"],
+        ["auto", "Automatisch: Media, wenn Musik läuft, sonst Overlay"],
+        ["activeSound", "Active-Sound-Kanal (experimentell, im G26 nicht vorhanden)"]
+      ]
+    },
+    {
+      "key": "volume",
+      "label": "Lautstärke",
+      "type": "choice",
+      "default": 80,
+      "options": [
+        [0, "0 %"],
+        [5, "5 %"],
+        [10, "10 %"],
+        [15, "15 %"],
+        [20, "20 %"],
+        [25, "25 %"],
+        [30, "30 %"],
+        [35, "35 %"],
+        [40, "40 %"],
+        [45, "45 %"],
+        [50, "50 %"],
+        [55, "55 %"],
+        [60, "60 %"],
+        [65, "65 %"],
+        [70, "70 %"],
+        [75, "75 %"],
+        [80, "80 %"],
+        [85, "85 %"],
+        [90, "90 %"],
+        [95, "95 %"],
+        [100, "100 %"]
+      ]
+    },
+    {
+      "key": "loud",
+      "label": "Maximale Lautstärke",
+      "type": "choice",
+      "default": 1,
+      "options": [
+        [0, "Normal"],
+        [1, "Laut"],
+        [2, "Sehr laut"],
+        [3, "Extrem (verzerrt)"]
+      ]
+    },
+    {
+      "key": "bass",
+      "label": "Bass",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        [-1, "Weniger"],
+        [0, "Normal"],
+        [1, "Mehr"],
+        [2, "Viel"],
+        [3, "Extrem"]
+      ]
+    },
+    {
+      "key": "protect",
+      "label": "Boxenschutz (gegen Krachen bei Vollgas)",
+      "type": "choice",
+      "default": 1,
+      "options": [
+        [0, "Aus (auf eigene Gefahr)"],
+        [1, "Normal"],
+        [2, "Stark"]
+      ]
+    },
+    {
+      "key": "notchHz",
+      "label": "Klapperfrequenz (Kerbfilter)",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        [0, "Aus"],
+        [63, "63 Hz"],
+        [80, "80 Hz"],
+        [100, "100 Hz"],
+        [125, "125 Hz"],
+        [160, "160 Hz"],
+        [200, "200 Hz"],
+        [250, "250 Hz"],
+        [315, "315 Hz"],
+        [400, "400 Hz"]
+      ],
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "turboOn",
+      "label": "Turbo-Sound (B58, B58 Brutal, XTREME, Custom)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "popsOn",
+      "label": "Pops and Bangs (B58, Brutal, XTREME, Custom)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "dsgOn",
+      "label": "DSG-Furz beim Hochschalten",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "shiftEffect",
+      "label": "Kurze Unterbrechung beim Hochschalten",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "startSound",
+      "label": "Startsound beim Motorstart",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "muteParked",
+      "label": "Im Stand stumm",
+      "type": "bool",
+      "default": false,
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "duck",
+      "label": "Bei Telefon/Ansagen leiser",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "knobComp",
+      "label": "Motorsound und Auto-Lautstärke",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        [0, "Folgt dem Lautstärkeknopf des Autos"],
+        [0.3, "Folgt ein wenig (Ausgleich 0,3 dB je Stufe)"],
+        [0.6, "Folgt halb (0,6 dB je Stufe)"],
+        [1, "Gleich laut (1 dB je Stufe)"],
+        [1.3, "Gleich laut, stärker (1,3 dB)"],
+        [1.6, "Gleich laut, sehr stark (1,6 dB)"]
+      ],
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "knobMusic",
+      "label": "Lautstärkeknopf regelt die Musik (Overlay-Mix)",
+      "type": "bool",
+      "default": true,
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "radio",
+      "label": "Motorsound bei Radio, Bluetooth und USB",
+      "type": "bool",
+      "default": true,
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "followMode",
+      "label": "Sound folgt dem Fahrmodus (Eco dezent, Sport aggressiv)",
+      "type": "bool",
+      "default": true,
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "speedVol",
+      "label": "Lauter bei hohem Tempo",
+      "type": "choice",
+      "default": 4,
+      "options": [
+        [0, "Aus"],
+        [2, "Leicht (+2 dB)"],
+        [4, "Mittel (+4 dB)"],
+        [6, "Stark (+6 dB)"]
+      ],
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "bmwVolume",
+      "label": "BMW-Lautstärkeanzeige beim Drehen zeigen",
+      "type": "bool",
+      "default": true,
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "ctrlPage",
+      "label": "iDrive-Controller bedient die Seite",
+      "type": "bool",
+      "default": true,
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "narrow",
+      "label": "Schmale Ansicht (Platz für das Seitenfenster)",
+      "type": "bool",
+      "default": false,
+      "group": "Auto und Musik"
+    },
+    {
+      "key": "maxTorque",
+      "label": "Max. Drehmoment",
+      "type": "choice",
+      "default": 400,
+      "options": [
+        [250, "250 Nm"],
+        [300, "300 Nm (420i)"],
+        [350, "350 Nm"],
+        [400, "400 Nm (220d)"],
+        [450, "450 Nm"],
+        [500, "500 Nm"],
+        [700, "700 Nm"]
+      ],
+      "group": "Motor anpassen"
+    },
+    {
+      "key": "carIdle",
+      "label": "Leerlaufdrehzahl",
+      "type": "choice",
+      "default": 800,
+      "options": [
+        [650, "650"],
+        [700, "700 (420i)"],
+        [750, "750"],
+        [800, "800"],
+        [850, "850"],
+        [900, "900"]
+      ],
+      "group": "Motor anpassen"
+    },
+    {
+      "key": "carRedline",
+      "label": "Abregeldrehzahl",
+      "type": "choice",
+      "default": 4800,
+      "options": [
+        [4200, "4200"],
+        [4500, "4500"],
+        [4800, "4800 (Diesel)"],
+        [5200, "5200"],
+        [6000, "6000"],
+        [6500, "6500 (420i)"],
+        [7000, "7000"]
+      ],
+      "group": "Motor anpassen"
+    },
+    {
+      "key": "predictMs",
+      "label": "Verzögerung ausgleichen (Vorhersage)",
+      "type": "choice",
+      "default": 120,
+      "options": [
+        [0, "Aus"],
+        [50, "50 ms"],
+        [80, "80 ms"],
+        [100, "100 ms"],
+        [120, "120 ms"],
+        [150, "150 ms"],
+        [200, "200 ms"],
+        [250, "250 ms"],
+        [300, "300 ms"]
+      ],
+      "group": "Experten"
+    },
+    {
+      "key": "loadSource",
+      "label": "Lastquelle",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        ["auto", "Automatisch"],
+        ["torque", "Motormoment"],
+        ["pedal", "Gaspedal"],
+        ["rpm", "Drehzahlanstieg"]
+      ],
+      "group": "Experten"
+    },
+    {
+      "key": "knobCal",
+      "label": "Lautstärke abgleichen (im Stand, Musik an)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        ["off", "Aus"],
+        ["on", "An (mit +/- auf der Sound-Seite)"],
+        ["reset", "Abgleich zurücksetzen"]
+      ],
+      "group": "Experten"
+    },
+    {
+      "key": "resoTest",
+      "label": "Resonanz-Suche (Klappern finden, 24 s)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        ["off", "Aus"],
+        ["on", "Jetzt starten"]
+      ],
+      "group": "Experten"
+    },
+    {
+      "key": "cuCyl",
+      "label": "Zylinder",
+      "type": "choice",
+      "default": 6,
+      "options": [
+        [4, "4 Zylinder"],
+        [5, "5 Zylinder"],
+        [6, "6 Zylinder"],
+        [8, "8 Zylinder"],
+        [10, "10 Zylinder"],
+        [12, "12 Zylinder"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuDisp",
+      "label": "Hubraum",
+      "type": "choice",
+      "default": 3,
+      "options": [
+        [1.5, "1,5 l"],
+        [2, "2 l"],
+        [3, "3 l"],
+        [4, "4 l"],
+        [5, "5 l"],
+        [6.2, "6,2 l"],
+        [7.5, "7,5 l"],
+        [9, "9 l"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuMaxRpm",
+      "label": "Drehzahl",
+      "type": "choice",
+      "default": 6500,
+      "options": [
+        [4500, "4500"],
+        [5500, "5500"],
+        [6500, "6500"],
+        [7500, "7500"],
+        [8500, "8500"],
+        [9500, "9500"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuBoomDb",
+      "label": "Bass",
+      "type": "choice",
+      "default": 8,
+      "options": [
+        [0, "+0 dB"],
+        [4, "+4 dB"],
+        [8, "+8 dB"],
+        [12, "+12 dB"],
+        [16, "+16 dB"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuBoomHz",
+      "label": "Basslage",
+      "type": "choice",
+      "default": 66,
+      "options": [
+        [40, "40 Hz"],
+        [50, "50 Hz"],
+        [66, "66 Hz"],
+        [80, "80 Hz"],
+        [100, "100 Hz"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuDrive",
+      "label": "Härte",
+      "type": "choice",
+      "default": 2,
+      "options": [
+        [1, "1"],
+        [1.5, "1,5"],
+        [2, "2"],
+        [2.5, "2,5"],
+        [3, "3"],
+        [4, "4"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuRasp",
+      "label": "Rauheit",
+      "type": "choice",
+      "default": 30,
+      "options": [
+        [0, "0 %"],
+        [15, "15 %"],
+        [30, "30 %"],
+        [50, "50 %"],
+        [80, "80 %"],
+        [100, "100 %"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuBark",
+      "label": "Bellen",
+      "type": "choice",
+      "default": 100,
+      "options": [
+        [0, "0 %"],
+        [50, "50 %"],
+        [100, "100 %"],
+        [130, "130 %"],
+        [160, "160 %"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuOpen",
+      "label": "Auspuff",
+      "type": "choice",
+      "default": 70,
+      "options": [
+        [0, "0 %"],
+        [25, "25 %"],
+        [50, "50 %"],
+        [70, "70 %"],
+        [100, "100 %"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuTurbo",
+      "label": "Turbo",
+      "type": "choice",
+      "default": 50,
+      "options": [
+        [0, "0 %"],
+        [50, "50 %"],
+        [100, "100 %"],
+        [130, "130 %"],
+        [160, "160 %"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuWhistle",
+      "label": "Turbo-Ton",
+      "type": "choice",
+      "default": 2600,
+      "options": [
+        [1500, "1500 Hz"],
+        [2000, "2000 Hz"],
+        [2600, "2600 Hz"],
+        [3200, "3200 Hz"],
+        [4000, "4000 Hz"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuBackfire",
+      "label": "Pops",
+      "type": "choice",
+      "default": 50,
+      "options": [
+        [0, "0 %"],
+        [50, "50 %"],
+        [100, "100 %"],
+        [130, "130 %"],
+        [160, "160 %"]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "cuRattle",
+      "label": "Scheppern",
+      "type": "choice",
+      "default": 50,
+      "options": [
+        [0, "0 %"],
+        [50, "50 %"],
+        [100, "100 %"],
+        [130, "130 %"],
+        [150, "150 %"]
+      ],
+      "hidden": true
+    }
+  ]
+}
