@@ -11,6 +11,10 @@ Newest first. Dates are when the build was pushed.
   the windows notice says «Atención, ventanilla abierta.» Nine notices. The recordings are made by the new **Voces**
   workflow (`.github/workflows/voces.yml`: edge-tts and ffmpeg on GitHub, when `frases.json` changes), which pushes
   the new `ventanillas.m4a` and copiloto-voz-voces' version.
+- **Three read-only developer tools** (nothing written to the car, not started with it): **Car Explorer** 0.2.10
+  (arefahmad: which head-unit services sit behind a feature, written to `explorer-report.txt`), **File Explorer** 0.1.0
+  (kokaonee: browse the unit's folders and read logs, as QR codes for the phone) and **Diagnostics** 0.2.2
+  (WoodyCode23: which control units answer, their fault codes, 12 V battery, tyres, live values, service records).
 ## Dec 6 2026
 
 - **M Cluster 0.4.0: the M layout of eroobeeroo's Cluster Layouts, made instant.** M Cluster is now built from Cluster

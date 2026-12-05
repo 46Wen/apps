@@ -448,6 +448,70 @@
         "mgu-deploy": "0.7.0"
       },
       "uninstallable": true
+    },
+    {
+      "id": "aref_explorer",
+      "kind": "app",
+      "path": "vendor/arefahmad/apps/aref_explorer",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/arefahmad/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/arefahmad/oap-sdk",
+        "output": "vendor/arefahmad/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/arefahmad/kit",
+          "vendor/arefahmad/oap-sdk",
+          "vendor/arefahmad/LICENSE"
+        ]
+      }
+    },
+    {
+      "id": "file_explorer",
+      "kind": "app",
+      "path": "vendor/kokaonee/apps/file_explorer",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/kokaonee/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/kokaonee/oap-sdk",
+        "output": "vendor/kokaonee/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/kokaonee/kit",
+          "vendor/kokaonee/oap-sdk",
+          "vendor/kokaonee/LICENSE"
+        ]
+      }
+    },
+    {
+      "id": "woodr_diag",
+      "kind": "app",
+      "path": "vendor/woody/apps/woodr_diag",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/woody/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/woody/oap-sdk",
+        "output": "vendor/woody/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/woody/kit",
+          "vendor/woody/oap-sdk",
+          "vendor/woody/LICENSE",
+          "vendor/woody/NOTICE.md"
+        ]
+      }
     }
   ]
 }

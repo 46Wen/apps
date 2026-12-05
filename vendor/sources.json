@@ -95,7 +95,8 @@
       "commit": "9b3646c7ae9929a1cfb481464d669e64ed9de9cc",
       "apps": [
         "aref_ambient",
-        "aref_apps"
+        "aref_apps",
+        "aref_explorer"
       ],
       "copy": {
         "kit": "kit",
@@ -137,6 +138,45 @@
         "NOTICE.md": "NOTICE.md"
       },
       "note": "M Cluster (apps/m_cluster) is 46Wen's own app made from Cluster Layouts 0.31.1's M layout and engine: not synced; only the kit is"
+    },
+    {
+      "dir": "kokaonee",
+      "repo": "kokaonee/MGU-Apps",
+      "commit": "25e27fd37e2ad2b9cac7c0d84109fec8713d995a",
+      "apps": [
+        "file_explorer"
+      ],
+      "copy": {
+        "kit/runtime": "kit/runtime",
+        "kit/platform": "kit/platform",
+        "kit/tools/build.py": "kit/tools/build.py",
+        "kit/tools/pack_data.py": "kit/tools/pack_data.py",
+        "kit/tools/localize.py": "kit/tools/localize.py",
+        "kit/tools/locale-revisions.json": "kit/tools/locale-revisions.json",
+        "kit/tools/oapgen": "kit/tools/oapgen",
+        "kit/tools/make_icon.js": "kit/tools/make_icon.js",
+        "LICENSE": "LICENSE"
+      }
+    },
+    {
+      "dir": "woody",
+      "repo": "WoodyCode23/woody-apps",
+      "commit": "eb70bc1ddef6205ee665d4599f197581bdd75a68",
+      "apps": [
+        "woodr_diag"
+      ],
+      "copy": {
+        "kit/runtime": "kit/runtime",
+        "kit/platform": "kit/platform",
+        "kit/tools/build.py": "kit/tools/build.py",
+        "kit/tools/pack_data.py": "kit/tools/pack_data.py",
+        "kit/tools/localize.py": "kit/tools/localize.py",
+        "kit/tools/locale-revisions.json": "kit/tools/locale-revisions.json",
+        "kit/tools/oapgen": "kit/tools/oapgen",
+        "kit/tools/make_icon.js": "kit/tools/make_icon.js",
+        "LICENSE": "LICENSE",
+        "NOTICE.md": "NOTICE.md"
+      }
     }
   ],
   "tools": [
