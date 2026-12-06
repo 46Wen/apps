@@ -63,11 +63,18 @@ mgu.run({
                 return orig.apply(null, arguments);
             };
         });
-        // one voice: Spanish, Elvira (the folders looked up once, not at every phrase or redraw)
+        // Spanish, in the voice of Settings > Voz (Siri 2 by default, or Elvira); the folders looked up again only when
+        // the setting changes, not at every phrase or redraw
         const lang = () => 'es';
-        const voice = () => V.DEFAULT.es;
-        const voiceDirs = V.dirsFor(V.root(path.join(__dirname, 'voces')), 'es', V.DEFAULT.es);
-        const speaker = new Speaker({ signals: bg.signals, log, dataDir: bg.dataDir, dirs: voiceDirs, overMusic: () => settings.get('overMusic') !== false });
+        const voice = () => (V.VOICES_ES.some((v) => v[0] === settings.get('voz')) ? settings.get('voz') : V.DEFAULT.es);
+        let voiceDirs = V.dirsFor(V.root(path.join(__dirname, 'voces')), 'es', voice());
+        const speaker = new Speaker({ signals: bg.signals, log, dataDir: bg.dataDir, dirs: () => voiceDirs, overMusic: () => settings.get('overMusic') !== false });
+        settings.onChange((key) => {
+            if (key !== 'voz') return;
+            voiceDirs = V.dirsFor(V.root(path.join(__dirname, 'voces')), 'es', voice());
+            speaker._files = null;   // the phrases looked for again, in the new voice first
+            log.info('voice: ' + V.voiceName(voice()));
+        });
         // the checklist: each signal the app uses, when it last came and what it said (or the error subscribing)
         const SIGNALS = [['estado', 'Estado del coche'], ['rpm', 'Revoluciones'], ['aceite', 'Temperatura del aceite'], ['combustible', 'Combustible y autonomía'],
             ['exterior', 'Temperatura exterior'], ['llamadas', 'Llamadas'], ['checkcontrol', 'Avisos de BMW (Check Control)'], ['mantenimiento', 'Mantenimiento (CBS)'],

@@ -1,7 +1,7 @@
 {
  "id": "copiloto-voz-voces",
  "kind": "tool",
- "version": "1.1.2",
+ "version": "1.1.3",
  "title": "Copiloto de voz: voces",
  "description": "La voz de Copiloto de voz (español, Elvira) en /var/opt, donde el reproductor de BMW puede abrirla, y la pausa de RideTube mientras habla",
  "mguHmi": [
@@ -11,7 +11,7 @@
  "requires": {
   "mgu-deploy": "0.4.0"
  },
- "voicesHash": "10d292d376bd1c46",
+ "voicesHash": "0d7f203648cd5fcd",
  "files": [
   {
    "path": "es/es-ES-ElviraNeural/combustible.m4a",
@@ -47,6 +47,42 @@
   },
   {
    "path": "es/es-ES-ElviraNeural/ventanillas.m4a",
+   "mode": "0644"
+  },
+  {
+   "path": "es/es-ES-Siri2/combustible.m4a",
+   "mode": "0644"
+  },
+  {
+   "path": "es/es-ES-Siri2/descanso.m4a",
+   "mode": "0644"
+  },
+  {
+   "path": "es/es-ES-Siri2/fin_viaje.m4a",
+   "mode": "0644"
+  },
+  {
+   "path": "es/es-ES-Siri2/hielo.m4a",
+   "mode": "0644"
+  },
+  {
+   "path": "es/es-ES-Siri2/mantenimiento.m4a",
+   "mode": "0644"
+  },
+  {
+   "path": "es/es-ES-Siri2/motor_caliente.m4a",
+   "mode": "0644"
+  },
+  {
+   "path": "es/es-ES-Siri2/motor_frio.m4a",
+   "mode": "0644"
+  },
+  {
+   "path": "es/es-ES-Siri2/neumaticos.m4a",
+   "mode": "0644"
+  },
+  {
+   "path": "es/es-ES-Siri2/ventanillas.m4a",
    "mode": "0644"
   }
  ],

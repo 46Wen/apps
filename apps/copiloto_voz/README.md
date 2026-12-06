@@ -23,6 +23,8 @@ salvo el de combustible y el de neumáticos.
 
 Desde la 0.10.0 no hay bienvenida al arrancar (ni buenos días / tardes / noches).
 
+**Voz** (Ajustes): **Siri 2** por defecto desde la 0.11.0, la misma voz con la que lee el iPhone, grabada en el iPhone con Atajos («Crear audio hablado a partir de texto», voz 2); o **Elvira**, la de antes.
+
 Cada aviso se activa o desactiva en **Ajustes**, donde también se elige la autonomía del aviso de combustible.
 
 Solo lee del coche. Lo único que hace es reproducir sonido. No necesita

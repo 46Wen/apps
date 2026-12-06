@@ -2,6 +2,13 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 6 2026 (3)
+
+- **Copiloto de voz 0.11.0: Siri 2's voice.** The nine phrases recorded on the owner's iPhone with Shortcuts (Make
+  Spoken Audio from Text, voice 2), the voice the phone reads with; levelled to Elvira's loudness (-21 LUFS) and kept
+  as `es/es-ES-Siri2/*.m4a` in copiloto-voz-voces 1.1.3 (18 files with Elvira's). Settings > Voz: Siri 2 (default) or
+  Elvira; a missing Siri 2 phrase is said in Elvira.
+
 ## Dec 6 2026 (2)
 
 - **Cluster Themes and Ambient config removed** from this source (M Cluster replaces Cluster Themes; Cabin Light stays

@@ -304,7 +304,8 @@ ok(count(r, 'mantenimiento') === 0, 'a notice off in the settings is not said');
     fs.writeFileSync(path.join(vroot, 'es/es-ES-ElviraNeural/fin_viaje.mp3'), 'x');
     const vd = V.dirsFor(vroot, 'es', 'es-ES-AlvaroNeural').map((d) => path.relative(vroot, d));
     ok(vd.join('|') === 'es/es-ES-AlvaroNeural|es/es-ES-ElviraNeural|', 'voice dirs, got ' + vd.join('|'));
-    ok(V.dirsFor(vroot, 'xx', null)[0] === path.join(vroot, 'es', 'es-ES-ElviraNeural'), 'unknown language -> Spanish, Elvira');
+    ok(V.dirsFor(vroot, 'xx', null)[0] === path.join(vroot, 'es', 'es-ES-Siri2'), 'unknown language -> Spanish, Siri 2');
+    ok(V.voiceName('es-ES-Siri2') === 'Siri 2' && V.voiceName('es-ES-ElviraNeural') === 'Elvira', 'voice names');
     ok(V.voiceName('zh-CN-XiaoxiaoNeural') === 'Xiaoxiao', 'voice name');
     const sp2 = new Speaker({ signals, log, dataDir: dir, dirs: () => V.dirsFor(vroot, 'es', 'es-ES-AlvaroNeural') });
     ok(/AlvaroNeural.hielo\.mp3$/.test(sp2.file('hielo')) && /ElviraNeural.fin_viaje\.mp3$/.test(sp2.file('fin_viaje')) && !sp2.file('bateria'), 'speaker looks in the chosen voice, then the others');
@@ -313,7 +314,7 @@ ok(count(r, 'mantenimiento') === 0, 'a notice off in the settings is not said');
     ok(Object.keys(fr.frases).length === 9 && Object.keys(fr.frases).every((k) => fr.frases[k].es && fs.existsSync(path.join(VOC, 'es', 'es-ES-ElviraNeural', k + '.m4a'))), 'frases.json: 9 Spanish phrases, each recorded with Elvira');
     const comp = JSON.parse(fs.readFileSync(path.join(VOC, 'component.json'), 'utf8'));
     const appj = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
-    ok(comp.files.length === 9 && appj.requires['copiloto-voz-voces'] === comp.version && !appj.settings.some((x) => /^voz_|^idioma$|bateria/.test(x.key)), 'the voices tool: 9 files, the version the app asks for; no language, voice or battery settings')
+    ok(comp.files.length === 18 && Object.keys(fr.frases).every((k) => fs.existsSync(path.join(VOC, 'es', 'es-ES-Siri2', k + '.m4a'))) && appj.requires['copiloto-voz-voces'] === comp.version && appj.settings.filter((x) => x.key === 'voz')[0].default === 'es-ES-Siri2' && !appj.settings.some((x) => /^voz_|^idioma$|bateria/.test(x.key)), 'the voices tool: 9 phrases in Siri 2 and in Elvira, the version the app asks for; Voz setting, Siri 2 by default');
 
     // demo.js: a simulated trip gives the 10 notices; through the real queue they are said in the order of priority
     const { Demo } = require(path.join(APP, 'demo'));

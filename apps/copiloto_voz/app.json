@@ -2,11 +2,11 @@
   "id": "copiloto_voz",
   "title": "Copiloto de voz",
   "description": "Su copiloto con voz (español, voz Elvira): fin del viaje, combustible bajo, neumáticos, hielo, motor frío y caliente, mantenimiento, ventanillas y pausas, por prioridad y sin hablar durante las llamadas. Con demo, diagnóstico y registro.",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "vendor": "custom",
   "autostart": true,
   "requires": {
-    "copiloto-voz-voces": "1.1.2"
+    "copiloto-voz-voces": "1.1.3"
   },
   "loggingId": "OAV1",
   "iconGlyph": "VOZ",
@@ -105,6 +105,22 @@
     }
   ],
   "settings": [
+    {
+      "key": "voz",
+      "label": "Voz",
+      "type": "choice",
+      "default": "es-ES-Siri2",
+      "options": [
+        [
+          "es-ES-Siri2",
+          "Siri 2 (la del iPhone)"
+        ],
+        [
+          "es-ES-ElviraNeural",
+          "Elvira"
+        ]
+      ]
+    },
     {
       "key": "overMusic",
       "label": "Hablar encima de la música, sin pausarla",

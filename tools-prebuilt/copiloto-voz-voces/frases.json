@@ -1,5 +1,5 @@
 {
-  "_comment": "Copiloto de voz: el texto de cada aviso y la voz con la que se graba (scripts/generar_voces.py). Las claves de 'frases' son los nombres de archivo: no cambiarlas.",
+  "_comment": "Copiloto de voz: el texto de cada aviso y la voz con la que se graba (scripts/generar_voces.py). Las claves de 'frases' son los nombres de archivo: no cambiarlas. La voz Siri 2 (es/es-ES-Siri2) no se genera aquí: se grabó en el iPhone (Atajos, «Crear audio hablado», voz 2) con los textos del propio usuario; para cambiar una frase en Siri 2, grabarla otra vez y dejarla en es/es-ES-Siri2/<clave>.m4a.",
   "idiomas": {
     "es": {
       "nombre": "Español",
