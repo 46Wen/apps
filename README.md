@@ -7,7 +7,6 @@
 | App | Para qué sirve | De dónde viene | Licencia |
 |---|---|---|---|
 | **M Cluster** (`m_cluster`) | El cuadro M (el de un M8) en Sport y Sport+, al instante; el de BMW en los demás modos. Dibujado por la GPU del propio cuadro | [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) (layout M de Cluster Layouts) + cambios propios | PolyForm Noncommercial |
-| **Fuel Link** (`fuel_link`) | Combustible y autonomía en el móvil por la tailnet; sin icono ni pantalla, funciona en segundo plano | propia | MIT |
 | **Copiloto de voz** (`copiloto_voz`) | Su BMW le habla, por prioridad y nunca durante una llamada: fin del viaje, combustible bajo, neumáticos, hielo, motor frío y caliente, mantenimiento, ventanillas y pausas, con la voz Elvira. [Cómo funciona](apps/copiloto_voz/README.md) | propia | MIT |
 | **Redline** (`redline`) | Cuentarrevoluciones a pantalla completa con luces de cambio, marcha y puntuación de cambios. Sin la parte de HUD | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | MIT |
 | **Drag Timer** (`draggy`) | 0-100, ¼ de milla, 100-200, mejores tiempos | cauliflowermossgrape/idrive7-apps | MIT |
@@ -33,7 +32,7 @@ El Store compila cada app en el coche desde este repositorio; el SDK de BMW no e
 
 ## Estructura
 
-- `apps/`, `kit/`, `shared/`: las apps propias (Copiloto de voz, Fuel Link, Waze Cards), con el kit de bimmer-lab.
+- `apps/`, `kit/`, `shared/`: las apps propias (Copiloto de voz, Waze Cards), con el kit de bimmer-lab.
 - `vendor/<origen>/`: cada app traída con el kit de su propio repositorio, para que se compile igual que en el original. `vendor/README.md` dice de qué commit viene cada una y qué se ha cambiado.
 - `tools-prebuilt/<id>/`: los componentes nativos, como carpetas de herramienta del Store (`component.json` y sus archivos).
 - `mgu-repo.json`: la lista para el Store. Cada app de `vendor/` lleva en `build.shared` solo lo que su compilación lee, así el coche descarga lo mínimo.

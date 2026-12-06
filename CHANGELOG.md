@@ -2,6 +2,11 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 6 2026 (4)
+
+- **Fuel Link and Remote Start Diagnostics removed** from this source (`apps/fuel_link`, `vendor/namelsmissing-beta`).
+  Uninstall them in the Store if installed.
+
 ## Dec 6 2026 (3)
 
 - **Copiloto de voz 0.11.0: Siri 2's voice.** The nine phrases recorded on the owner's iPhone with Shortcuts (Make

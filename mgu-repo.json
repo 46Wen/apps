@@ -25,30 +25,6 @@
       }
     },
     {
-      "id": "fuel_link",
-      "kind": "app",
-      "path": "apps/fuel_link",
-      "mguHmi": [
-        "ID7"
-      ],
-      "build": {
-        "python": "kit/tools/build.py",
-        "args": [
-          "{id}"
-        ],
-        "sdk": "oap-sdk",
-        "output": "dist/{id}@{version}.tgz",
-        "shared": [
-          "kit/tools",
-          "kit/runtime",
-          "kit/platform",
-          "kit/localization",
-          "kit/LICENSE",
-          "oap-sdk"
-        ]
-      }
-    },
-    {
       "id": "copiloto_voz",
       "kind": "app",
       "path": "apps/copiloto_voz",
@@ -305,28 +281,6 @@
         "ID7",
         "ID8"
       ]
-    },
-    {
-      "id": "remote_start_diagnostics",
-      "kind": "app",
-      "path": "vendor/namelsmissing-beta/apps/remote_start_diagnostics",
-      "mguHmi": [
-        "ID7"
-      ],
-      "build": {
-        "python": "vendor/namelsmissing-beta/kit/tools/build.py",
-        "args": [
-          "{id}"
-        ],
-        "sdk": "vendor/namelsmissing-beta/oap-sdk",
-        "output": "vendor/namelsmissing-beta/dist/{id}@{version}.tgz",
-        "shared": [
-          "vendor/namelsmissing-beta/kit",
-          "vendor/namelsmissing-beta/oap-sdk",
-          "vendor/namelsmissing-beta/LICENSE",
-          "vendor/namelsmissing-beta/THIRD_PARTY_NOTICES.md"
-        ]
-      }
     },
     {
       "id": "aref_ambient",
