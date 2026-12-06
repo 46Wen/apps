@@ -1,0 +1,65 @@
+{
+  "id": "app-names",
+  "kind": "tool",
+  "version": "1.0.0",
+  "license": "MIT",
+  "title": "App Manager: app names",
+  "description": "Gives App Manager the Store apps' names (root reads each installed app's package.json; an app can't), so it shows them by name and can close them. Runs when an app is installed or removed and every 10 min, for a moment.",
+  "author": "46Wen",
+  "requires": {
+    "mgu-deploy": "0.4.0"
+  },
+  "uninstallable": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "files": [
+    {
+      "path": "app-names.js",
+      "mode": "0644",
+      "sha256": "57ca63f19fdf78df38a6bc105327e5a88d1dd58818fa30b22a158674030fe79d",
+      "from": "files/app-names.js"
+    },
+    {
+      "path": "titles.json",
+      "mode": "0644",
+      "sha256": "a7cd72ba31cdcd6833e116888d9b6f3bf246a78b71a26b44904c04da292e85e3",
+      "from": "files/titles.json"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "0644",
+      "sha256": "d4c13d36ea5fb44ce3397cfbf96ee8057783bb0ff60d7d8ea78c08ba3f637b2d",
+      "from": "files/LICENSE"
+    }
+  ],
+  "units": [
+    {
+      "name": "app-names.service",
+      "from": "units/app-names.service"
+    },
+    {
+      "name": "app-names.path",
+      "from": "units/app-names.path"
+    },
+    {
+      "name": "app-names.timer",
+      "from": "units/app-names.timer"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "app-names.path",
+      "target": "multi-user.target"
+    },
+    {
+      "unit": "app-names.timer",
+      "target": "multi-user.target"
+    }
+  ],
+  "restart": [
+    "app-names.path",
+    "app-names.timer",
+    "app-names.service"
+  ]
+}

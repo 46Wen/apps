@@ -1,0 +1,8 @@
+[Unit]
+Description=app-names: the Store apps' names for App Manager
+RequiresMountsFor=/var/opt
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/node /var/opt/app-names/current/app-names.js
+Nice=19

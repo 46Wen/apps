@@ -1,0 +1,10 @@
+[Unit]
+Description=app-names: at start-up and every 10 minutes
+
+[Timer]
+OnBootSec=90
+OnUnitActiveSec=10min
+Unit=app-names.service
+
+[Install]
+WantedBy=multi-user.target

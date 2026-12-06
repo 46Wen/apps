@@ -450,7 +450,25 @@ def enginesound_six(app_dir):
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
 
 
-PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand, 'enginesound_six': enginesound_six}
+def aref_apps_names(app_dir):
+    """App Manager (46Wen): an app without a name is one of BMW's own (the Store's apps get theirs from the app-names
+    tool), so it says "BMW app <handle>" instead of "App <handle>". Fails (PatchError) when the line moved."""
+    p = os.path.join(app_dir, 'main.js')
+    s = open(p, encoding='utf-8').read()
+    a = "title: n ? n.title : 'App ' + x.appHandle,"
+    if s.count(a) != 1:
+        raise PatchError('aref_apps main.js: the nameless title line moved')
+    s = s.replace(a, "title: n ? n.title : (Object.keys(names).length ? 'BMW app ' : 'App ') + x.appHandle,   // 46Wen: names from the app-names tool\n                        ")
+    open(p, 'w', encoding='utf-8', newline='\n').write(s)
+    subprocess.run(['node', '--check', p], check=True)
+    p = os.path.join(app_dir, 'app.json')
+    a = json.load(open(p, encoding='utf-8'))
+    a['description'] = a['description'] + ' (46Wen: the Store apps by name, from the app-names tool)'
+    mark_version(a, 1)
+    open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
+
+
+PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand, 'enginesound_six': enginesound_six, 'aref_apps_names': aref_apps_names}
 
 PRIORITY_MARK = "require('./priority').lower(log, SPEC.config)"
 

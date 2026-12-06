@@ -2,6 +2,13 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 6 2026 (5)
+
+- **App Manager 0.1.701 shows the Store apps by name and can close them.** It listed every app as "App <number>" and
+  closed none: its names came from its author's own setup. The new **app-names** tool 1.0.0 (root, installed with App
+  Manager) reads each installed app's package.json under /var/opt/public/oap and writes App Manager's apps.json, when
+  an app is installed or removed and every 10 min. BMW's own apps stay locked, now shown as "BMW app <number>".
+
 ## Dec 6 2026 (4)
 
 - **Fuel Link and Remote Start Diagnostics removed** from this source (`apps/fuel_link`, `vendor/namelsmissing-beta`).

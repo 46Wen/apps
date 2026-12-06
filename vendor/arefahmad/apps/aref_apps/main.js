@@ -81,7 +81,8 @@ mgu.run({
                 Object.keys(handleOf).forEach((uid) => { byHandle[handleOf[uid]] = uid; });
                 list = running.map((x) => {
                     const uid = byHandle[x.appHandle], n = uid ? names[uid] : null;
-                    return { handle: x.appHandle, uid: uid, title: n ? n.title : 'App ' + x.appHandle, id: n ? n.id : null,
+                    return { handle: x.appHandle, uid: uid, title: n ? n.title : (Object.keys(names).length ? 'BMW app ' : 'App ') + x.appHandle,   // 46Wen: names from the app-names tool
+                         id: n ? n.id : null,
                         lock: !n || !!n.lock || (n.id === 'aref_apps'), memKB: x.memory || 0, cpu: x.cpuUsage || 0 };
                 }).sort((a, b) => b.memKB - a.memKB);
                 listAt = Date.now();

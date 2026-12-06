@@ -11,6 +11,7 @@ entrada de `component.json` dice dónde está su archivo; el Store calcula los s
 | `idrive7-renderd/` | 2.1.19 | `kit/renderd/prebuilt` de cauliflowermossgrape/idrive7-apps | `vendor/idrive7-apps/native/renderd` | MIT |
 | `lfb-enginesound/` | 1.2.3 | `tool/lfb-enginesound` de loenne007/idrive-enginesound (sintetizadores en C, x86-64) | `vendor/enginesound` → `synth/` del origen | MIT |
 | `wazecard/` | 1.0.0 (46Wen: 1.0.1, ~1 grab/s sin guía, Nice 15, 40% CPU) | `tools/_released/wazecard` de bmwstore/mgu-app-store- (h4m4d) | el mismo JS | MIT |
+| `app-names/` | 1.0.0 | propia (46Wen): los nombres de las apps del Store para App Manager | el mismo JS | MIT |
 | `mgu-inputgate/` | 1.2.1 | `kit/renderd/inputgate/tool` de cauliflowermossgrape/idrive7-apps | `vendor/idrive7-apps/native/renderd/inputgate` | MIT |
 | `jap-ridetube-d/` | 0.5.9 (46Wen: 0.5.901, on demand) | release `catalog` de JustAnotherPU/ridetube | `vendor/ridetube/native/jap-ridetube-d`, `ytdec` | GPL-3.0 |
 | `mgu-render-id7-touch/` | 1.4.0 | release `catalog` de JustAnotherPU/ridetube | `vendor/ridetube/native/mgu-render-id7-touch` | GPL-3.0 |

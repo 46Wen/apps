@@ -322,6 +322,9 @@
           "vendor/arefahmad/oap-sdk",
           "vendor/arefahmad/LICENSE"
         ]
+      },
+      "requires": {
+        "app-names": "1.0.0"
       }
     },
     {
@@ -466,6 +469,18 @@
           "vendor/woody/NOTICE.md"
         ]
       }
+    },
+    {
+      "id": "app-names",
+      "kind": "tool",
+      "path": "tools-prebuilt/app-names",
+      "title": "App Manager: app names",
+      "description": "The Store apps' names for App Manager, so it shows them by name and can close them (installed with App Manager)",
+      "optional": true,
+      "uninstallable": true,
+      "mguHmi": [
+        "ID7"
+      ]
     }
   ]
 }

@@ -88,6 +88,9 @@
       "copy": {
         "kit": "kit",
         "LICENSE": "LICENSE"
+      },
+      "patch": {
+        "aref_apps": "aref_apps_names"
       }
     },
     {

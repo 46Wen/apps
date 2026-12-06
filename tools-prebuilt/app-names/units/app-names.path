@@ -1,0 +1,9 @@
+[Unit]
+Description=app-names: an app installed or removed
+
+[Path]
+PathChanged=/var/opt/public/oap
+Unit=app-names.service
+
+[Install]
+WantedBy=multi-user.target
