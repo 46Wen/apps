@@ -367,7 +367,7 @@
         "mgu-deploy": "0.7.0",
         "cluster-render": "0.3.10"
       },
-      "optional": true,
+      "optional": false,
       "uninstallable": true
     },
     {

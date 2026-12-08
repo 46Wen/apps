@@ -2,6 +2,12 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 8 2026
+
+- **Waze Cards: its service is always installed with the app.** The Waze Cards service was marked optional, so the
+  app could be installed without it: the app said "On" and nothing showed on the cluster. It is now required, like
+  the controller gate.
+
 ## Dec 6 2026 (5)
 
 - **App Manager 0.1.701 shows the Store apps by name and can close them.** It listed every app as "App <number>" and
