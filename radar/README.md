@@ -1,8 +1,8 @@
 # MGU 雷达
 
-每天自动搜索 GitHub 上的 MGU Store 商店源（有 `mgu-repo.json` 的仓库）和 iDrive 相关仓库。有新东西时会在本仓库开一个 issue。最近一次：2026-12-08 16:44 UTC。
+每天自动搜索 GitHub 上的 MGU Store 商店源（有 `mgu-repo.json` 的仓库）和 iDrive 相关仓库。有新东西时会在本仓库开一个 issue。最近一次：2026-12-08 18:54 UTC。
 
-共 **228** 个商店源、**1203** 个 App。最新变化见 [cambios.md](cambios.md)。
+共 **229** 个商店源、**1204** 个 App。最新变化见 [cambios.md](cambios.md)。
 
 > búsqueda de código no disponible (429): ponga un secreto RADAR_TOKEN
 
@@ -10,9 +10,15 @@
 
 | 仓库 | 最近更新 | ★ | App | 组件 |
 |---|---|---|---|---|
-| [nunovelasco-creator/M_Tube](https://github.com/nunovelasco-creator/M_Tube) | 2026-12-08 | 1 | 0 | — |
+| [yikimst/x5-apps](https://github.com/yikimst/x5-apps) | 2026-12-08 | 1 | 5 | Cluster ETA, Cluster probe, Lane Change Alert, Stalk probe, Traffic ETA |
+| [mfreitas84/id8_motorsportDash](https://github.com/mfreitas84/id8_motorsportDash) | 2026-12-08 | 0 | 4 | App Manager, Exhaust Flap, Performance, Track Dash |
 | [shakhid/idrive7-ru](https://github.com/shakhid/idrive7-ru) | 2026-12-08 | 1 | 2 | Auto Drive Mode, Cluster+ |
+| [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) | 2026-12-08 | 2 | 1 | Cockpit |
 | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) | 2026-12-08 | 10 | 8 | Datalog, Electric, Exhaust, HUD, Health, Lights, Road Conditions, Standby |
+| [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) | 2026-12-08 | 28 | 3 | Cluster Light Keeper, DPF Monitor, Rear Comfort |
+| [MrNasser9/waze-hud-2019](https://github.com/MrNasser9/waze-hud-2019) | 2026-12-08 | 0 | 1 | waze_hud_19w26 |
+| [nunovelasco-creator/M_Tube](https://github.com/nunovelasco-creator/M_Tube) | 2026-12-08 | 1 | 0 | — |
+| [my-little-garret/bmwapps](https://github.com/my-little-garret/bmwapps) | 2026-12-08 | 0 | 1 | MyTube |
 | [sargsyanvlad/ogni](https://github.com/sargsyanvlad/ogni) | 2026-12-08 | 1 | 1 | Ogni |
 | [Rbt1411/id7](https://github.com/Rbt1411/id7) | 2026-12-08 | 0 | 2 | Custom Cluster, Engine Sound |
 | [vucko-adv/apps](https://github.com/vucko-adv/apps) | 2026-12-08 | 3 | 2 | Blitzer, Zeiger |
@@ -23,19 +29,16 @@
 | [james10424/idrive7-custom](https://github.com/james10424/idrive7-custom) | 2026-12-08 | 5 | 2 | Custom Cluster, Custom HUD |
 | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) | 2026-12-08 | 46 | 15 | Active Sound, Cluster Lyrics, Custom Cluster, DPF Monitor, Eco Coach, Equalizer DSP (experimental), G21 Ambient, G21 Heating Comfort, GIF Home, Light Flasher, Light Show, MGU Audio Diagnostics (read-only), MGU GameStation, MGU Video Hub, Phone Terminal |
 | [1031527554/id7HC](https://github.com/1031527554/id7HC) | 2026-12-08 | 3 | 1 | hicar7_app |
-| [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | 2026-12-08 | 862 | 15 | Ambient config, Brake Test, Doom, Drag Timer, Engine Config, Fault Scanner, G-Force, Live Data, M Vitals, Redline, Service, Transmission Config, Virtual Dyno, Warm-Up, eDrive |
+| [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | 2026-12-08 | 863 | 15 | Ambient config, Brake Test, Doom, Drag Timer, Engine Config, Fault Scanner, G-Force, Live Data, M Vitals, Redline, Service, Transmission Config, Virtual Dyno, Warm-Up, eDrive |
 | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) | 2026-12-08 | 0 | 13 | Brake Test 煞車效能測試（繁體中文）, Drag Timer 直線加速計時（繁體中文）, Engine Config 引擎設定（繁體中文）, Fault Scanner 故障碼掃描（繁體中文）, G-Force G值儀表（繁體中文）, Live Data 即時車輛資料（繁體中文）, M Vitals 車況儀表（繁體中文）, Redline 換檔轉速儀表（繁體中文）, Service 保養資訊（繁體中文）, Transmission Config 變速箱設定（繁體中文）, Virtual Dyno 虛擬馬力機（繁體中文）, Warm-Up 暖車助手（繁體中文）, eDrive 電能助手 |
-| [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) | 2026-12-08 | 2 | 1 | Cockpit |
-| [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) | 2026-12-08 | 59 | 1 | Cockpit+ |
+| [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) | 2026-12-08 | 60 | 1 | Cockpit+ |
 | [ALMSTRA/idv7lol](https://github.com/ALMSTRA/idv7lol) | 2026-12-08 | 84 | 1 | idv7lol |
 | [helmet404/idrive7-apps](https://github.com/helmet404/idrive7-apps) | 2026-12-08 | 0 | 15 | Ambient config, Brake Test, Doom, Drag Timer, Engine Config, Fault Scanner, G-Force, Live Data, M Vitals, Redline, Service, Transmission Config, Virtual Dyno, Warm-Up, eDrive |
 | [Hyperionism/idrive7-cockpit-plus-test](https://github.com/Hyperionism/idrive7-cockpit-plus-test) | 2026-12-08 | 3 | 1 | Cockpit+ |
-| [yikimst/x5-apps](https://github.com/yikimst/x5-apps) | 2026-12-08 | 1 | 5 | Cluster ETA, Cluster probe, Lane Change Alert, Stalk probe, Traffic ETA |
 | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) | 2026-12-08 | 26 | 14 | App Manager, Cabin Light, Car Care, Car Explorer, Car Hub, Car Lyrics, Car Watch, Drive Log, ETA Bar, Fault Watch, HUD, Misfire Watch, Start Climate, Tire Setup |
 | [schnimo/qm-apps](https://github.com/schnimo/qm-apps) | 2026-12-08 | 2 | 1 | QLD Motorsport |
 | [chyiz/mgu-apps](https://github.com/chyiz/mgu-apps) | 2026-12-08 | 2 | 1 | cluster_metrics |
 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) | 2026-12-08 | 11 | 1 | Cluster+ |
-| [mfreitas84/id8_motorsportDash](https://github.com/mfreitas84/id8_motorsportDash) | 2026-12-08 | 0 | 4 | App Manager, Exhaust Flap, Performance, Track Dash |
 | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) | 2026-12-08 | 9 | 76 | 12 V 电池, Cockpit+ 驾驶舱增强, DPF 仪表, F44 交通标志诊断, Freedoom, G21 加热控制, GIF 首页组件, HUD 小组件, HUD 挡位显示, HUD 显示设置, M Track 仪表, M-Copilot, MGU Store, Mon Vitals, Moonlight 串流, RideTube, Spotify Connect, Steam 客户端, Vizualyse Chromium, Vizualyse 仪表, Vizualyse 投屏, ZF 8HP 变速箱, eDrive 仪表, elDrive 充电仪表, idv7lol 仪表, x |
 | [WoodyCode23/bimmerapps](https://github.com/WoodyCode23/bimmerapps) | 2026-12-07 | 9 | 12 | Ambient Studio, Dashcam, Dev HUD, Diagnostics, Drive Log, HUD, Home Assistant, Input Lab, Launch, Link, Screen Lab, Warm-Up HUD |
 | [T3RRORTOAST/afterglow](https://github.com/T3RRORTOAST/afterglow) | 2026-12-07 | 1 | 1 | Afterglow |
@@ -45,14 +48,13 @@
 | [StandartCoder/mgu-apps](https://github.com/StandartCoder/mgu-apps) | 2026-12-07 | 0 | 0 | — |
 | [Carsmoto/MGU-Apps](https://github.com/Carsmoto/MGU-Apps) | 2026-12-07 | 0 | 1 | CarsMoto Maps |
 | [IterioDev/car-apps](https://github.com/IterioDev/car-apps) | 2026-12-07 | 139 | 14 | Ambient Light, Car Data, Drag Timer, Drive Recorder, Dyno Mode, Fault Codes, Live Adjustments, Overlays, Seats, Service, System Monitor, Tailscale, Turn View, eDrive |
-| [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) | 2026-12-07 | 28 | 3 | Cluster Light Keeper, DPF Monitor, Rear Comfort |
 | [NamelsMissing/mgu-chatgpt-bridge](https://github.com/NamelsMissing/mgu-chatgpt-bridge) | 2026-12-07 | 2 | 2 | MGU Analysis Bridge / BMW AI, Vehicle Data |
 | [Zakh294/bmw-sugar-apps](https://github.com/Zakh294/bmw-sugar-apps) | 2026-12-07 | 5 | 2 | DeX Drive, SpeedCam |
 | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) | 2026-12-07 | 1 | 20 | Cluster Centre, Cluster Themes, HUD Widgets, M Vitals, SpeedCAM — дорожные камеры, eDrive, Диностенд, Драг-таймер, Живые данные, Карты на приборной панели, Настройка АКПП, Настройка двигателя, Обороты, Обслуживание, Перегрузка, Подсветка салона, Прогрев, Системный монитор, Сканер ошибок, Тест тормоз |
 | [leks1107/atom-mgu](https://github.com/leks1107/atom-mgu) | 2026-12-07 | 0 | 1 | ATOM |
 | [SzymonStach19/ambient-modes](https://github.com/SzymonStach19/ambient-modes) | 2026-12-07 | 1 | 1 | Ambient |
 | [sas46/idrive7_dpf_app](https://github.com/sas46/idrive7_dpf_app) | 2026-12-07 | 6 | 1 | DPF Monitor |
-| [robertnisipeanu/mgu-store](https://github.com/robertnisipeanu/mgu-store) | 2026-12-07 | 1111 | 1 | robertn_store |
+| [robertnisipeanu/mgu-store](https://github.com/robertnisipeanu/mgu-store) | 2026-12-07 | 1112 | 1 | robertn_store |
 | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) | 2026-12-07 | 5 | 11 | 8게임즈, GIF 플레이어 (한국어), HUD Redline (English), MGU Monitor (English), MGU 모니터 (한국어), Seats Easy Access (English), Spotify (한국어), iDrive Circuit (English), 시트 Easy Access (한국어), 아이드라이브 회로 (한국어), 허드레드라인 (한국어) |
 | [usbkrapal/cinedrive](https://github.com/usbkrapal/cinedrive) | 2026-12-07 | 0 | 1 | CINEDRIVE |
 | [pinguinooo/idrive7-apps](https://github.com/pinguinooo/idrive7-apps) | 2026-12-06 | 20 | 5 | Car Logs, Engine Vitals, M Track Cluster, Shift Lights, YouTube |
@@ -65,7 +67,6 @@
 | [chyiz/idrive7-hybrid-capture](https://github.com/chyiz/idrive7-hybrid-capture) | 2026-12-06 | 3 | 1 | Hybrid Capture |
 | [marilykinson-glitch/mgu-tailscale-qr](https://github.com/marilykinson-glitch/mgu-tailscale-qr) | 2026-12-06 | 0 | 1 | Tailscale QR |
 | [Sskra/BMW-Store-CN](https://github.com/Sskra/BMW-Store-CN) | 2026-12-06 | 1 | 15 | Ambient config, Brake Test, Doom, Drag Timer, Engine Config, Fault Scanner, G-Force, Live Data, M Vitals, Redline, Service, Transmission Config, Virtual Dyno, Warm-Up, eDrive |
-| [my-little-garret/bmwapps](https://github.com/my-little-garret/bmwapps) | 2026-12-06 | 0 | 1 | MyTube |
 | [pnda420/sounds](https://github.com/pnda420/sounds) | 2026-12-05 | 1 | 1 | TomWrks Sound |
 | [p0nyque/mgu-custom-obd-indicators](https://github.com/p0nyque/mgu-custom-obd-indicators) | 2026-12-05 | 0 | 1 | F-Series Cluster |
 | [SCOCRORO/scoc-store](https://github.com/SCOCRORO/scoc-store) | 2026-12-05 | 0 | 1 | robertn_store |
@@ -127,7 +128,7 @@
 | [mariusculcea1996/mcperformance-app-id7](https://github.com/mariusculcea1996/mcperformance-app-id7) | 2026-11-29 | 0 | 1 | MC PERFORMANCE |
 | [barinOdUa/bmwcluster](https://github.com/barinOdUa/bmwcluster) | 2026-11-29 | 2 | 0 | — |
 | [marilykinson-glitch/bimmer-link](https://github.com/marilykinson-glitch/bimmer-link) | 2026-11-28 | 1 | 1 | MyBMW & 1CR |
-| [bimmer-lab/apps](https://github.com/bimmer-lab/apps) | 2026-11-28 | 163 | 2 | Cluster Themes, HUD Widgets |
+| [bimmer-lab/apps](https://github.com/bimmer-lab/apps) | 2026-11-28 | 165 | 2 | Cluster Themes, HUD Widgets |
 | [Prototype019/motordaten](https://github.com/Prototype019/motordaten) | 2026-11-28 | 0 | 2 | km_hudtest, km_motordaten |
 | [kxrxh/doodle-jump-mgu](https://github.com/kxrxh/doodle-jump-mgu) | 2026-11-28 | 1 | 1 | Doodle Jump |
 | [renzorlive/scoc](https://github.com/renzorlive/scoc) | 2026-11-28 | 0 | 1 | SCOC |
@@ -241,8 +242,10 @@
 
 ## 其他相关仓库（没有 mgu-repo.json）
 
-- [MrNasser9/waze-hud-2019](https://github.com/MrNasser9/waze-hud-2019) · 2026-12-08 · ★0 · Waze turn arrows on the BMW HUD for iDrive 7 on 2019 software (vsomeip 2), where Waze HUD / Maps on cluster say 'not supported'. Work in progress, not tested on a car.
-- [elsi06/entrynav2_store](https://github.com/elsi06/entrynav2_store) · 2026-12-08 · ★0 · EntryNav2 Store – Apps und signierte Updates über iDrive, Emulator-Beta
+- [EMUHUME/BMW-iD7-CarPlay-Cards-Pro](https://github.com/EMUHUME/BMW-iD7-CarPlay-Cards-Pro) · 2026-12-08 · ★0 · BMW iDrive 7 CarPlay 仪表车道级引导 & 昼夜磨砂导航卡增强版（高德/百度全兼容）\| Lane Guidance & Adaptive Frosted Cards
+- [mygse/dds-owldrive-mg1](https://github.com/mygse/dds-owldrive-mg1) · 2026-12-08 · ★3 · OwlDrive: diagnostic and driving-data apps for BMW NBT Evo (iDrive 6) with the Bosch MG1 engine unit, by DDS Performance
+- [openringlabs/mgu-bt-bridge](https://github.com/openringlabs/mgu-bt-bridge) · 2026-12-08 · ★0 · Userspace USB Bluetooth bridge (CSR8510 / RTL8761BU) restoring Wireless Android Auto & HFP call audio on BMW iDrive 7 MGU without kernel modules.
+- [elsi06/entrynav2_store](https://github.com/elsi06/entrynav2_store) · 2026-12-08 · ★0 · EntryNav2 Store – app management and signed updates through iDrive. Emulator beta.
 - [Matusov/mgu-catalog](https://github.com/Matusov/mgu-catalog) · 2026-12-08 · ★0 · Aggregated MGU Store catalog
 - [Motovas86/mgu-apps](https://github.com/Motovas86/mgu-apps) · 2026-12-08 · ★1 · Russian version apps
 - [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) · 2026-12-08 · ★16 · iDrive 7 (MGU) apps and tools for the MGU Store: iDrive Monitor, wireproxy and Node.js 22
@@ -251,7 +254,6 @@
 - [JustAnotherPU/ridewatch](https://github.com/JustAnotherPU/ridewatch) · 2026-12-08 · ★6 · RideWatch: your home cameras on a BMW iDrive 7 screen. Full UniFi Protect support, live view for any RTSP camera
 - [MaestroMikael/mgu-apps-catalog](https://github.com/MaestroMikael/mgu-apps-catalog) · 2026-12-08 · ★0 · —
 - [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) · 2026-12-08 · ★65 · RideTube: an experimental, unofficial video client for the BMW iDrive 7
-- [mygse/dds-owldrive-mg1](https://github.com/mygse/dds-owldrive-mg1) · 2026-12-08 · ★3 · OwlDrive: diagnostic and driving-data apps for BMW NBT Evo (iDrive 6) with the Bosch MG1 engine unit, by DDS Performance
 - [tjmodsss/tjm-waze](https://github.com/tjmodsss/tjm-waze) · 2026-12-08 · ★1 · TJM Waze Cluster for BMW iDrive 7: CarPlay / Android Auto map on the cluster. Based on robertnisipeanu/idrive-apps (GPL-3.0).
 - [kurabachewkebede12-eng/mgu-apps-store](https://github.com/kurabachewkebede12-eng/mgu-apps-store) · 2026-12-08 · ★170 · MGU Apps Store: Modular Desktop Application Manager with Integrated Package Catalog
 - [Overdeath/mgu-apps-comments](https://github.com/Overdeath/mgu-apps-comments) · 2026-12-08 · ★0 · Comments on the apps and tools in the MGU apps catalogue
@@ -287,7 +289,7 @@
 - [idrive155/apps](https://github.com/idrive155/apps) · 2026-12-02 · ★0 · Apps for the iDrive 7 head unit BMW
 - [Uiisland/idrive7-cabin-probe](https://github.com/Uiisland/idrive7-cabin-probe) · 2026-12-02 · ★0 · Cabin Probe for BMW iDrive 7, distributed through MGU Store
 - [arwin-cc/mgu-music](https://github.com/arwin-cc/mgu-music) · 2026-12-02 · ★0 · 适配MGU Store的QQ音乐与网易云音乐
-- [cauliflowermossgrape/idrive7-8-ssh-root](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root) · 2026-12-01 · ★704 · Enable root SSH on BMW MGU head units (iDrive 7 / ID8 BDC3 / ID8 BCP) over ENET - flash the debug image, enroll, persistent SSH with no B7F8E5 DTC, and a unique per-car key.
+- [cauliflowermossgrape/idrive7-8-ssh-root](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root) · 2026-12-01 · ★706 · Enable root SSH on BMW MGU head units (iDrive 7 / ID8 BDC3 / ID8 BCP) over ENET - flash the debug image, enroll, persistent SSH with no B7F8E5 DTC, and a unique per-car key.
 - [EMoyaP/BMW-E87-iDrive](https://github.com/EMoyaP/BMW-E87-iDrive) · 2026-12-01 · ★0 · App Android para BMW E87: interfaz iDrive, multimedia, gasolineras y diagnóstico pasivo JCRK01/CYA/Hiworld.
 - [Chip-jpg/MGUK-KERS-Simulator](https://github.com/Chip-jpg/MGUK-KERS-Simulator) · 2026-12-01 · ★0 · Interactive Italian-language web app taking electromagnetic induction (Faraday-Neumann-Lenz) from theory to F1 MGU-K energy recovery: 3D simulators, live plots, quiz. Built with TypeScript, Three.js a
 - [SleepyK911/HCX-for-iDrive-7](https://github.com/SleepyK911/HCX-for-iDrive-7) · 2026-11-30 · ★4 · Wired Huawei HiCar and ICCOA CarLink projection for BMW iDrive 7 (ID7 / MGU) · USB, audio and touch · 宝马 ID7 车机投屏
