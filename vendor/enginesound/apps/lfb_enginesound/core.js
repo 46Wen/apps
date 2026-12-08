@@ -82,7 +82,8 @@ const SOUND_SETTINGS = [
 ];
 
 const ENGINE_RUNS = 400;      // rpm: below = engine off
-const TEST_MS = 11000;        // the test sound (10 s of beeps) owns the route this long
+const TEST_CONNECT_MS = 11000; // only the connection timeout, not the sound duration
+const TEST_MS = 4200;          // 3 beeps / 2.25 s native test + stop/start allowance
 const RELEASE_MS = 4000;      // muted this long: the audio route goes back to the car
 const HOLD_FADE_MS = 120;     // stepping aside for the volume knob: most of the synth's fade (100 ms time constant), then the route goes
 const IDLE_TICK_MS = 250;     // 46Wen: the tick while nothing plays
@@ -105,7 +106,7 @@ class Core {
         this.idle = 800;          // the car's idle, learned at a standstill
         this.out = { rpm: 0, load: 0, throttle: 0, gear: 0 };
         this.playing = false; this.reason = 'starting'; this.mutedAt = this.now(); this.routed = false; this.lastGear = undefined;
-        this.testUntil = 0; this.testRoute = null; this.lastP = 0; this.playRoute = null;
+        this.testUntil = 0; this.testRoute = null; this.testTimer = null; this.testSerial = 0; this.lastP = 0; this.playRoute = null;
         this.held = false;        // stepped aside for the volume knob (knob.js)
         this.trim = 1;            // the gain that makes up for the car's volume of our source (knob.js), linear
         this.timer = null;
@@ -259,7 +260,10 @@ class Core {
 
     tick() {
         const t = this.now();
-        if (t < this.testUntil) return;                 // the test sound owns the route
+        if (this.testRoute) {
+            if (t < this.testUntil) return;             // the test sound owns the route
+            this.endTest();
+        }
         const why = this.why();
         if (why !== this.reason) { this.log.info('sound: ' + (why || 'playing')); this.reason = why; }
         if (!why) {
@@ -326,23 +330,34 @@ class Core {
         }
     }
 
-    /** Test: 10 s of beeps through a route (default: the one the engine plays on), also with the engine off. */
+    /** Test: three short beeps, only after the chosen route is connected. */
     test(route) {
         const t = this.now();
         if (t < this.testUntil) return;
+        if (this.testRoute) this.endTest();
         const r = route || this.activeRoute();
-        this.testUntil = t + TEST_MS; this.testRoute = r;
+        const serial = ++this.testSerial;
+        this.testUntil = t + TEST_CONNECT_MS; this.testRoute = r;
         this.log.info('sound: test tone on ' + r.name + ' (' + r.device + ')');
         this.daemon.send('M 1');
         this.playRoute = r; this.routed = true;
         this.daemon.send('OUT ' + r.device);
-        const go = () => this.daemon.send('TONE ' + r.device);
-        if (this.route) this.route.connect(r).then(go); else go();
-        setTimeout(() => this.endTest(), TEST_MS);
+        const active = () => this.testSerial === serial && this.testRoute === r;
+        const go = (ok) => {
+            if (!active()) return; // a slow connect may finish after the test was cancelled
+            if (ok === false) { this.log.warn('sound: test route unavailable'); this.endTest(); return; }
+            clearTimeout(this.testTimer);
+            this.testUntil = this.now() + TEST_MS;
+            this.daemon.send('TONE ' + r.device);
+            this.testTimer = setTimeout(() => { if (active()) this.endTest(); }, TEST_MS);
+        };
+        this.testTimer = setTimeout(() => { if (active()) this.endTest(); }, TEST_CONNECT_MS);
+        if (this.route) this.route.connect(r).then(go, () => go(false)); else go(true);
     }
 
     /** After the test: its route goes; tick() decides again (playing on the active route, or nothing). */
     endTest() {
+        clearTimeout(this.testTimer); this.testTimer = null; this.testSerial++;
         this.testUntil = 0; this.testRoute = null;
         this._route(false);
         this.playing = false; this.mutedAt = this.now() - RELEASE_MS; this.reason = 'after test';

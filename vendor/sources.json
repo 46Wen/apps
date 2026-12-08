@@ -95,8 +95,8 @@
     },
     {
       "dir": "enginesound",
-      "repo": "loenne007/idrive-enginesound",
-      "commit": "f6d66d1b17ab16a3c20a4b51af18771041c5acde",
+      "repo": "Rbt1411/id7",
+      "commit": "04e01de7486e69da8966b28b5a87e381d6476246",
       "apps": [
         "lfb_enginesound"
       ],
@@ -114,7 +114,8 @@
         "kit/tools/make_icon.js": "kit/tools/make_icon.js",
         "LICENSE": "LICENSE",
         "LICENSE.idrive7-apps": "LICENSE.idrive7-apps"
-      }
+      },
+      "subdir": "enginesound"
     },
     {
       "dir": "eroobeeroo",
@@ -203,7 +204,7 @@
     {
       "id": "lfb-enginesound",
       "folder": "enginesound:tool/lfb-enginesound",
-      "version": "1.2.3"
+      "version": "1.3.0"
     }
   ],
   "upstream": {

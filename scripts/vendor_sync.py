@@ -4,7 +4,7 @@
     python3 scripts/vendor_sync.py            update what changed upstream, then check the repo
     python3 scripts/vendor_sync.py --check    only check the repo (as the MGU Store reads and builds it)
 
-What comes from where is in vendor/sources.json. For each origin whose commit moved, the apps it lists
+What comes from where is in vendor/sources.json (an origin's "subdir": its folder in that repo). For each origin whose commit moved, the apps it lists
 are replaced by the origin's, the kit and the other folders it lists likewise, the files under "drop" are
 removed again and the "patch" for an app is applied again (Redline without the HUD). A native component
 is updated when its author's release catalog has a newer version: the artifact is downloaded, checked
@@ -608,7 +608,8 @@ def main():
                 head = head_of(v['repo'])
                 if head == v['commit']:
                     continue
-                up = clones[v['dir']] = clone(v['repo'], os.path.join(work, v['dir']))
+                # "subdir": the origin keeps its apps, kit and tool in a folder of its repo (Rbt1411/id7: enginesound/)
+                up = clones[v['dir']] = os.path.join(clone(v['repo'], os.path.join(work, v['dir'])), v.get('subdir', ''))
                 base = os.path.join(ROOT, 'vendor', v['dir'])
                 for app in v['apps']:
                     dst = os.path.join(base, 'apps', app)

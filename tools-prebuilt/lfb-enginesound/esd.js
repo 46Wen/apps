@@ -12,7 +12,7 @@
  *   ENGINE <engine>          the sound engine (es-synth-<engine>; the ids before 1.0, a / b / c / d, are mapped);
  *                            the synth restarts with it
  *   OUT <alsa device>|none   play into that ALSA device (the synth is started / restarted on it); none stops it
- *   TONE <alsa device>       routing test: 10 s of beeps into that device (the synth is paused meanwhile); what its
+ *   TONE <alsa device>       routing test: three short beeps into that device (the synth is paused meanwhile); what its
  *                            synth says is in STATUS as lastTone
  *   STATUS                   one JSON status line back (alsa: what the synth said about its device: format,
  *                            dropouts, the queue's range)
@@ -29,7 +29,7 @@ const net = require('net');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const VERSION = '1.2.3';
+const VERSION = '1.3.0';
 const RUN_DIR = process.env.ES_RUN_DIR || '/run/lfb-enginesound';
 const SOCK = path.join(RUN_DIR, 'ctl.sock');
 const SYNTH_DIR = process.env.ES_SYNTH_DIR || __dirname;
@@ -116,13 +116,13 @@ function stopSynth(cb) {
     const child = state.child;
     if (!child) { if (cb) cb(); return; }
     state.child = null;
-    let done = false;
-    const fin = () => { if (!done) { done = true; if (cb) cb(); } };
+    let done = false, termTimer = null, killTimer = null;
+    const fin = () => { if (!done) { done = true; clearTimeout(termTimer); clearTimeout(killTimer); if (cb) cb(); } };
     child.removeAllListeners('exit');
     child.on('exit', fin);
     try { child.stdin.write('Q\n'); } catch (e) { /* gone */ }
-    setTimeout(() => { try { child.kill('SIGTERM'); } catch (e) {} }, 600);
-    setTimeout(() => { try { child.kill('SIGKILL'); } catch (e) {} fin(); }, 1500);
+    termTimer = setTimeout(() => { try { child.kill('SIGTERM'); } catch (e) {} }, 600);
+    killTimer = setTimeout(() => { try { child.kill('SIGKILL'); } catch (e) {} fin(); }, 1500);
 }
 
 function toSynth(line) {
@@ -140,6 +140,7 @@ function setDevice(dev) {
     const d = dev && dev !== 'none' ? dev : null;
     if (d === state.device) return;
     state.device = d;
+    if (state.tone && d !== state.tone.dev) cancelTone();
     restartNow();
     stopSynth(() => startSynth());
 }
@@ -154,20 +155,42 @@ function setEngine(e) {
     else startSynth();
 }
 
+function cancelTone() {
+    const test = state.tone;
+    if (!test) return;
+    test.cancelled = true;
+    if (test.child) { try { test.child.kill('SIGTERM'); } catch (e) {} }
+}
+
 function tone(dev) {
     if (state.tone) return;
+    const test = { dev, child: null, cancelled: false };
+    state.tone = test; // reserve before the async stop to prevent concurrent synths/tests
+    restartNow();
+    let watchdog = null, hardStop = null;
+    const end = () => {
+        if (watchdog) clearTimeout(watchdog);
+        if (hardStop) clearTimeout(hardStop);
+        if (state.tone !== test) return;
+        state.tone = null;
+        restartNow(); // deliberate pause, not a synth crash
+        startSynth();
+    };
     stopSynth(() => {
+        if (test.cancelled || state.tone !== test) { end(); return; }
         log('tone ' + dev);
-        state.lastTone = { dev, lines: [] };     // what this test's synth said (does the device take the sound?)
+        state.lastTone = { dev, lines: [] };
         const said = (l) => { remember('tone: ' + l); if (state.lastTone.lines.length < 12) state.lastTone.lines.push(l); };
         let child;
-        try { child = spawn(synthPath(), ['--tone', 'alsa:' + dev], { stdio: ['ignore', 'ignore', 'pipe'] }); } catch (e) { log('tone: ' + e); startSynth(); return; }
-        state.tone = { dev, child };
-        child.on('error', (e) => said(e.message));
+        try { child = spawn(synthPath(), ['--tone', 'alsa:' + dev], { stdio: ['ignore', 'ignore', 'pipe'] }); }
+        catch (e) { said(String(e)); end(); return; }
+        test.child = child;
+        child.on('error', (e) => { said(e.message); end(); });
         child.stderr.on('data', (d) => d.toString().split('\n').filter(Boolean).forEach(said));
-        const end = () => { if (state.tone && state.tone.child === child) { state.tone = null; startSynth(); } };
         child.on('exit', end);
-        setTimeout(() => { try { child.kill('SIGTERM'); } catch (e) {} }, 12000);
+        // Healthy tone lasts 2.25 s. A stalled/disconnected endpoint must not own the audio route indefinitely.
+        watchdog = setTimeout(() => { try { child.kill('SIGTERM'); } catch (e) {} }, 3500);
+        hardStop = setTimeout(() => { try { child.kill('SIGKILL'); } catch (e) {} }, 4200);
     });
 }
 
@@ -243,7 +266,7 @@ function listen() {
 
 function quit() {
     log('stopping');
-    if (state.tone) { try { state.tone.child.kill('SIGTERM'); } catch (e) {} }
+    cancelTone();
     stopSynth(() => process.exit(0));
     setTimeout(() => process.exit(0), 3000);
 }

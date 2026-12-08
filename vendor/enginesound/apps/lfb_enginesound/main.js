@@ -6,7 +6,7 @@
  * The app runs from the platform's start (app.json "autostart"): background() reads the car, drives the synthesizer
  * service (tool lfb-enginesound, see core.js / daemon.js) and the car's audio routing (route.js), with the app closed.
  *
- * One page: what plays and why or why not, on / off, a 10 s test sound, the audio mode; the car's rpm and the
+ * One page: what plays and why or why not, on / off, a three-beep test sound, the audio mode; the car's rpm and the
  * engine's, gear, load; and the five sounds to choose from (core.js SOUNDS). With Settings > Legacy the page offers
  * every sound engine and preset instead, and two more pages show: Sound (the sound sliders) and Audio (the audio
  * route: exclusive, the music pauses, or mix, over the music; the mix route candidates with a test each; a report).
@@ -428,7 +428,7 @@ mgu.run({
             const heard = synthSays();
             if (r.note) cv.text(r.note.slice(0, 58), 48, 326, 16, t.warn);
             else if (heard) cv.text(heard.text.slice(0, 58), 48, 326, 16, heard.ok ? '#2fd27a' : t.warn);
-            G.button(cv, t, 48, 344, 552, 52, testing ? 'Test: listen...' : 'Test this route (10 s beeps)', testing ? null : () => { tested_ = core.activeRoute(); core.test(); return redraw(); },
+            G.button(cv, t, 48, 344, 552, 52, testing ? 'Test: listen...' : 'Test this route (3 beeps)', testing ? null : () => { tested_ = core.activeRoute(); core.test(); return redraw(); },
                 { key: 'test-route', busy: testing });
             const eps = core.endpoints();
             // the playing synth's device: its format, and the dropouts it counted (underruns, an empty queue)

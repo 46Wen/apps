@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 8 2026
 
+- **Engine Sound 1.3.2 (service 1.3.0), from Rbt1411/id7.** The source moves from loenne007/idrive-enginesound
+  (1.2.6, Nov 22) to Rbt1411/id7's `enginesound/` folder, the same MIT Engine Sound carried on: new synthesizers,
+  a larger ALSA buffer (96 ms instead of 64) against dropouts through SmartX, and fixes in the app. Our changes are
+  kept: six-cylinder ratios, 650 Nm, the 4 Hz tick at rest. Not yet tested on a car by its author either.
+  `scripts/vendor_sync.py` now takes an origin's `subdir`.
+
 - **Waze Cards: its service is always installed with the app.** The Waze Cards service was marked optional, so the
   app could be installed without it: the app said "On" and nothing showed on the cluster. It is now required, like
   the controller gate.
