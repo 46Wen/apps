@@ -238,22 +238,26 @@ def nearest_limit(cam, ways):
 
 
 def lookup_limits(cams, log=log):
-    """{id: limit or None} for [(id, lat, lon)], 40 to a query, until LIMIT_BUDGET_S has passed."""
+    """{id: limit or None} for [(id, lat, lon)], 20 to a query, until LIMIT_BUDGET_S has passed."""
     out, start = {}, time.time()
-    for i in range(0, len(cams), 40):
+    for i in range(0, len(cams), 20):
         if time.time() - start > LIMIT_BUDGET_S:
             log('limits: out of time, %d left for tomorrow' % (len(cams) - i))
             break
-        chunk = cams[i:i + 40]
+        chunk = cams[i:i + 20]
         q = '[out:json][timeout:120];(' + ''.join('way(around:%d,%.6f,%.6f)[highway][maxspeed];' % (LIMIT_M, c[1], c[2])
                                                   for c in chunk) + ');out tags geom;'
         ways = None
-        for u in OVERPASS:
-            try:
-                ways = json.loads(fetch(u, ('data=' + urllib.request.quote(q)).encode(), 180)).get('elements', [])
+        for attempt in range(3):            # a busy Overpass: every server, then again after a pause
+            for u in OVERPASS:
+                try:
+                    ways = json.loads(fetch(u, ('data=' + urllib.request.quote(q)).encode(), 180)).get('elements', [])
+                    break
+                except Exception as e:
+                    log('limits %s: %s' % (u, e))
+            if ways is not None:
                 break
-            except Exception as e:
-                log('limits %s: %s' % (u, e))
+            time.sleep(20 * (attempt + 1))
         if ways is None:
             continue
         for c in chunk:
