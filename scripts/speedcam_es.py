@@ -31,6 +31,10 @@ OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private
 OSM_Q = ('[out:json][timeout:240];area["ISO3166-1"="ES"][admin_level=2][boundary=administrative]->.c;'
          'node(area.c)[highway=speed_camera];out qt;')
 MERGE_M = 80
+LIMIT_M = 25            # a camera's limit: the nearest road with a maxspeed within this many metres
+LIMIT_RETRY_DAYS = 30   # a camera no road gave a limit for is looked up again after this many days
+LIMIT_BUDGET_S = 900    # at most this long looking up limits per run; the rest the next morning
+MADRID = (39.88, -4.58, 41.17, -3.05)     # Comunidad de Madrid (lat, lon, lat, lon): looked up first
 UA = {'User-Agent': '46Wen-apps speedcam (github.com/46Wen/apps)'}
 
 
@@ -191,6 +195,103 @@ def merge(osm, dgt):
     return rows, dup
 
 
+# ---------------- the limits OpenStreetMap's roads have ----------------
+
+ES_IMPLICIT = {'es:motorway': 120, 'es:trunk': 100, 'es:rural': 90, 'es:urban': 50, 'es:zone30': 30, 'es:zone20': 20,
+               'es:living_street': 20}
+NOT_ROADS = {'footway', 'cycleway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'service', 'construction',
+             'proposed', 'platform', 'corridor'}
+
+
+def maxspeed(v):
+    """km/h from an OSM maxspeed ('80', 'ES:urban'), or None (signals, mph, ranges, 'none')."""
+    v = (v or '').strip().lower()
+    if re.match(r'^\d{2,3}$', v):
+        return int(v)
+    return ES_IMPLICIT.get(v)
+
+
+def seg_dist_m(p, a, b):
+    """Metres from point p to segment a-b (lat, lon), on a local flat projection."""
+    k = math.cos(math.radians(p[0]))
+    ax, ay = (a[1] - p[1]) * k * 111320, (a[0] - p[0]) * 111320
+    bx, by = (b[1] - p[1]) * k * 111320, (b[0] - p[0]) * 111320
+    dx, dy = bx - ax, by - ay
+    t = 0 if dx == dy == 0 else max(0, min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy)))
+    return math.hypot(ax + t * dx, ay + t * dy)
+
+
+def nearest_limit(cam, ways):
+    """The limit of the road nearest the camera (within LIMIT_M), from Overpass ways with geometry; or None."""
+    best = None
+    for w in ways:
+        tg = w.get('tags', {})
+        lim = maxspeed(tg.get('maxspeed'))
+        if lim is None or tg.get('highway') in NOT_ROADS:
+            continue
+        g = [(n['lat'], n['lon']) for n in w.get('geometry') or [] if n]
+        for a, b in zip(g, g[1:]):
+            d = seg_dist_m(cam, a, b)
+            if d <= LIMIT_M and (best is None or d < best[0]):
+                best = (d, lim)
+    return best[1] if best else None
+
+
+def lookup_limits(cams, log=log):
+    """{id: limit or None} for [(id, lat, lon)], 40 to a query, until LIMIT_BUDGET_S has passed."""
+    out, start = {}, time.time()
+    for i in range(0, len(cams), 40):
+        if time.time() - start > LIMIT_BUDGET_S:
+            log('limits: out of time, %d left for tomorrow' % (len(cams) - i))
+            break
+        chunk = cams[i:i + 40]
+        q = '[out:json][timeout:120];(' + ''.join('way(around:%d,%.6f,%.6f)[highway][maxspeed];' % (LIMIT_M, c[1], c[2])
+                                                  for c in chunk) + ');out tags geom;'
+        ways = None
+        for u in OVERPASS:
+            try:
+                ways = json.loads(fetch(u, ('data=' + urllib.request.quote(q)).encode(), 180)).get('elements', [])
+                break
+            except Exception as e:
+                log('limits %s: %s' % (u, e))
+        if ways is None:
+            continue
+        for c in chunk:
+            out[c[0]] = nearest_limit((c[1], c[2]), ways)
+        time.sleep(1)
+    return out
+
+
+def in_madrid(r):
+    return MADRID[0] <= r[1] <= MADRID[2] and MADRID[1] <= r[2] <= MADRID[3]
+
+
+def fill_limits(rows, cache, today, lookup=lookup_limits):
+    """Gives every row without a limit the one its road has in OpenStreetMap, Madrid first; cache keeps what was
+    found (and when nothing was) so each camera is looked up once. Returns how many rows got a limit."""
+    todo = []
+    for r in rows:
+        if r[3] is not None:
+            continue
+        c = cache.get(r[0])
+        if c and (c['l'] is not None or (date.fromisoformat(today) - date.fromisoformat(c['t'])).days < LIMIT_RETRY_DAYS):
+            continue
+        todo.append(r)
+    todo.sort(key=lambda r: (not in_madrid(r), r[0]))
+    if todo:
+        found = lookup([(r[0], r[1], r[2]) for r in todo])
+        for k, v in found.items():
+            cache[k] = {'l': v, 't': today}
+        log('limits: %d looked up (%d in Madrid), %d found' % (len(found), sum(1 for r in todo if in_madrid(r) and r[0] in found),
+                                                             sum(1 for v in found.values() if v is not None)))
+    n = 0
+    for r in rows:
+        if r[3] is None and cache.get(r[0], {}).get('l') is not None:
+            r[3] = cache[r[0]]['l']
+            n += 1
+    return n
+
+
 # ---------------- packs ----------------
 
 def dump(arr):
@@ -256,6 +357,13 @@ def main():
 
     rows, dup = merge(osm, dgt)
     rows.sort(key=lambda r: r[0])
+    lim_file = os.path.join(CACHE, 'limits-es.json')
+    cache = read_json(lim_file, {})
+    filled = fill_limits(rows, cache, today)
+    json.dump(dict(sorted(cache.items())), open(lim_file, 'w'), separators=(',', ':'))
+    left = [r for r in rows if r[3] is None]
+    log('limits: %d cameras got their road\'s limit; %d still without one (%d in Madrid)'
+        % (filled, len(left), sum(1 for r in left if in_madrid(r))))
     log('Spain: %d cameras (%d from OpenStreetMap, %d DGT ones it did not have, %d DGT ones it had)'
         % (len(rows), len(osm), len(rows) - len(osm), dup))
     lats, lons = [r[1] for r in rows], [r[2] for r in rows]
@@ -303,6 +411,22 @@ def test():
     rows, dup = merge(osm, d)
     assert dup == 1 and len(rows) == 4 and rows[0] == osm[0], rows
     assert parse_osm({'elements': [{'id': 5, 'lat': 1, 'lon': 2, 'tags': {'maxspeed': '80', 'direction': '270'}}]}) == [['o5', 1, 2, 80, 'España', 270]]
+    assert maxspeed('80') == 80 and maxspeed('ES:urban') == 50 and maxspeed('signals') is None and maxspeed('50 mph') is None
+    ways = [{'tags': {'highway': 'motorway', 'maxspeed': '120'}, 'geometry': [{'lat': 40.0, 'lon': -3.7}, {'lat': 40.001, 'lon': -3.7}]},
+            {'tags': {'highway': 'motorway_link', 'maxspeed': '60'}, 'geometry': [{'lat': 40.0005, 'lon': -3.6998}, {'lat': 40.001, 'lon': -3.6997}]},
+            {'tags': {'highway': 'service', 'maxspeed': '20'}, 'geometry': [{'lat': 40.0005, 'lon': -3.7}, {'lat': 40.0006, 'lon': -3.7}]}]
+    assert nearest_limit((40.0005, -3.70001), ways) == 120          # on the motorway, the slip road 15 m away
+    assert nearest_limit((40.0005, -3.6999), ways) == 60            # nearer the slip road
+    assert nearest_limit((40.01, -3.7), ways) is None               # no road within LIMIT_M
+    rows = [['a', 40.4, -3.7, None, '', None], ['b', 37.0, -5.0, None, '', None], ['c', 40.4, -3.7, 50, '', None],
+            ['e', 41.0, -4.0, None, '', None]]
+    cache = {'e': {'l': None, 't': '2026-12-01'}}
+    asked = []
+    def fake(cams):
+        asked.extend(c[0] for c in cams)
+        return {'a': 50, 'b': None}
+    assert fill_limits(rows, cache, '2026-12-08', fake) == 1 and asked == ['a', 'b'], asked   # Madrid first, 'e' too recent
+    assert rows[0][3] == 50 and rows[1][3] is None and cache['b'] == {'l': None, 't': '2026-12-08'}
     print('ok')
 
 
