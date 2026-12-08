@@ -133,7 +133,7 @@ def parse_dgt(xml_bytes):
 
 
 def label(c):
-    name = {'fixed': 'Radar fijo', 'cabin': 'Cabina radar', 'redlight': 'Semáforo', 'section': 'Tramo'}[c['kind']]
+    name = {'fixed': 'Radar fijo', 'cabin': 'Radar fijo', 'redlight': 'Semáforo', 'section': 'Tramo'}[c['kind']]
     if c['kind'] == 'section':
         name += ' (inicio)' if c['part'] == 'start' else ' (fin)'
     where = ' '.join(x for x in [c['road'], ('km %g' % c['km']) if c['km'] is not None else ''] if x)
@@ -298,7 +298,7 @@ def test():
     assert [(c['kind'], c['part']) for c in d] == [('section', 'start'), ('section', 'end'), ('cabin', ''), ('fixed', '')], d
     assert d[0]['lat'] == 40.0 and d[1]['lat'] == 40.1 and d[0]['road'] == 'A-4' and d[0]['km'] == 26.6, d[0]
     assert label(d[0]) == 'Tramo (inicio) A-4 km 26.6 · DGT', label(d[0])
-    assert label(d[2]) == 'Cabina radar A-62 km 120.3 · DGT', label(d[2])
+    assert label(d[2]) == 'Radar fijo A-62 km 120.3 · DGT', label(d[2])
     osm = [['o1', 40.41685, -3.70385, 50, 'España', 90]]          # ~6 m from GUID_CINEMOMETRO_9
     rows, dup = merge(osm, d)
     assert dup == 1 and len(rows) == 4 and rows[0] == osm[0], rows
