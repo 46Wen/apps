@@ -273,8 +273,8 @@
    "updated": "2026-12-08",
    "source": "DGT (NAP, radares fijos) + OpenStreetMap (Overpass)",
    "license": "DGT, CC-BY (https://nap.dgt.es/dataset/radares-fijos-dgt); OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
-   "bytes": 160707,
-   "sha256": "4c3423a22aac5aa0a7723dc7c55be16503cfb85d2cd1c05ec33fd7c49ae74095"
+   "bytes": 160543,
+   "sha256": "f1fd6d0eea2bb870d9d913afb9a773fb6bd2ced3cb8c5e29239c3becfb58c2f2"
   },
   "fi": {
    "bbox": [
