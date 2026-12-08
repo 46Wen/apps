@@ -8,7 +8,7 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
 | `idrive7-apps/` | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | `1212559` | MIT | redline 2.1.5, draggy 2.7.8, dyno 1.6.13 (aquí 2.1.502, 2.7.802, 1.6.11) |
 | `justanotherpu/` | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | `4cf52ef` | MIT | jap_sysmon 1.0.6 |
 | `ridetube/` | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | `3aa3667` | GPL-3.0 | jap_ridetube 0.7.0 (aquí 0.7.2) |
-| `robertnisipeanu/` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | `1069770` | GPL-3.0 (cliente de cluster-render: MPL-2.0) | robertn_waze_cluster 0.6.20 |
+| `robertnisipeanu/` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | `53923db` | GPL-3.0 (cliente de cluster-render: MPL-2.0) | robertn_waze_cluster 0.7.0 |
 | `arefahmad/` | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) | `9b3646c` | MIT | aref_ambient (Cabin Light) 0.3.7, aref_apps (App Manager) 0.1.7, aref_explorer (Car Explorer) 0.2.10 |
 | `enginesound/` | [Rbt1411/id7](https://github.com/Rbt1411/id7) `enginesound/` (Engine Sound de loenne007) | `04e01de` | MIT | lfb_enginesound (Engine Sound) 1.3.0 (46Wen: 1.3.2, seis cilindros, 650 Nm, tick en reposo) |
 | `eroobeeroo/` | [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) | `f394227` | PolyForm Noncommercial 1.0.0 (+ MIT parts) | solo el kit; `apps/m_cluster` es **M Cluster 0.4.0** de 46Wen, hecho del layout M y el motor de Cluster Layouts 0.31.1 (no se sincroniza) |

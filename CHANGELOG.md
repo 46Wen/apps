@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 8 2026
 
+- **Maps on cluster 0.7.0 (Waze on Cluster 0.15.2, cluster-render 0.9.4), robertnisipeanu's latest.** New: a
+  **turn card** over the cluster map from the phone's own guidance data (arrow, distance, road, arrival time and
+  time left; app: Turn card, Show an example), not a screenshot. Set Instrument cluster > Central display area to
+  Map view. No lanes. Our changes kept: map at 20 pictures a second, cluster-render's 300 ms panel linger, no
+  journal spam. Requires now as upstream: waze-on-cluster 0.15.2, mgu-deploy 0.8.35, cluster-render 0.9.2.
+
 - **Engine Sound 1.3.2 (service 1.3.0), from Rbt1411/id7.** The source moves from loenne007/idrive-enginesound
   (1.2.6, Nov 22) to Rbt1411/id7's `enginesound/` folder, the same MIT Engine Sound carried on: new synthesizers,
   a larger ALSA buffer (96 ms instead of 64) against dropouts through SmartX, and fixes in the app. Our changes are

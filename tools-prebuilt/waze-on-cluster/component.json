@@ -1,7 +1,7 @@
 {
   "id": "waze-on-cluster",
   "kind": "tool",
-  "version": "0.14.2503",
+  "version": "0.15.203",
   "title": "Maps on cluster",
   "description": "Runs the cluster map in the background. It is installed with the Maps on cluster app, which you use to control it. (46Wen: without the journal keeper; 20 fps)",
   "files": [
@@ -9,6 +9,26 @@
       "path": "waze-on-cluster",
       "mode": "0755",
       "from": "files/waze-on-cluster"
+    },
+    {
+      "path": "woc-aa-relays",
+      "mode": "0755",
+      "from": "files/woc-aa-relays"
+    },
+    {
+      "path": "woc-recovery",
+      "mode": "0755",
+      "from": "files/woc-recovery"
+    },
+    {
+      "path": "woc-journal",
+      "mode": "0755",
+      "from": "files/woc-journal"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES",
+      "mode": "0644",
+      "from": "files/THIRD_PARTY_NOTICES"
     },
     {
       "path": "waze-on-cluster.conf",
@@ -24,6 +44,11 @@
       "path": "carplay_locate.js",
       "mode": "0644",
       "from": "files/carplay_locate.js"
+    },
+    {
+      "path": "safe_area.js",
+      "mode": "0644",
+      "from": "files/safe_area.js"
     },
     {
       "path": "aapd_patch.js",
@@ -154,6 +179,61 @@
       "path": "LICENSE",
       "mode": "0644",
       "from": "files/LICENSE"
+    },
+    {
+      "path": "LICENSE-Apache-2.0.txt",
+      "mode": "0644",
+      "from": "files/LICENSE-Apache-2.0.txt"
+    },
+    {
+      "path": "LICENSE-OFL-1.1.txt",
+      "mode": "0644",
+      "from": "files/LICENSE-OFL-1.1.txt"
+    },
+    {
+      "path": "fonts/card-ko.font",
+      "mode": "0644",
+      "from": "files/fonts/card-ko.font"
+    },
+    {
+      "path": "fonts/card-ja.font",
+      "mode": "0644",
+      "from": "files/fonts/card-ja.font"
+    },
+    {
+      "path": "fonts/card-zh-hans.font",
+      "mode": "0644",
+      "from": "files/fonts/card-zh-hans.font"
+    },
+    {
+      "path": "fonts/card-zh-hant.font",
+      "mode": "0644",
+      "from": "files/fonts/card-zh-hant.font"
+    },
+    {
+      "path": "fonts/card-he.font",
+      "mode": "0644",
+      "from": "files/fonts/card-he.font"
+    },
+    {
+      "path": "fonts/card-ar.font",
+      "mode": "0644",
+      "from": "files/fonts/card-ar.font"
+    },
+    {
+      "path": "fonts/card-th.font",
+      "mode": "0644",
+      "from": "files/fonts/card-th.font"
+    },
+    {
+      "path": "fonts/card-ka.font",
+      "mode": "0644",
+      "from": "files/fonts/card-ka.font"
+    },
+    {
+      "path": "fonts/card-hy.font",
+      "mode": "0644",
+      "from": "files/fonts/card-hy.font"
     }
   ],
   "units": [

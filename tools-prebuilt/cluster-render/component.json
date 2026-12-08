@@ -1,7 +1,7 @@
 {
   "id": "cluster-render",
   "kind": "tool",
-  "version": "0.8.1901",
+  "version": "0.9.401",
   "title": "Cluster renderer",
   "description": "Draws every app's layers on the instrument cluster and the HUD, sharing the display slots and one upload budget (46Wen: the panel given back 0.3 s after its last layer hides, not 3 s)",
   "files": [

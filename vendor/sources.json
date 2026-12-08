@@ -66,7 +66,7 @@
     {
       "dir": "robertnisipeanu",
       "repo": "robertnisipeanu/idrive-apps",
-      "commit": "106977001ee923ebeb594b60ce12eb4dea6a098a",
+      "commit": "53923db9848ac16345c410f91a8cb46e08c05d36",
       "apps": [
         "robertn_waze_cluster"
       ],
@@ -174,12 +174,12 @@
     {
       "id": "cluster-render",
       "catalog": "robertnisipeanu/idrive-apps",
-      "version": "0.8.19"
+      "version": "0.9.4"
     },
     {
       "id": "waze-on-cluster",
       "catalog": "robertnisipeanu/idrive-apps",
-      "version": "0.14.25"
+      "version": "0.15.2"
     },
     {
       "id": "jap-ridetube-d",

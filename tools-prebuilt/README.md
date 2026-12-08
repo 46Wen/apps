@@ -6,8 +6,8 @@ entrada de `component.json` dice dónde está su archivo; el Store calcula los s
 
 | Carpeta | Versión | De dónde | Fuente | Licencia |
 |---|---|---|---|---|
-| `cluster-render/` | 0.8.19 (46Wen: 0.8.1901, `panel_linger_ms` 300) | release `cluster-render@0.8.19` de robertnisipeanu/idrive-apps | `vendor/robertnisipeanu/native/cluster-render` | GPL-3.0 (cliente MPL-2.0) |
-| `waze-on-cluster/` | 0.14.25 (46Wen: 0.14.2503, sin el journal keeper, 20 fps) | release `waze-on-cluster@0.14.25` de robertnisipeanu/idrive-apps | `vendor/robertnisipeanu/native/waze-on-cluster` | GPL-3.0 |
+| `cluster-render/` | 0.8.19 (46Wen: 0.8.1901, `panel_linger_ms` 300) | release `cluster-render@0.9.4` de robertnisipeanu/idrive-apps | `vendor/robertnisipeanu/native/cluster-render` | GPL-3.0 (cliente MPL-2.0) |
+| `waze-on-cluster/` | 0.14.25 (46Wen: 0.14.2503, sin el journal keeper, 20 fps) | release `waze-on-cluster@0.15.2` de robertnisipeanu/idrive-apps | `vendor/robertnisipeanu/native/waze-on-cluster` | GPL-3.0 |
 | `idrive7-renderd/` | 2.1.19 | `kit/renderd/prebuilt` de cauliflowermossgrape/idrive7-apps | `vendor/idrive7-apps/native/renderd` | MIT |
 | `lfb-enginesound/` | 1.3.0 | `enginesound/tool/lfb-enginesound` de Rbt1411/id7 (sintetizadores en C, x86-64) | `vendor/enginesound` → `synth/` del origen | MIT |
 | `wazecard/` | 1.0.0 (46Wen: 1.0.1, ~1 grab/s sin guía, Nice 15, 40% CPU) | `tools/_released/wazecard` de bmwstore/mgu-app-store- (h4m4d) | el mismo JS | MIT |
