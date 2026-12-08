@@ -468,7 +468,32 @@ def aref_apps_names(app_dir):
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
 
 
-PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand, 'enginesound_six': enginesound_six, 'aref_apps_names': aref_apps_names}
+def speedcam_es(app_dir):
+    """SpeedCam for Spain (46Wen): its camera packs come from this repository (data/speedcam/packs/, rebuilt every
+    morning by .github/workflows/speedcam-es.yml: Spain from the DGT's official list and OpenStreetMap, the other
+    countries mirrored from Zakh294) and the car checks for new ones once a day instead of once a month. Fails
+    (PatchError) when the updater or the config moved."""
+    p = os.path.join(app_dir, 'updater.js')
+    s = open(p, encoding='utf-8').read()
+    a = "const MONTH = 30 * 24 * 3600 * 1000;"
+    if s.count(a) != 1:
+        raise PatchError('speedcam updater.js: %r found %d times, expected once' % (a, s.count(a)))
+    s = s.replace(a, "const MONTH = 24 * 3600 * 1000;      // 46Wen: once a day (the name kept: main.js and the tests import it)")
+    open(p, 'w', encoding='utf-8', newline='\n').write(s)
+    subprocess.run(['node', '--check', p], check=True)
+    p = os.path.join(app_dir, 'app.json')
+    a = json.load(open(p, encoding='utf-8'))
+    c = a.get('config') or {}
+    if 'packsUrl' not in c or 'indexUrl' not in c:
+        raise PatchError('speedcam app.json: no packsUrl or indexUrl in config')
+    c['packsUrl'] = 'https://raw.githubusercontent.com/46Wen/apps/main/data/speedcam/packs/'
+    c['indexUrl'] = ''
+    a['description'] = a['description'] + ' (46Wen: Spain from the DGT and OpenStreetMap, updated every day)'
+    mark_version(a, 1)
+    open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
+
+
+PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand, 'enginesound_six': enginesound_six, 'aref_apps_names': aref_apps_names, 'speedcam_es': speedcam_es}
 
 PRIORITY_MARK = "require('./priority').lower(log, SPEC.config)"
 

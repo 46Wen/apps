@@ -481,6 +481,31 @@
       "mguHmi": [
         "ID7"
       ]
+    },
+    {
+      "id": "speedcam_ua",
+      "kind": "app",
+      "path": "vendor/zakh294/apps/speedcam_ua",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.5.1"
+      },
+      "build": {
+        "python": "vendor/zakh294/tools/store_build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/zakh294/oap-sdk",
+        "output": "vendor/zakh294/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/zakh294/kit",
+          "vendor/zakh294/oap-sdk",
+          "vendor/zakh294/tools/store_build.py",
+          "vendor/zakh294/LICENSE"
+        ]
+      }
     }
   ]
 }

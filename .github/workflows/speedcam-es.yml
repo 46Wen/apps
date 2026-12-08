@@ -1,0 +1,38 @@
+# Every morning: SpeedCam's camera packs (data/speedcam/packs/). Spain from the DGT's official list and OpenStreetMap,
+# the other countries mirrored from Zakh294/bmw-sugar-apps (scripts/speedcam_es.py). The car checks for new packs
+# once a day (vendor/zakh294/apps/speedcam_ua, patch speedcam_es) and downloads only the ones that changed.
+name: speedcam packs
+
+on:
+  schedule:
+    - cron: '0 8 * * *'          # 08:00 UTC: 09:00 in Madrid in winter, 10:00 in summer (GitHub may start it later)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: speedcam-packs
+  cancel-in-progress: false
+
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test
+        run: python3 scripts/speedcam_es.py --test
+      - name: Packs
+        run: python3 -u scripts/speedcam_es.py
+      - name: Commit
+        run: |
+          git config user.name "speedcam bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/speedcam
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "SpeedCam: radares $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 10; done; exit 1

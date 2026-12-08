@@ -168,6 +168,27 @@
         "LICENSE": "LICENSE",
         "NOTICE.md": "NOTICE.md"
       }
+    },
+    {
+      "dir": "zakh294",
+      "repo": "Zakh294/bmw-sugar-apps",
+      "commit": "99b89b19057d3c6158a9889ad332eb4578c26a73",
+      "apps": [
+        "speedcam_ua"
+      ],
+      "copy": {
+        "kit/runtime": "kit/runtime",
+        "kit/platform": "kit/platform",
+        "kit/localization": "kit/localization",
+        "kit/tools": "kit/tools",
+        "kit/icons": "kit/icons",
+        "kit/LICENSE.kit": "kit/LICENSE.kit",
+        "tools/store_build.py": "tools/store_build.py",
+        "LICENSE": "LICENSE"
+      },
+      "patch": {
+        "speedcam_ua": "speedcam_es"
+      }
     }
   ],
   "tools": [

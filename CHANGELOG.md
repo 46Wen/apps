@@ -4,6 +4,14 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 8 2026
 
+- **SpeedCam 0.6.101 (Zakh294, MIT): speed cameras on the HUD, the cluster and inside the Waze / Google map on the
+  cluster, offline.** New in the Store. Its camera packs now come from this repository (`data/speedcam/packs/`) and
+  the car checks for new ones every day instead of every month. Spain is rebuilt every morning at 08:00 UTC
+  (`.github/workflows/speedcam-es.yml`, `scripts/speedcam_es.py`) from the DGT's official list (fixed cameras,
+  average-speed sections, radar cabins; NAP, CC-BY) and OpenStreetMap (ODbL, with Catalonia, the Basque Country and
+  the cities, and the limits); the other countries are mirrored from Zakh294. Fixed cameras only: no police,
+  helicopters or mobile radars, which no open source has.
+
 - **Maps on cluster 0.7.0 (Waze on Cluster 0.15.2, cluster-render 0.9.4), robertnisipeanu's latest.** New: a
   **turn card** over the cluster map from the phone's own guidance data (arrow, distance, road, arrival time and
   time left; app: Turn card, Show an example), not a screenshot. Set Instrument cluster > Central display area to
