@@ -1,5 +1,6 @@
 {
- "checked": "2026-12-07",
+ "schema": 1,
+ "checked": "2026-12-08",
  "packs": {
   "ad": {
    "bbox": [
@@ -260,19 +261,20 @@
     43.729779,
     4.267891
    ],
-   "bytes": 152435,
-   "count": 2573,
+   "count": 2668,
    "en": "Spain",
-   "fetched": "2026-11-21",
+   "fetched": "2026-12-08",
    "group": "eu",
    "iso": "ES",
    "legal": "ok",
    "name": "España",
-   "sha256": "23d486111f71faf0287a876b7cd0ea68f10508f182ded04b17232e4bf8a6304f",
-   "source": "OpenStreetMap (Overpass)",
    "uk": "Іспанія",
    "units": "kmh",
-   "updated": "2026-11-21"
+   "updated": "2026-12-08",
+   "source": "DGT (NAP, radares fijos) + OpenStreetMap (Overpass)",
+   "license": "DGT, CC-BY (https://nap.dgt.es/dataset/radares-fijos-dgt); OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+   "bytes": 160707,
+   "sha256": "4c3423a22aac5aa0a7723dc7c55be16503cfb85d2cd1c05ec33fd7c49ae74095"
   },
   "fi": {
    "bbox": [
@@ -1875,6 +1877,5 @@
    "units": "kmh",
    "updated": "2026-11-21"
   }
- },
- "schema": 1
+ }
 }
