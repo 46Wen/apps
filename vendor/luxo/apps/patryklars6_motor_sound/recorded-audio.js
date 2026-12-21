@@ -8,8 +8,8 @@ const INSTALLED_ROOT = '/var/opt/luxo-soundpack/current/audio';
 const BUILTIN = null; // Replaced by the Store builder from the verified PCM bank.
 const cache = new Map();
 function audioError(error) {
-    if (error.code === 'ENOENT') return 'Audiodatei fehlt: ' + error.path;
-    if (error.code === 'EACCES' || error.code === 'EPERM') return 'Audiodatei nicht lesbar: ' + error.path;
+    if (error.code === 'ENOENT') return 'Audio file missing: ' + error.path;
+    if (error.code === 'EACCES' || error.code === 'EPERM') return 'Audio file not readable: ' + error.path;
     return String(error.message || error);
 }
 function recordings(directory, reload) {

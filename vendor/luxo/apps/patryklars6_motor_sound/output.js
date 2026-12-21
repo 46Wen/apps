@@ -11,39 +11,39 @@ const RETRY_MS = 3500;
 const HANDSHAKE_MS = 18000;
 const HEADER_LIMIT = 160;
 const ERRORS = {
-    ALSA_UNAVAILABLE: 'ALSA-Bibliothek des Audio-Dienstes ist nicht verfügbar',
-    ALSA_ROUTE_MISSING: 'Audio-Dienst vorhanden · bestätigter ALSA-Mischpfad fehlt',
-    ALSA_OPEN_FAILED: 'Audio-Mischpfad lässt sich nicht öffnen · Dienstprotokoll prüfen',
-    ALSA_FORMAT_UNSUPPORTED: 'Audio-Mischpfad unterstützt das PCM-Format nicht',
-    CONFIG_INVALID: 'Konfiguration des Audio-Dienstes ist ungültig',
-    AUDIO_WRITE_FAILED: 'Schreibfehler am Audio-Mischpfad · Dienstprotokoll prüfen'
+    ALSA_UNAVAILABLE: 'The audio service\'s ALSA library is not available',
+    ALSA_ROUTE_MISSING: 'Audio service present · no confirmed ALSA mixing path',
+    ALSA_OPEN_FAILED: 'Audio mixing path cannot be opened · check the service log',
+    ALSA_FORMAT_UNSUPPORTED: 'Audio mixing path does not support the PCM format',
+    CONFIG_INVALID: 'The audio service\'s configuration is invalid',
+    AUDIO_WRITE_FAILED: 'Write error on the audio mixing path · check the service log'
 };
 Object.assign(ERRORS, {
-    ROUTE_NOT_SELECTED: 'Kein Audioweg ausgewählt · Audiomodus einrichten öffnen',
-    ROUTE_APPROVAL_REQUIRED: 'Audioweg gespeichert, aber erforderliche Freigabe fehlt',
-    ROUTE_BACKEND_UNSUPPORTED: 'Gespeicherter Audiomodus wird von diesem Dienst nicht unterstützt',
-    ROUTE_INVENTORY_UNAVAILABLE: 'Audiogeräte konnten nicht ermittelt werden · kein Beleg für fehlende Hardware',
-    MEDIA_UNSUPPORTED: 'BMW-Medienquelle auf dieser MGU nicht vollständig verfügbar · Diagnosebericht prüfen',
-    MEDIA_SOURCE_BUSY: 'BMW-Medienquelle wird bereits von einer anderen Sitzung verwendet',
-    MEDIA_CONNECT_FAILED: 'BMW-Audiomanager hat die Medienverbindung nicht bestätigt',
-    MEDIA_CONNECT_TIMEOUT: 'BMW-Quelle erreicht keinen bestätigten Verbindungszustand',
-    MEDIA_MANAGER_UNAVAILABLE: 'BMW-Audiodienste sind nicht erreichbar',
-    MEDIA_SOURCE_LOST: 'Andere BMW-Audioquelle gewählt · Medienmodus zum Fortsetzen erneut auswählen',
-    MEDIA_LOCK_UNSAFE: 'SmartX-Laufzeitrechte unerwartet · Ausgang wird nicht geöffnet',
-    ENOENT: 'Audio-Socket fehlt · Dienstinstallation und Start prüfen',
-    EACCES: 'Zugriff auf Audio-Dienst verweigert · UID und Socketrechte prüfen',
-    ECONNREFUSED: 'Audio-Socket vorhanden, aber Dienst nimmt keine Verbindung an',
-    UNTRUSTED_ENDPOINT: 'Audio-Socket oder sein Verzeichnis ist nicht vertrauenswürdig',
-    DIAG_TIMEOUT: 'Audio-Diagnose antwortet nicht rechtzeitig',
-    NO_RESPONSE: 'Audio-Dienst hat keine Diagnoseantwort gesendet',
-    TEST_REQUIRED: 'Passender abgeschlossener Kanaltest fehlt oder ist abgelaufen',
-    HEARING_CONFIRMATION_REQUIRED: 'Gehörte Zuordnung aller Kanäle muss ausdrücklich bestätigt werden',
-    NO_APPROVED_ROUTE: 'Kein separat freigegebener Mischpfad ausgewählt', ROUTE_MISSING: 'Ausgewähltes ALSA-Gerät fehlt',
-    ROUTE_CHANGED: 'Audioaufbau geändert · Pfadfreigabe erneut prüfen', PEER_DENIED: 'App-UID vom Audio-Dienst abgewiesen',
-    ALSA_OPEN_TIMEOUT: 'Audiogerät antwortet beim Öffnen nicht', AUDIO_BUSY: 'Ein Audiostream ist bereits aktiv',
-    AUDIO_WORKER_EXITED: 'ALSA-Ausgabeprozess beendet', PARK_REQUIRED: 'Audiotest benötigt Motor aus, P und Stillstand',
-    ROUTE_NOT_SELECTABLE: 'Diese OEM- oder Standardquelle ist kein freigegebener Mischpfad',
-    APPROVAL_REQUIRED: 'Separate Mischroute muss ausdrücklich freigegeben sein', NO_USB: 'Kein beschreibbarer USB-Datenträger erkannt'
+    ROUTE_NOT_SELECTED: 'No audio path selected · open Set up the audio mode',
+    ROUTE_APPROVAL_REQUIRED: 'Audio path saved, but the required approval is missing',
+    ROUTE_BACKEND_UNSUPPORTED: 'This service does not support the saved audio mode',
+    ROUTE_INVENTORY_UNAVAILABLE: 'Audio devices could not be read · no proof of missing hardware',
+    MEDIA_UNSUPPORTED: 'BMW media source not fully available on this MGU · check the diagnosis report',
+    MEDIA_SOURCE_BUSY: 'Another session is already using the BMW media source',
+    MEDIA_CONNECT_FAILED: 'The BMW audio manager did not confirm the media connection',
+    MEDIA_CONNECT_TIMEOUT: 'The BMW source does not reach a confirmed connection state',
+    MEDIA_MANAGER_UNAVAILABLE: 'BMW audio services are not reachable',
+    MEDIA_SOURCE_LOST: 'Another BMW audio source was chosen · select the media mode again to continue',
+    MEDIA_LOCK_UNSAFE: 'Unexpected SmartX runtime permissions · output not opened',
+    ENOENT: 'Audio socket missing · check that the service is installed and started',
+    EACCES: 'Access to the audio service denied · check UID and socket permissions',
+    ECONNREFUSED: 'Audio socket present, but the service accepts no connection',
+    UNTRUSTED_ENDPOINT: 'The audio socket or its folder is not trusted',
+    DIAG_TIMEOUT: 'The audio diagnosis does not answer in time',
+    NO_RESPONSE: 'The audio service sent no diagnosis reply',
+    TEST_REQUIRED: 'No matching finished channel test, or it has expired',
+    HEARING_CONFIRMATION_REQUIRED: 'You must expressly confirm the mapping you heard for every channel',
+    NO_APPROVED_ROUTE: 'No separately approved mixing path selected', ROUTE_MISSING: 'Selected ALSA device missing',
+    ROUTE_CHANGED: 'Audio setup changed · check the path approval again', PEER_DENIED: 'App UID rejected by the audio service',
+    ALSA_OPEN_TIMEOUT: 'Audio device does not answer when opened', AUDIO_BUSY: 'An audio stream is already active',
+    AUDIO_WORKER_EXITED: 'ALSA output process ended', PARK_REQUIRED: 'Audio test needs engine off, P and standstill',
+    ROUTE_NOT_SELECTABLE: 'This OEM or default source is not an approved mixing path',
+    APPROVAL_REQUIRED: 'The separate mixing route must be expressly approved', NO_USB: 'No writable USB drive found'
 });
 
 function inspectSocket(socketPath, fileSystem) {
@@ -78,7 +78,7 @@ class PcmOutput {
         this.channels = 0;
         this.blockedAt = null;
         this.state = 'waiting';
-        this.detail = 'Audio-Dienst wird geprüft';
+        this.detail = 'Checking the audio service';
         this.timer = null;
         this.probing = false;
         this.acceptedBytes = 0;
@@ -91,7 +91,7 @@ class PcmOutput {
         if (this.socket && this.probing === active) this.close('waiting');
         if (this.socket) {
             if (this.blockedAt !== null && now - this.blockedAt > 40) {
-                this.detail = 'Audioausgabe überlastet · Verbindung wird erneuert';
+                this.detail = 'Audio output overloaded · reconnecting';
                 this.close('waiting');
             }
             return;
@@ -99,7 +99,7 @@ class PcmOutput {
         if (now < this.nextAttempt) return;
         this.nextAttempt = now + RETRY_MS;
         if (!this.endpoint.trusted()) {
-            this.detail = 'Audio-Dienst nicht erreichbar · luxo-motor-audio im Store prüfen';
+            this.detail = 'Audio service not reachable · check luxo-motor-audio in the Store';
             return;
         }
         try {
@@ -109,13 +109,13 @@ class PcmOutput {
             let header = '';
             this.timer = setTimeout(() => {
                 if (this.socket === socket && this.channels === 0) {
-                    this.detail = 'Audio-Dienst antwortet nicht rechtzeitig';
+                    this.detail = 'The audio service does not answer in time';
                     this.close('waiting');
                 }
             }, HANDSHAKE_MS);
             const disconnected = error => {
                 if (this.socket === socket) {
-                    this.detail = error && error.code ? 'Audio-Socket: ' + error.code : 'Verbindung zum Audio-Dienst unterbrochen';
+                    this.detail = error && error.code ? 'Audio-Socket: ' + error.code : 'Connection to the audio service lost';
                     this.close('waiting');
                 }
             };
@@ -135,22 +135,22 @@ class PcmOutput {
                 if (header.indexOf('\n') < 0) return;
                 const error = /^ERROR ([A-Z_]+)\n$/.exec(header);
                 if (error) {
-                    this.detail = ERRORS[error[1]] || 'Audio-Dienst meldet einen Fehler';
+                    this.detail = ERRORS[error[1]] || 'The audio service reports an error';
                     return this.close('unavailable');
                 }
                 if (!active && /^STATUS available [245]\n$/.test(header)) {
-                    this.detail = 'ALSA-Mischpfad vorhanden · Lautsprecherverbindung im Fahrzeug prüfen';
+                    this.detail = 'ALSA mixing path present · check the speaker connection in the car';
                     return this.close('available');
                 }
                 if (this.channels || !/^READY [245]\n$/.test(header)) {
-                    this.detail = 'Audio-Dienst verwendet ein unbekanntes Protokoll';
+                    this.detail = 'The audio service uses an unknown protocol';
                     return this.close('unavailable');
                 }
                 clearTimeout(this.timer);
                 this.channels = Number(header[6]);
                 header = '';
                 this.state = 'connected';
-                this.detail = 'PCM verbunden · ' + this.channels + ' Kanäle · Fahrzeugausgabe prüfen';
+                this.detail = 'PCM connected · ' + this.channels + ' channels · check sound in the car';
             });
             this.state = 'connecting';
         } catch (e) {

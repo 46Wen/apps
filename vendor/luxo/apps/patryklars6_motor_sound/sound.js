@@ -20,7 +20,7 @@ const SPEAKERS = {
     bw: { label: 'Bowers & Wilkins', trim: 0.72, bass: 0.44, rear: true },
     up8: { label: 'MATCH UP 8', trim: 0.72, bass: 0.43, rear: true },
     up10: { label: 'MATCH UP 10', trim: 0.7, bass: 0.45, rear: true },
-    other: { label: 'Sonstiges / Aftermarket', trim: 0.7, bass: 0.5, rear: true }
+    other: { label: 'Other / aftermarket', trim: 0.7, bass: 0.5, rear: true }
 };
 const MODES = {
     eco: { label: 'ECO PRO', profile: 'v8', level: 0.35 },

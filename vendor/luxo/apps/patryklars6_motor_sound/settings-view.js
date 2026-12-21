@@ -9,7 +9,7 @@ function drawSettings(cv, page, actions) {
     cv.fillRect(0, 0, WIDTH, height, t.bg);
     cv.fillRect(0, 0, WIDTH, 61, t.top);
     if (t.secondary) cv.line(40, 60, 200, 60, 2, t.secondary);
-    cv.text('Einstellungen', 38, 43, 36, t.text, { font: 'bold' });
+    cv.text('Settings', 38, 43, 36, t.text, { font: 'bold' });
     cv.text(t.label, WIDTH - 43, 41, 24, t.accent, { align: 'right' });
 
     const top = 76, menuWidth = 308;

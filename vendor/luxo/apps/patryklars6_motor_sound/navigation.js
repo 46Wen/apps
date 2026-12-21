@@ -7,8 +7,8 @@ function navigation(cv, title, theme, actions) {
     cv.fillRect(0, 61, 1080, 14, t.bg);
     cv.text(title, 28, 43, 35, t.text, { font: 'bold' });
     if (cv.targets) cv.targets = cv.targets.filter(target => target.y >= 61 || target.x >= 1080);
-    [['Zurück', 510, 150, actions.back, 'nav-back'], ['Hauptmenü', 672, 185, actions.home, 'nav-home'],
-        ['BMW-Menü', 869, 185, actions.native, 'nav-native']].forEach(([label, x, width, action, key]) => {
+    [['Back', 510, 150, actions.back, 'nav-back'], ['Main menu', 672, 185, actions.home, 'nav-home'],
+        ['BMW menu', 869, 185, actions.native, 'nav-native']].forEach(([label, x, width, action, key]) => {
         cv.roundRect(x, 8, width, 44, 9, t.fill);
         cv.text(label, x + width / 2, 38, 27, t.text, { align: 'center', font: 'bold' });
         if (cv.own) cv.target(x, 8, width, 44, action, key);
@@ -31,7 +31,7 @@ function drawDiagnostics(cv, diagnostics, theme) {
         if (cv.own && row.action) cv.target(25, y, 1550, 77, row.action, 'diag-' + row.id);
     });
     cv.text((from + 1) + '–' + Math.min(from + size, rows.length) + ' / ' + rows.length, 800, h - 22, 27, t.dim, { align: 'center' });
-    [['Vorherige Seite', 28, -1], ['Weitere Einträge', 1290, 1]].forEach(([label, x, step]) => {
+    [['Previous page', 28, -1], ['More entries', 1290, 1]].forEach(([label, x, step]) => {
         cv.roundRect(x, h - 56, 280, 48, 9, t.fill);
         cv.text(label, x + 140, h - 24, 26, t.text, { align: 'center' });
         if (cv.own) cv.target(x, h - 56, 280, 48, () => diagnostics.turn(step, size), 'diag-page-' + step);

@@ -10,7 +10,7 @@ const originals = [
     { id: 'luxo_d530', base: 'diesel6', name: 'LUXO 530d Sport', pipe: 3.4, tone: 780, bright: 2100, rough: .13 },
     { id: 'luxo_gt', base: 'v12', name: 'LUXO V12 Grand Touring', pipe: 3.6, tone: 1000, bright: 2700, rough: .035 }
 ].map(p => Object.assign({}, PROFILES.find(x => x.id === p.base), p));
-const REAL = {id:'real_v8_novitec',name:'Real V8 · NOVITEC',group:'Aufnahme',kind:'recording',redline:9000};
+const REAL = {id:'real_v8_novitec',name:'Real V8 · NOVITEC',group:'Recording',kind:'recording',redline:9000};
 const BANK = [REAL].concat(originals,PROFILES);
 const PROFILE_PAGES = Math.ceil(BANK.length/6);
 const AUTO = { v6: 'inline6', v8: 'luxo_touring', f90: 'v8_cross', m: 'v8_flat', diesel: 'luxo_d530', individual: 'luxo_gt' };

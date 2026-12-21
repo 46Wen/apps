@@ -59,25 +59,25 @@ class NativeMenu {
         const group = name => this.open({ kind: 'settings', group: name });
         if (this.page.kind === 'root') {
             return [
-                row('Motorsound', cfg.enabled ? 'Ein · zum Stummschalten drücken' : 'Aus · zum Einschalten drücken', () => s.set('enabled', !cfg.enabled)),
-                row('LUXO-Oberfläche', this.callbacks.graphicsStatus(), this.callbacks.canGraphics() ? () => this.callbacks.graphics() : null),
-                row('Soundprofile', cfg.profileLabel || 'Automatik wartet auf Fahrmodus', () => this.open({ kind: 'profiles' })),
-                row('Sound-Tuning', 'Motor, Turbo, Auspuff, Pop & Bangs', () => this.open({ kind: 'tuningProfiles' })),
-                row('Lautstärke und Audio', out.detail || 'Audiopfad prüfen', () => this.open({ kind: 'audio' })),
-                row('Audio-Diagnose', 'Dienst, Geräte, Kanaltest und JSON-/USB-Bericht', () => {
+                row('Engine sound', cfg.enabled ? 'On · press to mute' : 'Off · press to switch on', () => s.set('enabled', !cfg.enabled)),
+                row('LUXO interface', this.callbacks.graphicsStatus(), this.callbacks.canGraphics() ? () => this.callbacks.graphics() : null),
+                row('Sound profiles', cfg.profileLabel || 'Automatic is waiting for the drive mode', () => this.open({ kind: 'profiles' })),
+                row('Sound tuning', 'Engine, turbo, exhaust, pops & bangs', () => this.open({ kind: 'tuningProfiles' })),
+                row('Volume and audio', out.detail || 'Check the audio path', () => this.open({ kind: 'audio' })),
+                row('Audio diagnosis', 'Service, devices, channel test and JSON/USB report', () => {
                     void this.callbacks.diagnostics.refresh(); return this.open({ kind: 'diagnostics' });
                 }),
-                row('Live-Fahrzeugdaten', 'Empfangene Werte anzeigen', () => this.open({ kind: 'live' })),
-                row('Lautsprecher', cfg.speaker.label, () => group('Lautsprecher')),
-                row('Fahrmodi', s.get('autoMode') ? 'Automatik ein' : 'Manuell', () => group('Fahrmodi')),
-                row('Design und Darstellung', s.display('theme'), () => group('Oberfläche')),
-                row('Alle Einstellungen', 'Gespeicherte Einstellungen', () => this.open({ kind: 'groups' })),
-                row('Hilfe', 'Bedienung und Audiovoraussetzungen', () => this.open({ kind: 'help' }))
+                row('Live vehicle data', 'Show the values received', () => this.open({ kind: 'live' })),
+                row('Speakers', cfg.speaker.label, () => group('Speakers')),
+                row('Drive modes', s.get('autoMode') ? 'Automatic on' : 'Manual', () => group('Drive modes')),
+                row('Design and display', s.display('theme'), () => group('Interface')),
+                row('All settings', 'Saved settings', () => this.open({ kind: 'groups' })),
+                row('Help', 'Controls and audio requirements', () => this.open({ kind: 'help' }))
             ];
         }
         if (this.page.kind === 'profiles' || this.page.kind === 'tuningProfiles') {
             return PROFILE_CARDS.map(profile => row(profile.name,
-                this.page.kind === 'profiles' ? cfg.profileId === profile.id ? 'Ausgewählt' : 'Manuell auswählen' : 'Einstellungen bearbeiten', () => {
+                this.page.kind === 'profiles' ? cfg.profileId === profile.id ? 'Selected' : 'Select manually' : 'Edit settings', () => {
                     if (this.page.kind === 'profiles') this.callbacks.select(profile.id);
                     else return this.open({ kind: 'effects', profile: profile.id });
                 }));
@@ -87,20 +87,20 @@ class NativeMenu {
             return EFFECTS.map(effect => row(effect.name, profile.name, () => this.open({
                 kind: 'settings', group: profile.name, profile: profile.id, effect: effect.id
             }))).concat([
-                row('Alle Profilwerte', profile.name, () => group(profile.name)),
-                row('Profil zurücksetzen', profile.name + ' auf Standard setzen', () => this.open({ kind: 'reset', profile: profile.id }))
+                row('All profile values', profile.name, () => group(profile.name)),
+                row('Reset the profile', profile.name + ' back to defaults', () => this.open({ kind: 'reset', profile: profile.id }))
             ]);
         }
-        if (this.page.kind === 'reset') return [row('Zurücksetzen bestätigen', 'Nur ' + this.page.profile,
+        if (this.page.kind === 'reset') return [row('Confirm the reset', 'Only ' + this.page.profile,
             () => { this.callbacks.reset(this.page.profile); return this.back(); })];
         if (this.page.kind === 'groups') {
             const groups = Array.from(new Set(s.schema.filter(item => !item.hidden).map(item => item.group)));
-            return groups.map(name => row(name, 'Öffnen', () => group(name)));
+            return groups.map(name => row(name, 'Open', () => group(name)));
         }
         if (this.page.kind === 'settings') {
             const items = this.callbacks.offered(this.page.group, this.page.profile, this.page.effect);
             return items.map(item => row(item.label,
-                item.type === 'bool' ? s.get(item.key) ? 'Ein' : 'Aus' : s.display(item.key), () => {
+                item.type === 'bool' ? s.get(item.key) ? 'On' : 'Off' : s.display(item.key), () => {
                     if (item.type === 'bool') s.set(item.key, s.get(item.key) !== true);
                     else return this.open({ kind: 'values', key: item.key });
                 }));
@@ -108,49 +108,49 @@ class NativeMenu {
         if (this.page.kind === 'values') {
             const item = s.item(this.page.key);
             const options = item.type === 'choice' ? item.options : item.steps.map(value => [value, s.numberText(item, value)]);
-            return options.map(option => row(String(option[1]), option[0] === s.get(item.key) ? 'Ausgewählt' : '', () => {
+            return options.map(option => row(String(option[1]), option[0] === s.get(item.key) ? 'Selected' : '', () => {
                 s.set(item.key, option[0]);
                 return this.back();
             }));
         }
         if (this.page.kind === 'audio') {
-            return [row('Audio-Diagnose', 'Geräte und Fehlerursache prüfen', () => {
+            return [row('Audio diagnosis', 'Check devices and the cause of the error', () => {
                 void this.callbacks.diagnostics.refresh(); return this.open({ kind: 'diagnostics' });
-            }), row('Audioausgabe', out.detail || 'Wird geprüft'), row('Kanäle', channelStatus(out.channels)),
-                row('App-Pegel', s.display('level'), () => this.open({ kind: 'values', key: 'level' })),
-                row('Pegelgrenze', s.display('limit'), () => this.open({ kind: 'values', key: 'limit' })),
-                row('Audio erneut prüfen', 'Verbindung zum Audio-Dienst testen', () => out.retry()),
-                row('Audio-Ausgabepfad', s.display('audioRoute'), () => this.open({ kind: 'values', key: 'audioRoute' })),
-                row('Musik / Motorsound', s.display('mixPriority'), () => this.open({ kind: 'values', key: 'mixPriority' })),
-                row('Parallele Musik', 'CarPlay Mix: Equalizer DSP 0.4.2 + laufende Musik'),
-                row('BMW-Lautstärke', 'Unabhängigkeit hängt vom RAM- und Verstärkerpfad ab')];
+            }), row('Audio output', out.detail || 'Checking'), row('Channels', channelStatus(out.channels)),
+                row('App level', s.display('level'), () => this.open({ kind: 'values', key: 'level' })),
+                row('Level limit', s.display('limit'), () => this.open({ kind: 'values', key: 'limit' })),
+                row('Check audio again', 'Test the connection to the audio service', () => out.retry()),
+                row('Audio output path', s.display('audioRoute'), () => this.open({ kind: 'values', key: 'audioRoute' })),
+                row('Music / engine sound', s.display('mixPriority'), () => this.open({ kind: 'values', key: 'mixPriority' })),
+                row('Music in parallel', 'CarPlay Mix: Equalizer DSP 0.4.2 + music playing'),
+                row('BMW volume', 'Independence depends on the RAM and amplifier path')];
         }
         if (this.page.kind === 'diagnostics') return this.callbacks.diagnostics.rows();
         if (this.page.kind === 'live') {
-            const unknown = 'Nicht verfügbar';
-            return [row('Drehzahl', data.rpm === null ? unknown : Math.round(data.rpm) + ' U/min'),
-                row('Geschwindigkeit', data.speed === null ? unknown : Math.round(data.speed) + ' km/h'),
-                row('Motor', ({ off: 'Aus', starting: 'Startet', running: 'An' })[data.engine] || unknown),
-                row('Fahrmodus', data.mode === null ? unknown : MODES[data.mode].label),
-                row('Gang', data.gear === null ? data.stage || unknown : [data.stage, data.gear].filter(x => x !== null).join(' ')),
-                row('Motorleerlauf', data.idle === null ? unknown : data.idle ? 'Ja · auch in D bei Stillstand möglich' : 'Nein'),
-                row('Fahrzeug steht', data.stationary === null || data.stationary === undefined ? unknown : data.stationary ? 'Ja' : 'Nein'),
-                row('Pedalverlauf', ({ rising: 'Gas geben', falling: 'Gaswegnahme', steady: 'Unverändert' })[data.pedalPhase] || unknown),
-                row('Beschleunigung', data.acceleration === null ? unknown : data.acceleration.toFixed(1) + ' m/s²')];
+            const unknown = 'Not available';
+            return [row('Engine speed', data.rpm === null ? unknown : Math.round(data.rpm) + ' rpm'),
+                row('Speed', data.speed === null ? unknown : Math.round(data.speed) + ' km/h'),
+                row('Engine', ({ off: 'Off', starting: 'Starting', running: 'On' })[data.engine] || unknown),
+                row('Drive mode', data.mode === null ? unknown : MODES[data.mode].label),
+                row('Gear', data.gear === null ? data.stage || unknown : [data.stage, data.gear].filter(x => x !== null).join(' ')),
+                row('Engine idling', data.idle === null ? unknown : data.idle ? 'Yes · also possible in D at standstill' : 'No'),
+                row('Car stationary', data.stationary === null || data.stationary === undefined ? unknown : data.stationary ? 'Yes' : 'No'),
+                row('Pedal movement', ({ rising: 'Accelerating', falling: 'Lifting off', steady: 'Unchanged' })[data.pedalPhase] || unknown),
+                row('Acceleration', data.acceleration === null ? unknown : data.acceleration.toFixed(1) + ' m/s²')];
         }
-        return [row('Bedienung', 'Zeile mit Touch oder Controller drücken. Zurück und Weitere Seiten unten.'),
-            row('LUXO-Grafik', 'Benötigt mgu-render/1 mit Touch-Routing. BMW-Menüs funktionieren auch ohne Renderer.'),
-            row('Grafik-Navigation', 'Zurück und Hauptmenü stehen auf jeder Unterseite. BMW-Menü ist die Rückfallebene.'),
-            row('Diagnosebericht', 'Audio-Diagnose: lokal speichern; separater Diagnosezugang exportiert auch bei PCM-Ausfall auf USB.'),
-            row('Einstellungen', 'Jede Änderung wird automatisch in data/settings.json gespeichert.'),
-            row('Kein Ton', out.detail || 'Audio-Diagnose öffnen und vorhandene Ausgänge prüfen.'),
-            row('Fahrzeugdaten', 'Nur echte Daten. Optionaler kurzer Nachklang nach gemeldetem Motorstopp in P.'),
-            row('Klangbank', 'Real V8, 24 Syntheseprofile oder bisherige Aufnahmebank. Keine bestätigten BMW-Originalaufnahmen.'),
-            row('Pop & Bangs', 'Pro Profil einschalten. Intensität, Lautstärke, Härte und Häufigkeit getrennt einstellen.'),
-            row('Schalt-Effekte', 'Turbo/Knall brauchen gemeldete Gänge. Keine Gangschätzung aus Drehzahl oder Geschwindigkeit.'),
-            row('Hintergrund', 'Sound läuft ohne geöffnetes Menü, solange MGU aktiv ist und frische Fahrzeugdaten vorliegen.'),
-            row('Audiomodus', 'Audio-Diagnose: BMW-Medienquelle ist Stereo, ersetzt Musik und folgt BMW-Lautstärke.'),
-            row('MGU-Store-Update', '0.5.3 zum Fahrzeugtest: bestehende GitHub-Quelle aktualisieren.')];
+        return [row('Controls', 'Press a row by touch or controller. Back and more pages at the bottom.'),
+            row('LUXO graphics', 'Needs mgu-render/1 with touch routing. The BMW menus also work without a renderer.'),
+            row('Graphic navigation', 'Back and main menu are on every page. The BMW menu is the fallback.'),
+            row('Diagnosis report', 'Audio diagnosis: save locally; a separate diagnosis access exports to USB even if PCM fails.'),
+            row('Settings', 'Every change is saved automatically in data/settings.json.'),
+            row('No sound', out.detail || 'Open the audio diagnosis and check the available outputs.'),
+            row('Vehicle data', 'Real data only. Optional short tail after a reported engine stop in P.'),
+            row('Sound bank', 'Real V8, 24 synthesised profiles or the previous recording bank. No confirmed original BMW recordings.'),
+            row('Pops & bangs', 'Switch on per profile. Intensity, volume, hardness and frequency are set separately.'),
+            row('Shift effects', 'Turbo/bang need reported gears. The gear is never guessed from engine speed or road speed.'),
+            row('Background', 'Sound runs without the menu open while the MGU is on and vehicle data is current.'),
+            row('Audio mode', 'Audio diagnosis: the BMW media source is stereo, replaces music and follows the BMW volume.'),
+            row('MGU Store update', '0.5.3 for testing in the car: refresh the existing GitHub source.')];
     }
 
     async render() {
@@ -176,9 +176,9 @@ class NativeMenu {
                     return Promise.all(writes);
                 }));
                 await Promise.all([
-                    this.ui.cells('NATIVE_BACK', 0, { Text1stRow: 'Zurück / Hauptmenü', Text2ndRow: '' }),
-                    this.ui.cells('NATIVE_PREV', 0, { Text1stRow: 'Vorherige Seite', Text2ndRow: '' }),
-                    this.ui.cells('NATIVE_NEXT', 0, { Text1stRow: 'Weitere Einträge', Text2ndRow: '' }),
+                    this.ui.cells('NATIVE_BACK', 0, { Text1stRow: 'Back / main menu', Text2ndRow: '' }),
+                    this.ui.cells('NATIVE_PREV', 0, { Text1stRow: 'Previous page', Text2ndRow: '' }),
+                    this.ui.cells('NATIVE_NEXT', 0, { Text1stRow: 'More entries', Text2ndRow: '' }),
                     this.ui.visible('NATIVE_BACK', this.stack.length > 0),
                     this.ui.visible('NATIVE_PREV', this.page.offset > 0),
                     this.ui.visible('NATIVE_NEXT', this.page.offset + PAGE_SIZE < all.length)

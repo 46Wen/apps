@@ -1,8 +1,8 @@
 {
   "id": "patryklars6_motor_sound",
   "title": "LUXO Motor Sound",
-  "description": "Version 0.5.3 · LUXO Studio: Live-Motorsound, Real V8, direkte Oberfläche und automatische Audiowegprüfung für iDrive 7.",
-  "version": "0.5.3",
+  "description": "LUXO Studio: live engine sound, Real V8, direct interface and automatic audio path check for iDrive 7. (46Wen: in English)",
+  "version": "0.5.301",
   "vendor": "patryklars6",
   "loggingId": "LUXO",
   "iconGlyph": "gauge",
@@ -15,30 +15,30 @@
   "memoryKB": 153600,
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
-      "_optional": "Drehzahl und Motorstatus",
+      "_optional": "Engine speed and state",
       "statusEngineSpeed2": "rs",
       "statusEngineStatus": "rs"
     },
     "de.bmw.infotainment.vehicle.Vehicle2": {
-      "_optional": "Geschwindigkeit",
+      "_optional": "Speed",
       "statusCarSpeed2": "rs"
     },
     "de.bmw.infrastructure.VehicleInformation": {
-      "_optional": "Gang und Wählhebel",
+      "_optional": "Gear and selector lever",
       "statusGearboxDrive": "rs",
       "DataPowerTrain2": "rs"
     },
     "de.bmw.infotainment.drivingexcitement.FES": {
-      "_optional": "BMW-Fahrmodus und Drehmoment",
+      "_optional": "BMW drive mode and torque",
       "statusFESVehicleDynamicSwitchHMI": "rs",
       "statusActualValueTorque2": "rs"
     },
     "de.bmw.powertrain.AcceleratorPedal": {
-      "_optional": "Pedal und Gaswegnahme",
+      "_optional": "Pedal and lift-off",
       "AngleAcceleratorPedal": "rs"
     },
     "de.bmw.infotainment.vehicle.CDS2": {
-      "_optional": "Längsbeschleunigung",
+      "_optional": "Longitudinal acceleration",
       "statusLongitudinalAccelerationMassCenter": "rs"
     }
   },
@@ -52,23 +52,23 @@
       "buttons": [
         [
           "BTN_BACK",
-          "Zurück"
+          "Back"
         ],
         [
           "BTN_HOME",
-          "Hauptmenü"
+          "Main menu"
         ],
         [
           "BTN_AUDIO",
-          "Audio-Diagnose"
+          "Audio diagnosis"
         ],
         [
           "BTN_BMW_MENU",
-          "BMW-Menü"
+          "BMW menu"
         ],
         [
           "BTN_MUTE",
-          "Stumm"
+          "Muted"
         ]
       ]
     },
@@ -76,7 +76,7 @@
       "name": "NATIVE",
       "kind": "menu",
       "settings": false,
-      "title": "LUXO Motor Sound · BMW-Menü",
+      "title": "LUXO Motor Sound · BMW menu",
       "items": [
         [
           "tworow",
@@ -121,17 +121,17 @@
         [
           "tworow",
           "NATIVE_BACK",
-          "Zurück / Hauptmenü"
+          "Back / main menu"
         ],
         [
           "tworow",
           "NATIVE_PREV",
-          "Vorherige Seite"
+          "Previous page"
         ],
         [
           "tworow",
           "NATIVE_NEXT",
-          "Weitere Einträge"
+          "More entries"
         ]
       ]
     }
@@ -139,39 +139,63 @@
   "settings": [
     {
       "key": "enabled",
-      "label": "Motorsound aktiv",
+      "label": "Engine sound on",
       "type": "bool",
       "default": false,
-      "group": "Motorsound"
+      "group": "Engine sound"
     },
     {
       "key": "level",
-      "label": "Motorsound-Pegel",
+      "label": "Engine sound level",
       "type": "number",
       "default": 30,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
-      "group": "Motorsound"
+      "group": "Engine sound"
     },
     {
       "key": "limit",
-      "label": "Pegelgrenze",
+      "label": "Level limit",
       "type": "number",
       "default": 55,
-      "steps": [ 10, 20, 30, 40, 50, 55, 60, 70, 80, 90, 100 ],
+      "steps": [
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
-      "group": "Motorsound"
+      "group": "Engine sound"
     },
     {
       "key": "autoMode",
-      "label": "Automatisch nach Fahrmodus",
+      "label": "Automatic by drive mode",
       "type": "bool",
       "default": true,
-      "group": "Fahrmodi"
+      "group": "Drive modes"
     },
     {
       "key": "manualProfile",
-      "label": "Manuelles Profil",
+      "label": "Manual profile",
       "type": "choice",
       "default": "v8",
       "options": [
@@ -200,7 +224,7 @@
           "Individual"
         ]
       ],
-      "group": "Motorsound",
+      "group": "Engine sound",
       "when": {
         "autoMode": false
       }
@@ -236,7 +260,7 @@
           "Individual"
         ]
       ],
-      "group": "Fahrmodi",
+      "group": "Drive modes",
       "when": {
         "autoMode": true
       }
@@ -272,7 +296,7 @@
           "Individual"
         ]
       ],
-      "group": "Fahrmodi",
+      "group": "Drive modes",
       "when": {
         "autoMode": true
       }
@@ -308,7 +332,7 @@
           "Individual"
         ]
       ],
-      "group": "Fahrmodi",
+      "group": "Drive modes",
       "when": {
         "autoMode": true
       }
@@ -344,7 +368,7 @@
           "Individual"
         ]
       ],
-      "group": "Fahrmodi",
+      "group": "Drive modes",
       "when": {
         "autoMode": true
       }
@@ -380,104 +404,134 @@
           "Individual"
         ]
       ],
-      "group": "Fahrmodi",
+      "group": "Drive modes",
       "when": {
         "autoMode": true
       }
     },
     {
       "key": "v6_engineOn",
-      "label": "Motorsound ein",
+      "label": "Engine sound on",
       "default": true,
       "group": "V6 Sound",
       "type": "bool"
     },
     {
       "key": "v6_turboOn",
-      "label": "Turbosound ein",
+      "label": "Turbo sound on",
       "default": true,
       "group": "V6 Sound",
       "type": "bool"
     },
     {
       "key": "v6_exhaustOn",
-      "label": "Auspuffklang ein",
+      "label": "Exhaust sound on",
       "default": true,
       "group": "V6 Sound",
       "type": "bool"
     },
     {
       "key": "v6_liftOn",
-      "label": "Turbo-Pfeifen ein",
+      "label": "Turbo whistle on",
       "default": true,
       "group": "V6 Sound",
       "type": "bool"
     },
     {
       "key": "v6_bangOn",
-      "label": "Pop & Bangs ein",
+      "label": "Pops & bangs on",
       "default": false,
       "group": "V6 Sound",
       "type": "bool"
     },
     {
       "key": "v6_engineVolume",
-      "label": "Lautstärke Motor",
+      "label": "Engine volume",
       "default": 100,
       "group": "V6 Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "v6_turboVolume",
-      "label": "Lautstärke Turbo",
+      "label": "Turbo volume",
       "default": 100,
       "group": "V6 Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "v6_exhaustVolume",
-      "label": "Lautstärke Auspuff",
+      "label": "Exhaust volume",
       "default": 100,
       "group": "V6 Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "v6_bang",
-      "label": "Pop & Bangs – Intensität",
+      "label": "Pops & bangs: intensity",
       "default": 50,
       "group": "V6 Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_character",
-      "label": "Klangcharakter",
+      "label": "Sound character",
       "default": "natural",
       "group": "V6 Sound",
       "type": "choice",
       "options": [
         [
           "natural",
-          "Profiltypisch"
+          "As the profile"
         ],
         [
           "deep",
-          "Tief"
+          "Deep"
         ],
         [
           "balanced",
-          "Ausgewogen"
+          "Balanced"
         ],
         [
           "sport",
-          "Sportlich"
+          "Sporty"
         ],
         [
           "mperformance",
@@ -487,14 +541,14 @@
     },
     {
       "key": "v6_balance",
-      "label": "Profil-Balance links / rechts",
+      "label": "Profile balance left / right",
       "default": "global",
       "group": "V6 Sound",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -536,14 +590,14 @@
     },
     {
       "key": "v6_fader",
-      "label": "Profil-Fader vorn / hinten",
+      "label": "Profile fader front / rear",
       "default": "global",
       "group": "V6 Sound",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -585,10 +639,23 @@
     },
     {
       "key": "v6_engine",
-      "label": "Motor",
+      "label": "Engine",
       "type": "number",
       "default": 75,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 75, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        75,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V6 Sound"
     },
@@ -597,16 +664,42 @@
       "label": "Turbo",
       "type": "number",
       "default": 23,
-      "steps": [ 0, 10, 20, 23, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        23,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V6 Sound"
     },
     {
       "key": "v6_exhaust",
-      "label": "Auspuff",
+      "label": "Exhaust",
       "type": "number",
       "default": 56,
-      "steps": [ 0, 10, 20, 30, 40, 50, 56, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        56,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V6 Sound"
     },
@@ -615,87 +708,162 @@
       "label": "Bass",
       "type": "number",
       "default": 43,
-      "steps": [ 0, 10, 20, 30, 40, 43, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        43,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V6 Sound"
     },
     {
       "key": "v6_lift",
-      "label": "Turbo bei Gaswegnahme",
+      "label": "Turbo on lift-off",
       "type": "number",
       "default": 25,
-      "steps": [ 0, 10, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        25,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V6 Sound"
     },
     {
       "key": "v6_boostOn",
-      "label": "Turbo-Pfeifen beim Beschleunigen",
+      "label": "Turbo whistle when accelerating",
       "type": "bool",
       "default": true,
       "group": "V6 Sound"
     },
     {
       "key": "v6_boost",
-      "label": "Pfeifen beim Beschleunigen",
+      "label": "Whistle when accelerating",
       "type": "number",
       "default": 40,
       "group": "V6 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_bangRate",
-      "label": "Pop & Bangs – Häufigkeit",
+      "label": "Pops & bangs: frequency",
       "type": "number",
       "default": 30,
       "group": "V6 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_bassOn",
-      "label": "Bass ein",
+      "label": "Bass on",
       "type": "bool",
       "default": true,
       "group": "V6 Sound"
     },
     {
       "key": "v6_depth",
-      "label": "Klangtiefe",
+      "label": "Sound depth",
       "type": "number",
       "default": 50,
       "group": "V6 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_engineCenter",
-      "label": "Motor: Center-Anteil",
+      "label": "Engine: centre share",
       "type": "number",
       "default": 55,
       "group": "V6 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 55, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_turboStyle",
-      "label": "Turbo-Klang",
+      "label": "Turbo sound type",
       "type": "choice",
       "default": "classic",
       "group": "V6 Sound",
       "options": [
         [
           "soft",
-          "Dezent"
+          "Subtle"
         ],
         [
           "classic",
-          "Klassisch"
+          "Classic"
         ],
         [
           "high",
-          "Hell"
+          "Bright"
         ],
         [
           "twin",
@@ -705,30 +873,67 @@
     },
     {
       "key": "v6_enginePan",
-      "label": "Motor · Balance",
+      "label": "Engine · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_engineFader",
-      "label": "Motor · Vorn / Hinten",
+      "label": "Engine · Front / rear",
       "type": "number",
       "default": -85,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ -100, -90, -85, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -85,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_engineRouteGain",
-      "label": "Motor · Verteilungspegel",
+      "label": "Engine · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_turboPan",
@@ -737,173 +942,314 @@
       "default": 70,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 70, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        70,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_turboFader",
-      "label": "Turbo · Vorn / Hinten",
+      "label": "Turbo · Front / rear",
       "type": "number",
       "default": -80,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ -100, -90, -80, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -80,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_turboRouteGain",
-      "label": "Turbo · Verteilungspegel",
+      "label": "Turbo · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_exhaustPan",
-      "label": "Auspuff · Balance",
+      "label": "Exhaust · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_exhaustFader",
-      "label": "Auspuff · Vorn / Hinten",
+      "label": "Exhaust · Front / rear",
       "type": "number",
       "default": 80,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 80, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_exhaustRouteGain",
-      "label": "Auspuff · Verteilungspegel",
+      "label": "Exhaust · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_bangPan",
-      "label": "Pop & Bangs · Balance",
+      "label": "Pops & bangs · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_bangFader",
-      "label": "Pop & Bangs · Vorn / Hinten",
+      "label": "Pops & bangs · Front / rear",
       "type": "number",
       "default": 90,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_bangRouteGain",
-      "label": "Pop & Bangs · Verteilungspegel",
+      "label": "Pops & bangs · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "V6 Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_engineOn",
-      "label": "Motorsound ein",
+      "label": "Engine sound on",
       "default": true,
       "group": "V8 Sound",
       "type": "bool"
     },
     {
       "key": "v8_turboOn",
-      "label": "Turbosound ein",
+      "label": "Turbo sound on",
       "default": true,
       "group": "V8 Sound",
       "type": "bool"
     },
     {
       "key": "v8_exhaustOn",
-      "label": "Auspuffklang ein",
+      "label": "Exhaust sound on",
       "default": true,
       "group": "V8 Sound",
       "type": "bool"
     },
     {
       "key": "v8_liftOn",
-      "label": "Turbo-Pfeifen ein",
+      "label": "Turbo whistle on",
       "default": true,
       "group": "V8 Sound",
       "type": "bool"
     },
     {
       "key": "v8_bangOn",
-      "label": "Pop & Bangs ein",
+      "label": "Pops & bangs on",
       "default": false,
       "group": "V8 Sound",
       "type": "bool"
     },
     {
       "key": "v8_engineVolume",
-      "label": "Lautstärke Motor",
+      "label": "Engine volume",
       "default": 100,
       "group": "V8 Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "v8_turboVolume",
-      "label": "Lautstärke Turbo",
+      "label": "Turbo volume",
       "default": 100,
       "group": "V8 Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "v8_exhaustVolume",
-      "label": "Lautstärke Auspuff",
+      "label": "Exhaust volume",
       "default": 100,
       "group": "V8 Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "v8_bang",
-      "label": "Pop & Bangs – Intensität",
+      "label": "Pops & bangs: intensity",
       "default": 50,
       "group": "V8 Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_character",
-      "label": "Klangcharakter",
+      "label": "Sound character",
       "default": "natural",
       "group": "V8 Sound",
       "type": "choice",
       "options": [
         [
           "natural",
-          "Profiltypisch"
+          "As the profile"
         ],
         [
           "deep",
-          "Tief"
+          "Deep"
         ],
         [
           "balanced",
-          "Ausgewogen"
+          "Balanced"
         ],
         [
           "sport",
-          "Sportlich"
+          "Sporty"
         ],
         [
           "mperformance",
@@ -913,14 +1259,14 @@
     },
     {
       "key": "v8_balance",
-      "label": "Profil-Balance links / rechts",
+      "label": "Profile balance left / right",
       "default": "global",
       "group": "V8 Sound",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -962,14 +1308,14 @@
     },
     {
       "key": "v8_fader",
-      "label": "Profil-Fader vorn / hinten",
+      "label": "Profile fader front / rear",
       "default": "global",
       "group": "V8 Sound",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -1011,10 +1357,23 @@
     },
     {
       "key": "v8_engine",
-      "label": "Motor",
+      "label": "Engine",
       "type": "number",
       "default": 77,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 77, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        77,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V8 Sound"
     },
@@ -1023,16 +1382,42 @@
       "label": "Turbo",
       "type": "number",
       "default": 13,
-      "steps": [ 0, 10, 13, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        13,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V8 Sound"
     },
     {
       "key": "v8_exhaust",
-      "label": "Auspuff",
+      "label": "Exhaust",
       "type": "number",
       "default": 75,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 75, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        75,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V8 Sound"
     },
@@ -1041,87 +1426,162 @@
       "label": "Bass",
       "type": "number",
       "default": 62,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 62, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        62,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V8 Sound"
     },
     {
       "key": "v8_lift",
-      "label": "Turbo bei Gaswegnahme",
+      "label": "Turbo on lift-off",
       "type": "number",
       "default": 17,
-      "steps": [ 0, 10, 17, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        17,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "V8 Sound"
     },
     {
       "key": "v8_boostOn",
-      "label": "Turbo-Pfeifen beim Beschleunigen",
+      "label": "Turbo whistle when accelerating",
       "type": "bool",
       "default": true,
       "group": "V8 Sound"
     },
     {
       "key": "v8_boost",
-      "label": "Pfeifen beim Beschleunigen",
+      "label": "Whistle when accelerating",
       "type": "number",
       "default": 40,
       "group": "V8 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_bangRate",
-      "label": "Pop & Bangs – Häufigkeit",
+      "label": "Pops & bangs: frequency",
       "type": "number",
       "default": 30,
       "group": "V8 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_bassOn",
-      "label": "Bass ein",
+      "label": "Bass on",
       "type": "bool",
       "default": true,
       "group": "V8 Sound"
     },
     {
       "key": "v8_depth",
-      "label": "Klangtiefe",
+      "label": "Sound depth",
       "type": "number",
       "default": 50,
       "group": "V8 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_engineCenter",
-      "label": "Motor: Center-Anteil",
+      "label": "Engine: centre share",
       "type": "number",
       "default": 55,
       "group": "V8 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 55, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_turboStyle",
-      "label": "Turbo-Klang",
+      "label": "Turbo sound type",
       "type": "choice",
       "default": "classic",
       "group": "V8 Sound",
       "options": [
         [
           "soft",
-          "Dezent"
+          "Subtle"
         ],
         [
           "classic",
-          "Klassisch"
+          "Classic"
         ],
         [
           "high",
-          "Hell"
+          "Bright"
         ],
         [
           "twin",
@@ -1131,30 +1591,67 @@
     },
     {
       "key": "v8_enginePan",
-      "label": "Motor · Balance",
+      "label": "Engine · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_engineFader",
-      "label": "Motor · Vorn / Hinten",
+      "label": "Engine · Front / rear",
       "type": "number",
       "default": -85,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ -100, -90, -85, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -85,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_engineRouteGain",
-      "label": "Motor · Verteilungspegel",
+      "label": "Engine · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_turboPan",
@@ -1163,173 +1660,314 @@
       "default": 70,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 70, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        70,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_turboFader",
-      "label": "Turbo · Vorn / Hinten",
+      "label": "Turbo · Front / rear",
       "type": "number",
       "default": -80,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ -100, -90, -80, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -80,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_turboRouteGain",
-      "label": "Turbo · Verteilungspegel",
+      "label": "Turbo · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_exhaustPan",
-      "label": "Auspuff · Balance",
+      "label": "Exhaust · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_exhaustFader",
-      "label": "Auspuff · Vorn / Hinten",
+      "label": "Exhaust · Front / rear",
       "type": "number",
       "default": 80,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 80, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_exhaustRouteGain",
-      "label": "Auspuff · Verteilungspegel",
+      "label": "Exhaust · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_bangPan",
-      "label": "Pop & Bangs · Balance",
+      "label": "Pops & bangs · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_bangFader",
-      "label": "Pop & Bangs · Vorn / Hinten",
+      "label": "Pops & bangs · Front / rear",
       "type": "number",
       "default": 90,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_bangRouteGain",
-      "label": "Pop & Bangs · Verteilungspegel",
+      "label": "Pops & bangs · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "V8 Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_engineOn",
-      "label": "Motorsound ein",
+      "label": "Engine sound on",
       "default": true,
       "group": "BMW M5 F90",
       "type": "bool"
     },
     {
       "key": "f90_turboOn",
-      "label": "Turbosound ein",
+      "label": "Turbo sound on",
       "default": true,
       "group": "BMW M5 F90",
       "type": "bool"
     },
     {
       "key": "f90_exhaustOn",
-      "label": "Auspuffklang ein",
+      "label": "Exhaust sound on",
       "default": true,
       "group": "BMW M5 F90",
       "type": "bool"
     },
     {
       "key": "f90_liftOn",
-      "label": "Turbo-Pfeifen ein",
+      "label": "Turbo whistle on",
       "default": true,
       "group": "BMW M5 F90",
       "type": "bool"
     },
     {
       "key": "f90_bangOn",
-      "label": "Pop & Bangs ein",
+      "label": "Pops & bangs on",
       "default": false,
       "group": "BMW M5 F90",
       "type": "bool"
     },
     {
       "key": "f90_engineVolume",
-      "label": "Lautstärke Motor",
+      "label": "Engine volume",
       "default": 100,
       "group": "BMW M5 F90",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "f90_turboVolume",
-      "label": "Lautstärke Turbo",
+      "label": "Turbo volume",
       "default": 100,
       "group": "BMW M5 F90",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "f90_exhaustVolume",
-      "label": "Lautstärke Auspuff",
+      "label": "Exhaust volume",
       "default": 100,
       "group": "BMW M5 F90",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "f90_bang",
-      "label": "Pop & Bangs – Intensität",
+      "label": "Pops & bangs: intensity",
       "default": 50,
       "group": "BMW M5 F90",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_character",
-      "label": "Klangcharakter",
+      "label": "Sound character",
       "default": "natural",
       "group": "BMW M5 F90",
       "type": "choice",
       "options": [
         [
           "natural",
-          "Profiltypisch"
+          "As the profile"
         ],
         [
           "deep",
-          "Tief"
+          "Deep"
         ],
         [
           "balanced",
-          "Ausgewogen"
+          "Balanced"
         ],
         [
           "sport",
-          "Sportlich"
+          "Sporty"
         ],
         [
           "mperformance",
@@ -1339,14 +1977,14 @@
     },
     {
       "key": "f90_balance",
-      "label": "Profil-Balance links / rechts",
+      "label": "Profile balance left / right",
       "default": "global",
       "group": "BMW M5 F90",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -1388,14 +2026,14 @@
     },
     {
       "key": "f90_fader",
-      "label": "Profil-Fader vorn / hinten",
+      "label": "Profile fader front / rear",
       "default": "global",
       "group": "BMW M5 F90",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -1437,10 +2075,23 @@
     },
     {
       "key": "f90_engine",
-      "label": "Motor",
+      "label": "Engine",
       "type": "number",
       "default": 82,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 82, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        82,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M5 F90"
     },
@@ -1449,16 +2100,42 @@
       "label": "Turbo",
       "type": "number",
       "default": 35,
-      "steps": [ 0, 10, 20, 30, 35, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        35,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M5 F90"
     },
     {
       "key": "f90_exhaust",
-      "label": "Auspuff",
+      "label": "Exhaust",
       "type": "number",
       "default": 64,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 64, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        64,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M5 F90"
     },
@@ -1467,87 +2144,162 @@
       "label": "Bass",
       "type": "number",
       "default": 51,
-      "steps": [ 0, 10, 20, 30, 40, 50, 51, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        51,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M5 F90"
     },
     {
       "key": "f90_lift",
-      "label": "Turbo bei Gaswegnahme",
+      "label": "Turbo on lift-off",
       "type": "number",
       "default": 33,
-      "steps": [ 0, 10, 20, 30, 33, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        33,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M5 F90"
     },
     {
       "key": "f90_boostOn",
-      "label": "Turbo-Pfeifen beim Beschleunigen",
+      "label": "Turbo whistle when accelerating",
       "type": "bool",
       "default": true,
       "group": "BMW M5 F90"
     },
     {
       "key": "f90_boost",
-      "label": "Pfeifen beim Beschleunigen",
+      "label": "Whistle when accelerating",
       "type": "number",
       "default": 40,
       "group": "BMW M5 F90",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_bangRate",
-      "label": "Pop & Bangs – Häufigkeit",
+      "label": "Pops & bangs: frequency",
       "type": "number",
       "default": 30,
       "group": "BMW M5 F90",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_bassOn",
-      "label": "Bass ein",
+      "label": "Bass on",
       "type": "bool",
       "default": true,
       "group": "BMW M5 F90"
     },
     {
       "key": "f90_depth",
-      "label": "Klangtiefe",
+      "label": "Sound depth",
       "type": "number",
       "default": 50,
       "group": "BMW M5 F90",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_engineCenter",
-      "label": "Motor: Center-Anteil",
+      "label": "Engine: centre share",
       "type": "number",
       "default": 55,
       "group": "BMW M5 F90",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 55, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_turboStyle",
-      "label": "Turbo-Klang",
+      "label": "Turbo sound type",
       "type": "choice",
       "default": "classic",
       "group": "BMW M5 F90",
       "options": [
         [
           "soft",
-          "Dezent"
+          "Subtle"
         ],
         [
           "classic",
-          "Klassisch"
+          "Classic"
         ],
         [
           "high",
-          "Hell"
+          "Bright"
         ],
         [
           "twin",
@@ -1557,30 +2309,67 @@
     },
     {
       "key": "f90_enginePan",
-      "label": "Motor · Balance",
+      "label": "Engine · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_engineFader",
-      "label": "Motor · Vorn / Hinten",
+      "label": "Engine · Front / rear",
       "type": "number",
       "default": -85,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ -100, -90, -85, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -85,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_engineRouteGain",
-      "label": "Motor · Verteilungspegel",
+      "label": "Engine · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_turboPan",
@@ -1589,173 +2378,314 @@
       "default": 70,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 70, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        70,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_turboFader",
-      "label": "Turbo · Vorn / Hinten",
+      "label": "Turbo · Front / rear",
       "type": "number",
       "default": -80,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ -100, -90, -80, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -80,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_turboRouteGain",
-      "label": "Turbo · Verteilungspegel",
+      "label": "Turbo · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_exhaustPan",
-      "label": "Auspuff · Balance",
+      "label": "Exhaust · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_exhaustFader",
-      "label": "Auspuff · Vorn / Hinten",
+      "label": "Exhaust · Front / rear",
       "type": "number",
       "default": 80,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 80, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_exhaustRouteGain",
-      "label": "Auspuff · Verteilungspegel",
+      "label": "Exhaust · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_bangPan",
-      "label": "Pop & Bangs · Balance",
+      "label": "Pops & bangs · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_bangFader",
-      "label": "Pop & Bangs · Vorn / Hinten",
+      "label": "Pops & bangs · Front / rear",
       "type": "number",
       "default": 90,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_bangRouteGain",
-      "label": "Pop & Bangs · Verteilungspegel",
+      "label": "Pops & bangs · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "BMW M5 F90",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_engineOn",
-      "label": "Motorsound ein",
+      "label": "Engine sound on",
       "default": true,
       "group": "BMW M Sound",
       "type": "bool"
     },
     {
       "key": "m_turboOn",
-      "label": "Turbosound ein",
+      "label": "Turbo sound on",
       "default": true,
       "group": "BMW M Sound",
       "type": "bool"
     },
     {
       "key": "m_exhaustOn",
-      "label": "Auspuffklang ein",
+      "label": "Exhaust sound on",
       "default": true,
       "group": "BMW M Sound",
       "type": "bool"
     },
     {
       "key": "m_liftOn",
-      "label": "Turbo-Pfeifen ein",
+      "label": "Turbo whistle on",
       "default": true,
       "group": "BMW M Sound",
       "type": "bool"
     },
     {
       "key": "m_bangOn",
-      "label": "Pop & Bangs ein",
+      "label": "Pops & bangs on",
       "default": false,
       "group": "BMW M Sound",
       "type": "bool"
     },
     {
       "key": "m_engineVolume",
-      "label": "Lautstärke Motor",
+      "label": "Engine volume",
       "default": 100,
       "group": "BMW M Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "m_turboVolume",
-      "label": "Lautstärke Turbo",
+      "label": "Turbo volume",
       "default": 100,
       "group": "BMW M Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "m_exhaustVolume",
-      "label": "Lautstärke Auspuff",
+      "label": "Exhaust volume",
       "default": 100,
       "group": "BMW M Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "m_bang",
-      "label": "Pop & Bangs – Intensität",
+      "label": "Pops & bangs: intensity",
       "default": 50,
       "group": "BMW M Sound",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_character",
-      "label": "Klangcharakter",
+      "label": "Sound character",
       "default": "natural",
       "group": "BMW M Sound",
       "type": "choice",
       "options": [
         [
           "natural",
-          "Profiltypisch"
+          "As the profile"
         ],
         [
           "deep",
-          "Tief"
+          "Deep"
         ],
         [
           "balanced",
-          "Ausgewogen"
+          "Balanced"
         ],
         [
           "sport",
-          "Sportlich"
+          "Sporty"
         ],
         [
           "mperformance",
@@ -1765,14 +2695,14 @@
     },
     {
       "key": "m_balance",
-      "label": "Profil-Balance links / rechts",
+      "label": "Profile balance left / right",
       "default": "global",
       "group": "BMW M Sound",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -1814,14 +2744,14 @@
     },
     {
       "key": "m_fader",
-      "label": "Profil-Fader vorn / hinten",
+      "label": "Profile fader front / rear",
       "default": "global",
       "group": "BMW M Sound",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -1863,10 +2793,23 @@
     },
     {
       "key": "m_engine",
-      "label": "Motor",
+      "label": "Engine",
       "type": "number",
       "default": 73,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 73, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        73,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M Sound"
     },
@@ -1875,16 +2818,42 @@
       "label": "Turbo",
       "type": "number",
       "default": 22,
-      "steps": [ 0, 10, 20, 22, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        22,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M Sound"
     },
     {
       "key": "m_exhaust",
-      "label": "Auspuff",
+      "label": "Exhaust",
       "type": "number",
       "default": 69,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 69, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        69,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M Sound"
     },
@@ -1893,87 +2862,162 @@
       "label": "Bass",
       "type": "number",
       "default": 39,
-      "steps": [ 0, 10, 20, 30, 39, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        39,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M Sound"
     },
     {
       "key": "m_lift",
-      "label": "Turbo bei Gaswegnahme",
+      "label": "Turbo on lift-off",
       "type": "number",
       "default": 27,
-      "steps": [ 0, 10, 20, 27, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        27,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "BMW M Sound"
     },
     {
       "key": "m_boostOn",
-      "label": "Turbo-Pfeifen beim Beschleunigen",
+      "label": "Turbo whistle when accelerating",
       "type": "bool",
       "default": true,
       "group": "BMW M Sound"
     },
     {
       "key": "m_boost",
-      "label": "Pfeifen beim Beschleunigen",
+      "label": "Whistle when accelerating",
       "type": "number",
       "default": 40,
       "group": "BMW M Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_bangRate",
-      "label": "Pop & Bangs – Häufigkeit",
+      "label": "Pops & bangs: frequency",
       "type": "number",
       "default": 30,
       "group": "BMW M Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_bassOn",
-      "label": "Bass ein",
+      "label": "Bass on",
       "type": "bool",
       "default": true,
       "group": "BMW M Sound"
     },
     {
       "key": "m_depth",
-      "label": "Klangtiefe",
+      "label": "Sound depth",
       "type": "number",
       "default": 50,
       "group": "BMW M Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_engineCenter",
-      "label": "Motor: Center-Anteil",
+      "label": "Engine: centre share",
       "type": "number",
       "default": 55,
       "group": "BMW M Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 55, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_turboStyle",
-      "label": "Turbo-Klang",
+      "label": "Turbo sound type",
       "type": "choice",
       "default": "classic",
       "group": "BMW M Sound",
       "options": [
         [
           "soft",
-          "Dezent"
+          "Subtle"
         ],
         [
           "classic",
-          "Klassisch"
+          "Classic"
         ],
         [
           "high",
-          "Hell"
+          "Bright"
         ],
         [
           "twin",
@@ -1983,30 +3027,67 @@
     },
     {
       "key": "m_enginePan",
-      "label": "Motor · Balance",
+      "label": "Engine · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "m_engineFader",
-      "label": "Motor · Vorn / Hinten",
+      "label": "Engine · Front / rear",
       "type": "number",
       "default": -85,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ -100, -90, -85, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -85,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "m_engineRouteGain",
-      "label": "Motor · Verteilungspegel",
+      "label": "Engine · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_turboPan",
@@ -2015,173 +3096,314 @@
       "default": 70,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 70, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        70,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "m_turboFader",
-      "label": "Turbo · Vorn / Hinten",
+      "label": "Turbo · Front / rear",
       "type": "number",
       "default": -80,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ -100, -90, -80, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -80,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "m_turboRouteGain",
-      "label": "Turbo · Verteilungspegel",
+      "label": "Turbo · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_exhaustPan",
-      "label": "Auspuff · Balance",
+      "label": "Exhaust · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "m_exhaustFader",
-      "label": "Auspuff · Vorn / Hinten",
+      "label": "Exhaust · Front / rear",
       "type": "number",
       "default": 80,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 80, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_exhaustRouteGain",
-      "label": "Auspuff · Verteilungspegel",
+      "label": "Exhaust · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_bangPan",
-      "label": "Pop & Bangs · Balance",
+      "label": "Pops & bangs · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "m_bangFader",
-      "label": "Pop & Bangs · Vorn / Hinten",
+      "label": "Pops & bangs · Front / rear",
       "type": "number",
       "default": 90,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "m_bangRouteGain",
-      "label": "Pop & Bangs · Verteilungspegel",
+      "label": "Pops & bangs · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "BMW M Sound",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_engineOn",
-      "label": "Motorsound ein",
+      "label": "Engine sound on",
       "default": true,
       "group": "Sport Diesel",
       "type": "bool"
     },
     {
       "key": "diesel_turboOn",
-      "label": "Turbosound ein",
+      "label": "Turbo sound on",
       "default": true,
       "group": "Sport Diesel",
       "type": "bool"
     },
     {
       "key": "diesel_exhaustOn",
-      "label": "Auspuffklang ein",
+      "label": "Exhaust sound on",
       "default": true,
       "group": "Sport Diesel",
       "type": "bool"
     },
     {
       "key": "diesel_liftOn",
-      "label": "Turbo-Pfeifen ein",
+      "label": "Turbo whistle on",
       "default": true,
       "group": "Sport Diesel",
       "type": "bool"
     },
     {
       "key": "diesel_bangOn",
-      "label": "Pop & Bangs ein",
+      "label": "Pops & bangs on",
       "default": false,
       "group": "Sport Diesel",
       "type": "bool"
     },
     {
       "key": "diesel_engineVolume",
-      "label": "Lautstärke Motor",
+      "label": "Engine volume",
       "default": 100,
       "group": "Sport Diesel",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "diesel_turboVolume",
-      "label": "Lautstärke Turbo",
+      "label": "Turbo volume",
       "default": 100,
       "group": "Sport Diesel",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "diesel_exhaustVolume",
-      "label": "Lautstärke Auspuff",
+      "label": "Exhaust volume",
       "default": 100,
       "group": "Sport Diesel",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "diesel_bang",
-      "label": "Pop & Bangs – Intensität",
+      "label": "Pops & bangs: intensity",
       "default": 50,
       "group": "Sport Diesel",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_character",
-      "label": "Klangcharakter",
+      "label": "Sound character",
       "default": "natural",
       "group": "Sport Diesel",
       "type": "choice",
       "options": [
         [
           "natural",
-          "Profiltypisch"
+          "As the profile"
         ],
         [
           "deep",
-          "Tief"
+          "Deep"
         ],
         [
           "balanced",
-          "Ausgewogen"
+          "Balanced"
         ],
         [
           "sport",
-          "Sportlich"
+          "Sporty"
         ],
         [
           "mperformance",
@@ -2191,14 +3413,14 @@
     },
     {
       "key": "diesel_balance",
-      "label": "Profil-Balance links / rechts",
+      "label": "Profile balance left / right",
       "default": "global",
       "group": "Sport Diesel",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -2240,14 +3462,14 @@
     },
     {
       "key": "diesel_fader",
-      "label": "Profil-Fader vorn / hinten",
+      "label": "Profile fader front / rear",
       "default": "global",
       "group": "Sport Diesel",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -2289,10 +3511,23 @@
     },
     {
       "key": "diesel_engine",
-      "label": "Motor",
+      "label": "Engine",
       "type": "number",
       "default": 66,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 66, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        66,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Sport Diesel"
     },
@@ -2301,16 +3536,41 @@
       "label": "Turbo",
       "type": "number",
       "default": 43,
-      "steps": [ 0, 10, 20, 30, 40, 43, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        43,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Sport Diesel"
     },
     {
       "key": "diesel_exhaust",
-      "label": "Auspuff",
+      "label": "Exhaust",
       "type": "number",
       "default": 60,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Sport Diesel"
     },
@@ -2319,87 +3579,161 @@
       "label": "Bass",
       "type": "number",
       "default": 70,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Sport Diesel"
     },
     {
       "key": "diesel_lift",
-      "label": "Turbo bei Gaswegnahme",
+      "label": "Turbo on lift-off",
       "type": "number",
       "default": 36,
-      "steps": [ 0, 10, 20, 30, 36, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        36,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Sport Diesel"
     },
     {
       "key": "diesel_boostOn",
-      "label": "Turbo-Pfeifen beim Beschleunigen",
+      "label": "Turbo whistle when accelerating",
       "type": "bool",
       "default": true,
       "group": "Sport Diesel"
     },
     {
       "key": "diesel_boost",
-      "label": "Pfeifen beim Beschleunigen",
+      "label": "Whistle when accelerating",
       "type": "number",
       "default": 40,
       "group": "Sport Diesel",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_bangRate",
-      "label": "Pop & Bangs – Häufigkeit",
+      "label": "Pops & bangs: frequency",
       "type": "number",
       "default": 30,
       "group": "Sport Diesel",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_bassOn",
-      "label": "Bass ein",
+      "label": "Bass on",
       "type": "bool",
       "default": true,
       "group": "Sport Diesel"
     },
     {
       "key": "diesel_depth",
-      "label": "Klangtiefe",
+      "label": "Sound depth",
       "type": "number",
       "default": 50,
       "group": "Sport Diesel",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_engineCenter",
-      "label": "Motor: Center-Anteil",
+      "label": "Engine: centre share",
       "type": "number",
       "default": 55,
       "group": "Sport Diesel",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 55, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_turboStyle",
-      "label": "Turbo-Klang",
+      "label": "Turbo sound type",
       "type": "choice",
       "default": "classic",
       "group": "Sport Diesel",
       "options": [
         [
           "soft",
-          "Dezent"
+          "Subtle"
         ],
         [
           "classic",
-          "Klassisch"
+          "Classic"
         ],
         [
           "high",
-          "Hell"
+          "Bright"
         ],
         [
           "twin",
@@ -2409,30 +3743,67 @@
     },
     {
       "key": "diesel_enginePan",
-      "label": "Motor · Balance",
+      "label": "Engine · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_engineFader",
-      "label": "Motor · Vorn / Hinten",
+      "label": "Engine · Front / rear",
       "type": "number",
       "default": -85,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ -100, -90, -85, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -85,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_engineRouteGain",
-      "label": "Motor · Verteilungspegel",
+      "label": "Engine · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_turboPan",
@@ -2441,173 +3812,314 @@
       "default": 70,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 70, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        70,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_turboFader",
-      "label": "Turbo · Vorn / Hinten",
+      "label": "Turbo · Front / rear",
       "type": "number",
       "default": -80,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ -100, -90, -80, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -80,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_turboRouteGain",
-      "label": "Turbo · Verteilungspegel",
+      "label": "Turbo · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_exhaustPan",
-      "label": "Auspuff · Balance",
+      "label": "Exhaust · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_exhaustFader",
-      "label": "Auspuff · Vorn / Hinten",
+      "label": "Exhaust · Front / rear",
       "type": "number",
       "default": 80,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 80, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_exhaustRouteGain",
-      "label": "Auspuff · Verteilungspegel",
+      "label": "Exhaust · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_bangPan",
-      "label": "Pop & Bangs · Balance",
+      "label": "Pops & bangs · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_bangFader",
-      "label": "Pop & Bangs · Vorn / Hinten",
+      "label": "Pops & bangs · Front / rear",
       "type": "number",
       "default": 90,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_bangRouteGain",
-      "label": "Pop & Bangs · Verteilungspegel",
+      "label": "Pops & bangs · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "Sport Diesel",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_engineOn",
-      "label": "Motorsound ein",
+      "label": "Engine sound on",
       "default": true,
       "group": "Individual",
       "type": "bool"
     },
     {
       "key": "individual_turboOn",
-      "label": "Turbosound ein",
+      "label": "Turbo sound on",
       "default": true,
       "group": "Individual",
       "type": "bool"
     },
     {
       "key": "individual_exhaustOn",
-      "label": "Auspuffklang ein",
+      "label": "Exhaust sound on",
       "default": true,
       "group": "Individual",
       "type": "bool"
     },
     {
       "key": "individual_liftOn",
-      "label": "Turbo-Pfeifen ein",
+      "label": "Turbo whistle on",
       "default": true,
       "group": "Individual",
       "type": "bool"
     },
     {
       "key": "individual_bangOn",
-      "label": "Pop & Bangs ein",
+      "label": "Pops & bangs on",
       "default": false,
       "group": "Individual",
       "type": "bool"
     },
     {
       "key": "individual_engineVolume",
-      "label": "Lautstärke Motor",
+      "label": "Engine volume",
       "default": 100,
       "group": "Individual",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "individual_turboVolume",
-      "label": "Lautstärke Turbo",
+      "label": "Turbo volume",
       "default": 100,
       "group": "Individual",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "individual_exhaustVolume",
-      "label": "Lautstärke Auspuff",
+      "label": "Exhaust volume",
       "default": 100,
       "group": "Individual",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 25, 50, 75, 100 ]
+      "steps": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ]
     },
     {
       "key": "individual_bang",
-      "label": "Pop & Bangs – Intensität",
+      "label": "Pops & bangs: intensity",
       "default": 50,
       "group": "Individual",
       "type": "number",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_character",
-      "label": "Klangcharakter",
+      "label": "Sound character",
       "default": "natural",
       "group": "Individual",
       "type": "choice",
       "options": [
         [
           "natural",
-          "Profiltypisch"
+          "As the profile"
         ],
         [
           "deep",
-          "Tief"
+          "Deep"
         ],
         [
           "balanced",
-          "Ausgewogen"
+          "Balanced"
         ],
         [
           "sport",
-          "Sportlich"
+          "Sporty"
         ],
         [
           "mperformance",
@@ -2617,14 +4129,14 @@
     },
     {
       "key": "individual_balance",
-      "label": "Profil-Balance links / rechts",
+      "label": "Profile balance left / right",
       "default": "global",
       "group": "Individual",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -2666,14 +4178,14 @@
     },
     {
       "key": "individual_fader",
-      "label": "Profil-Fader vorn / hinten",
+      "label": "Profile fader front / rear",
       "default": "global",
       "group": "Individual",
       "type": "choice",
       "options": [
         [
           "global",
-          "Lautsprechereinstellung"
+          "Speaker setting"
         ],
         [
           "-100",
@@ -2715,7 +4227,7 @@
     },
     {
       "key": "individualBase",
-      "label": "Grundklang",
+      "label": "Base sound",
       "type": "choice",
       "default": "v8",
       "options": [
@@ -2744,10 +4256,22 @@
     },
     {
       "key": "engine",
-      "label": "Motor",
+      "label": "Engine",
       "type": "number",
       "default": 60,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Individual"
     },
@@ -2756,16 +4280,40 @@
       "label": "Turbo",
       "type": "number",
       "default": 30,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Individual"
     },
     {
       "key": "exhaust",
-      "label": "Auspuff",
+      "label": "Exhaust",
       "type": "number",
       "default": 50,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Individual"
     },
@@ -2774,87 +4322,160 @@
       "label": "Bass",
       "type": "number",
       "default": 50,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Individual"
     },
     {
       "key": "lift",
-      "label": "Turbo bei Gaswegnahme",
+      "label": "Turbo on lift-off",
       "type": "number",
       "default": 30,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
       "group": "Individual"
     },
     {
       "key": "individual_boostOn",
-      "label": "Turbo-Pfeifen beim Beschleunigen",
+      "label": "Turbo whistle when accelerating",
       "type": "bool",
       "default": true,
       "group": "Individual"
     },
     {
       "key": "individual_boost",
-      "label": "Pfeifen beim Beschleunigen",
+      "label": "Whistle when accelerating",
       "type": "number",
       "default": 40,
       "group": "Individual",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_bangRate",
-      "label": "Pop & Bangs – Häufigkeit",
+      "label": "Pops & bangs: frequency",
       "type": "number",
       "default": 30,
       "group": "Individual",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_bassOn",
-      "label": "Bass ein",
+      "label": "Bass on",
       "type": "bool",
       "default": true,
       "group": "Individual"
     },
     {
       "key": "individual_depth",
-      "label": "Klangtiefe",
+      "label": "Sound depth",
       "type": "number",
       "default": 50,
       "group": "Individual",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_engineCenter",
-      "label": "Motor: Center-Anteil",
+      "label": "Engine: centre share",
       "type": "number",
       "default": 55,
       "group": "Individual",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 55, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_turboStyle",
-      "label": "Turbo-Klang",
+      "label": "Turbo sound type",
       "type": "choice",
       "default": "classic",
       "group": "Individual",
       "options": [
         [
           "soft",
-          "Dezent"
+          "Subtle"
         ],
         [
           "classic",
-          "Klassisch"
+          "Classic"
         ],
         [
           "high",
-          "Hell"
+          "Bright"
         ],
         [
           "twin",
@@ -2864,30 +4485,67 @@
     },
     {
       "key": "individual_enginePan",
-      "label": "Motor · Balance",
+      "label": "Engine · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "Individual",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_engineFader",
-      "label": "Motor · Vorn / Hinten",
+      "label": "Engine · Front / rear",
       "type": "number",
       "default": -85,
       "unit": "%",
       "group": "Individual",
-      "steps": [ -100, -90, -85, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -85,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_engineRouteGain",
-      "label": "Motor · Verteilungspegel",
+      "label": "Engine · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "Individual",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_turboPan",
@@ -2896,83 +4554,194 @@
       "default": 70,
       "unit": "%",
       "group": "Individual",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 70, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        70,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_turboFader",
-      "label": "Turbo · Vorn / Hinten",
+      "label": "Turbo · Front / rear",
       "type": "number",
       "default": -80,
       "unit": "%",
       "group": "Individual",
-      "steps": [ -100, -90, -80, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -80,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_turboRouteGain",
-      "label": "Turbo · Verteilungspegel",
+      "label": "Turbo · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "Individual",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_exhaustPan",
-      "label": "Auspuff · Balance",
+      "label": "Exhaust · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "Individual",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_exhaustFader",
-      "label": "Auspuff · Vorn / Hinten",
+      "label": "Exhaust · Front / rear",
       "type": "number",
       "default": 80,
       "unit": "%",
       "group": "Individual",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 80, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_exhaustRouteGain",
-      "label": "Auspuff · Verteilungspegel",
+      "label": "Exhaust · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "Individual",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_bangPan",
-      "label": "Pop & Bangs · Balance",
+      "label": "Pops & bangs · Balance",
       "type": "number",
       "default": 0,
       "unit": "%",
       "group": "Individual",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_bangFader",
-      "label": "Pop & Bangs · Vorn / Hinten",
+      "label": "Pops & bangs · Front / rear",
       "type": "number",
       "default": 90,
       "unit": "%",
       "group": "Individual",
-      "steps": [ -100, -90, -75, -50, -25, 0, 25, 50, 75, 90, 100 ]
+      "steps": [
+        -100,
+        -90,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_bangRouteGain",
-      "label": "Pop & Bangs · Verteilungspegel",
+      "label": "Pops & bangs · Distribution level",
       "type": "number",
       "default": 100,
       "unit": "%",
       "group": "Individual",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "speakers",
-      "label": "Lautsprechersystem",
+      "label": "Speaker system",
       "type": "choice",
       "default": "standard",
       "options": [
@@ -3002,63 +4771,234 @@
         ],
         [
           "other",
-          "Sonstiges / Aftermarket"
+          "Other / aftermarket"
         ]
       ],
-      "group": "Lautsprecher"
+      "group": "Speakers"
     },
-    {"key": "speakerPreset", "label": "Klangverteilung", "type": "choice", "default": "individual", "options": [["individual", "Individuell"], ["natural", "Motor vorn / Auspuff hinten"], ["front", "Vorn betont"], ["rear", "Hinten betont"], ["touring", "MATCH Touring"]], "group": "Lautsprecher"},
-    {"key": "frontGain", "label": "Vorne · PCM-Pegel", "type": "number", "default": 100, "steps": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100], "unit": "%", "group": "Lautsprecher", "when": {"speakerPreset": "individual"}},
-    {"key": "rearGain", "label": "Hinten · PCM-Pegel", "type": "number", "default": 100, "steps": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100], "unit": "%", "group": "Lautsprecher", "when": {"speakerPreset": "individual"}},
-    {"key": "centerGain", "label": "Center · PCM-Pegel", "type": "number", "default": 100, "steps": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100], "unit": "%", "group": "Lautsprecher", "when": {"speakerPreset": "individual"}},
+    {
+      "key": "speakerPreset",
+      "label": "Sound distribution",
+      "type": "choice",
+      "default": "individual",
+      "options": [
+        [
+          "individual",
+          "Custom"
+        ],
+        [
+          "natural",
+          "Engine front / exhaust rear"
+        ],
+        [
+          "front",
+          "Front emphasis"
+        ],
+        [
+          "rear",
+          "Rear emphasis"
+        ],
+        [
+          "touring",
+          "MATCH Touring"
+        ]
+      ],
+      "group": "Speakers"
+    },
+    {
+      "key": "frontGain",
+      "label": "Front · PCM level",
+      "type": "number",
+      "default": 100,
+      "steps": [
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90,
+        95,
+        100
+      ],
+      "unit": "%",
+      "group": "Speakers",
+      "when": {
+        "speakerPreset": "individual"
+      }
+    },
+    {
+      "key": "rearGain",
+      "label": "Rear · PCM level",
+      "type": "number",
+      "default": 100,
+      "steps": [
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90,
+        95,
+        100
+      ],
+      "unit": "%",
+      "group": "Speakers",
+      "when": {
+        "speakerPreset": "individual"
+      }
+    },
+    {
+      "key": "centerGain",
+      "label": "Centre · PCM level",
+      "type": "number",
+      "default": 100,
+      "steps": [
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90,
+        95,
+        100
+      ],
+      "unit": "%",
+      "group": "Speakers",
+      "when": {
+        "speakerPreset": "individual"
+      }
+    },
     {
       "key": "balance",
-      "label": "Balance links / rechts",
+      "label": "Balance left / right",
       "type": "number",
       "default": 0,
-      "steps": [ -100, -75, -50, -25, 0, 25, 50, 75, 100 ],
+      "steps": [
+        -100,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        100
+      ],
       "unit": "%",
-      "group": "Lautsprecher"
+      "group": "Speakers"
     },
     {
       "key": "fader",
-      "label": "Fader vorn / hinten",
+      "label": "Fader front / rear",
       "type": "number",
       "default": 0,
-      "steps": [ -100, -75, -50, -25, 0, 25, 50, 75, 100 ],
+      "steps": [
+        -100,
+        -75,
+        -50,
+        -25,
+        0,
+        25,
+        50,
+        75,
+        100
+      ],
       "unit": "%",
-      "group": "Lautsprecher"
+      "group": "Speakers"
     },
     {
       "key": "rear",
-      "label": "Hintere Lautsprecher",
+      "label": "Rear speakers",
       "type": "bool",
       "default": true,
-      "group": "Lautsprecher",
+      "group": "Speakers",
       "when": {
         "speakers": "other"
       }
     },
     {
       "key": "otherTrim",
-      "label": "Sonstiges: Klangpegel",
+      "label": "Other: sound level",
       "type": "number",
       "default": 70,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
-      "group": "Lautsprecher",
+      "group": "Speakers",
       "when": {
         "speakers": "other"
       }
     },
     {
       "key": "otherBass",
-      "label": "Sonstiges: Bass",
+      "label": "Other: bass",
       "type": "number",
       "default": 50,
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ],
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
       "unit": "%",
-      "group": "Lautsprecher",
+      "group": "Speakers",
       "when": {
         "speakers": "other"
       }
@@ -3086,431 +5026,1018 @@
           "Ice White"
         ]
       ],
-      "group": "Oberfläche",
+      "group": "Interface",
       "aliases": {
         "m_tricolour": "mperformance"
       }
     },
     {
       "key": "dashboardAccel",
-      "label": "Beschleunigung im Dashboard",
+      "label": "Acceleration on the dashboard",
       "type": "bool",
       "default": true,
-      "group": "Oberfläche"
+      "group": "Interface"
     },
     {
       "key": "v6_bangVolume",
-      "label": "Lautstärke Pop & Bangs",
+      "label": "Pops & bangs volume",
       "type": "number",
       "default": 100,
       "group": "V6 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_bangHardness",
-      "label": "Pop & Bangs: Härte",
+      "label": "Pops & bangs: hardness",
       "type": "number",
       "default": 85,
       "group": "V6 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 85, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        85,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_shiftOn",
-      "label": "Effekte bei echten Gangwechseln",
+      "label": "Effects on real gear shifts",
       "type": "bool",
       "default": true,
       "group": "V6 Sound"
     },
     {
       "key": "v6_shiftBangOn",
-      "label": "Schaltknall (Pop & Bangs benötigt)",
+      "label": "Shift bang (needs pops & bangs)",
       "type": "bool",
       "default": true,
       "group": "V6 Sound"
     },
     {
       "key": "v6_shiftTurboOn",
-      "label": "Turbo beim Schalten",
+      "label": "Turbo on gear shifts",
       "type": "bool",
       "default": true,
       "group": "V6 Sound"
     },
     {
       "key": "v6_shiftLevel",
-      "label": "Schalt-Effekt: Intensität",
+      "label": "Shift effect: intensity",
       "type": "number",
       "default": 65,
       "group": "V6 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 65, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v6_shutdownTailOn",
-      "label": "Nachklang bei Motor aus und P",
+      "label": "Tail at engine off and P",
       "type": "bool",
       "default": true,
       "group": "V6 Sound"
     },
     {
       "key": "v6_shutdownLevel",
-      "label": "Nachklang: Lautstärke",
+      "label": "Tail: volume",
       "type": "number",
       "default": 45,
       "group": "V6 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 45, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        45,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_bangVolume",
-      "label": "Lautstärke Pop & Bangs",
+      "label": "Pops & bangs volume",
       "type": "number",
       "default": 100,
       "group": "V8 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_bangHardness",
-      "label": "Pop & Bangs: Härte",
+      "label": "Pops & bangs: hardness",
       "type": "number",
       "default": 85,
       "group": "V8 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 85, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        85,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_shiftOn",
-      "label": "Effekte bei echten Gangwechseln",
+      "label": "Effects on real gear shifts",
       "type": "bool",
       "default": true,
       "group": "V8 Sound"
     },
     {
       "key": "v8_shiftBangOn",
-      "label": "Schaltknall (Pop & Bangs benötigt)",
+      "label": "Shift bang (needs pops & bangs)",
       "type": "bool",
       "default": true,
       "group": "V8 Sound"
     },
     {
       "key": "v8_shiftTurboOn",
-      "label": "Turbo beim Schalten",
+      "label": "Turbo on gear shifts",
       "type": "bool",
       "default": true,
       "group": "V8 Sound"
     },
     {
       "key": "v8_shiftLevel",
-      "label": "Schalt-Effekt: Intensität",
+      "label": "Shift effect: intensity",
       "type": "number",
       "default": 65,
       "group": "V8 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 65, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "v8_shutdownTailOn",
-      "label": "Nachklang bei Motor aus und P",
+      "label": "Tail at engine off and P",
       "type": "bool",
       "default": true,
       "group": "V8 Sound"
     },
     {
       "key": "v8_shutdownLevel",
-      "label": "Nachklang: Lautstärke",
+      "label": "Tail: volume",
       "type": "number",
       "default": 45,
       "group": "V8 Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 45, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        45,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_bangVolume",
-      "label": "Lautstärke Pop & Bangs",
+      "label": "Pops & bangs volume",
       "type": "number",
       "default": 100,
       "group": "BMW M5 F90",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_bangHardness",
-      "label": "Pop & Bangs: Härte",
+      "label": "Pops & bangs: hardness",
       "type": "number",
       "default": 85,
       "group": "BMW M5 F90",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 85, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        85,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_shiftOn",
-      "label": "Effekte bei echten Gangwechseln",
+      "label": "Effects on real gear shifts",
       "type": "bool",
       "default": true,
       "group": "BMW M5 F90"
     },
     {
       "key": "f90_shiftBangOn",
-      "label": "Schaltknall (Pop & Bangs benötigt)",
+      "label": "Shift bang (needs pops & bangs)",
       "type": "bool",
       "default": true,
       "group": "BMW M5 F90"
     },
     {
       "key": "f90_shiftTurboOn",
-      "label": "Turbo beim Schalten",
+      "label": "Turbo on gear shifts",
       "type": "bool",
       "default": true,
       "group": "BMW M5 F90"
     },
     {
       "key": "f90_shiftLevel",
-      "label": "Schalt-Effekt: Intensität",
+      "label": "Shift effect: intensity",
       "type": "number",
       "default": 65,
       "group": "BMW M5 F90",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 65, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "f90_shutdownTailOn",
-      "label": "Nachklang bei Motor aus und P",
+      "label": "Tail at engine off and P",
       "type": "bool",
       "default": true,
       "group": "BMW M5 F90"
     },
     {
       "key": "f90_shutdownLevel",
-      "label": "Nachklang: Lautstärke",
+      "label": "Tail: volume",
       "type": "number",
       "default": 45,
       "group": "BMW M5 F90",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 45, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        45,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_bangVolume",
-      "label": "Lautstärke Pop & Bangs",
+      "label": "Pops & bangs volume",
       "type": "number",
       "default": 100,
       "group": "BMW M Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_bangHardness",
-      "label": "Pop & Bangs: Härte",
+      "label": "Pops & bangs: hardness",
       "type": "number",
       "default": 85,
       "group": "BMW M Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 85, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        85,
+        90,
+        100
+      ]
     },
     {
       "key": "m_shiftOn",
-      "label": "Effekte bei echten Gangwechseln",
+      "label": "Effects on real gear shifts",
       "type": "bool",
       "default": true,
       "group": "BMW M Sound"
     },
     {
       "key": "m_shiftBangOn",
-      "label": "Schaltknall (Pop & Bangs benötigt)",
+      "label": "Shift bang (needs pops & bangs)",
       "type": "bool",
       "default": true,
       "group": "BMW M Sound"
     },
     {
       "key": "m_shiftTurboOn",
-      "label": "Turbo beim Schalten",
+      "label": "Turbo on gear shifts",
       "type": "bool",
       "default": true,
       "group": "BMW M Sound"
     },
     {
       "key": "m_shiftLevel",
-      "label": "Schalt-Effekt: Intensität",
+      "label": "Shift effect: intensity",
       "type": "number",
       "default": 65,
       "group": "BMW M Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 65, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "m_shutdownTailOn",
-      "label": "Nachklang bei Motor aus und P",
+      "label": "Tail at engine off and P",
       "type": "bool",
       "default": true,
       "group": "BMW M Sound"
     },
     {
       "key": "m_shutdownLevel",
-      "label": "Nachklang: Lautstärke",
+      "label": "Tail: volume",
       "type": "number",
       "default": 45,
       "group": "BMW M Sound",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 45, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        45,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_bangVolume",
-      "label": "Lautstärke Pop & Bangs",
+      "label": "Pops & bangs volume",
       "type": "number",
       "default": 100,
       "group": "Sport Diesel",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_bangHardness",
-      "label": "Pop & Bangs: Härte",
+      "label": "Pops & bangs: hardness",
       "type": "number",
       "default": 85,
       "group": "Sport Diesel",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 85, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        85,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_shiftOn",
-      "label": "Effekte bei echten Gangwechseln",
+      "label": "Effects on real gear shifts",
       "type": "bool",
       "default": true,
       "group": "Sport Diesel"
     },
     {
       "key": "diesel_shiftBangOn",
-      "label": "Schaltknall (Pop & Bangs benötigt)",
+      "label": "Shift bang (needs pops & bangs)",
       "type": "bool",
       "default": true,
       "group": "Sport Diesel"
     },
     {
       "key": "diesel_shiftTurboOn",
-      "label": "Turbo beim Schalten",
+      "label": "Turbo on gear shifts",
       "type": "bool",
       "default": true,
       "group": "Sport Diesel"
     },
     {
       "key": "diesel_shiftLevel",
-      "label": "Schalt-Effekt: Intensität",
+      "label": "Shift effect: intensity",
       "type": "number",
       "default": 65,
       "group": "Sport Diesel",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 65, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "diesel_shutdownTailOn",
-      "label": "Nachklang bei Motor aus und P",
+      "label": "Tail at engine off and P",
       "type": "bool",
       "default": true,
       "group": "Sport Diesel"
     },
     {
       "key": "diesel_shutdownLevel",
-      "label": "Nachklang: Lautstärke",
+      "label": "Tail: volume",
       "type": "number",
       "default": 45,
       "group": "Sport Diesel",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 45, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        45,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_bangVolume",
-      "label": "Lautstärke Pop & Bangs",
+      "label": "Pops & bangs volume",
       "type": "number",
       "default": 100,
       "group": "Individual",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_bangHardness",
-      "label": "Pop & Bangs: Härte",
+      "label": "Pops & bangs: hardness",
       "type": "number",
       "default": 85,
       "group": "Individual",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 70, 80, 85, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        85,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_shiftOn",
-      "label": "Effekte bei echten Gangwechseln",
+      "label": "Effects on real gear shifts",
       "type": "bool",
       "default": true,
       "group": "Individual"
     },
     {
       "key": "individual_shiftBangOn",
-      "label": "Schaltknall (Pop & Bangs benötigt)",
+      "label": "Shift bang (needs pops & bangs)",
       "type": "bool",
       "default": true,
       "group": "Individual"
     },
     {
       "key": "individual_shiftTurboOn",
-      "label": "Turbo beim Schalten",
+      "label": "Turbo on gear shifts",
       "type": "bool",
       "default": true,
       "group": "Individual"
     },
     {
       "key": "individual_shiftLevel",
-      "label": "Schalt-Effekt: Intensität",
+      "label": "Shift effect: intensity",
       "type": "number",
       "default": 65,
       "group": "Individual",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 50, 60, 65, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "individual_shutdownTailOn",
-      "label": "Nachklang bei Motor aus und P",
+      "label": "Tail at engine off and P",
       "type": "bool",
       "default": true,
       "group": "Individual"
     },
     {
       "key": "individual_shutdownLevel",
-      "label": "Nachklang: Lautstärke",
+      "label": "Tail: volume",
       "type": "number",
       "default": 45,
       "group": "Individual",
       "unit": "%",
-      "steps": [ 0, 10, 20, 30, 40, 45, 50, 60, 70, 80, 90, 100 ]
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        45,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     {
       "key": "audioPack",
-      "label": "Aufnahme-Paket",
+      "label": "Recording pack",
       "type": "choice",
       "default": "builtin",
-      "group": "Motorsound",
+      "group": "Engine sound",
       "options": [
         [
           "builtin",
-          "Mitgeliefert"
+          "Built-in"
         ],
         [
           "installed",
-          "Optional installiert (benötigt Soundpaket)"
+          "Optional, installed (needs a sound pack)"
         ]
       ]
     },
-    {"key": "soundEngine", "label": "Klang-Engine", "type": "choice", "default": "recorded", "options": [["recorded", "Aufnahmen (Original)"], ["studio", "LUXO Studio (Aufnahme / Synthese)"]], "group": "Motorsound"},
-    {"key": "studioProfile", "label": "Studio-Klangprofil", "type": "choice", "default": "auto", "options": [["auto", "Nach bisherigem Profil"], ["real_v8_novitec", "Real V8 · NOVITEC"], ["luxo_touring", "LUXO V8 Touring"], ["luxo_d530", "LUXO 530d Sport"], ["luxo_gt", "LUXO V12 Grand Touring"], ["inline6", "Inline-6 Turbo"], ["v8_cross", "V8 Biturbo"], ["v8_muscle", "V8 Muscle"], ["v8_flat", "V8 Flat-Plane"], ["v10", "V10 Racing"], ["v12", "V12 GT"], ["inline4", "Inline-4 Turbo"], ["inline5", "Inline-5 Turbo"], ["flat6", "Flat-6 NA"], ["flat4", "Flat-4 Rumble"], ["rotary", "Twin Rotor"], ["f1_v6", "Formula V6 Hybrid"], ["diesel4", "Diesel Inline-4"], ["diesel6", "Diesel Inline-6"], ["diesel_v6", "Diesel V6 Biturbo"], ["diesel_v8", "Diesel V8 Biturbo"], ["diesel_pickup", "Straight-Pipe Diesel"], ["diesel_truck", "Big Rig Diesel"], ["vtwin", "V-Twin"], ["ev_pulse", "EV Pulse"], ["turbine", "Jet Turbine"]], "group": "Motorsound", "when": {"soundEngine": "studio"}},
-    {"key": "torqueMax", "label": "Referenzdrehmoment", "type": "number", "default": 820, "steps": [400, 500, 600, 700, 800, 820, 900, 1000, 1200], "unit": "Nm", "group": "Motorsound", "when": {"soundEngine": "studio"}},
-    {"key": "realV8_engine", "label": "Motoranteil (EQ)", "type": "number", "default": 75, "steps": [0, 10, 20, 30, 40, 50, 55, 60, 65, 70, 75, 80, 90, 100], "unit": "%", "group": "Real V8"},
-    {"key": "realV8_engineOn", "label": "Motoranteil (EQ) ein", "type": "bool", "default": true, "group": "Real V8"},
-    {"key": "realV8_exhaust", "label": "Auspuffanteil (EQ)", "type": "number", "default": 75, "steps": [0, 10, 20, 30, 40, 50, 55, 60, 65, 70, 75, 80, 90, 100], "unit": "%", "group": "Real V8"},
-    {"key": "realV8_exhaustOn", "label": "Auspuffanteil (EQ) ein", "type": "bool", "default": true, "group": "Real V8"},
-    {"key": "realV8_bass", "label": "Bass-Anteil", "type": "number", "default": 55, "steps": [0, 10, 20, 30, 40, 50, 55, 60, 65, 70, 75, 80, 90, 100], "unit": "%", "group": "Real V8"},
-    {"key": "realV8_bassOn", "label": "Bass-Anteil ein", "type": "bool", "default": true, "group": "Real V8"},
-    {"key": "mixPriority", "label": "Musik / Motorsound", "type": "choice", "default": "background", "options": [["background", "Hintergrund"], ["balanced", "Ausgewogen"], ["direct", "Kräftig"]], "group": "Motorsound"},
-    {"key": "audioRoute", "label": "Audio-Ausgabepfad", "type": "choice", "default": "standard", "options": [["standard", "LUXO Audio (bisher)"], ["carplay", "CarPlay Mix (Equalizer nötig)"]], "group": "Motorsound"},
-    {"key": "autoGraphics", "label": "Grafik automatisch öffnen", "type": "bool", "default": true, "group": "Oberfläche"}
+    {
+      "key": "soundEngine",
+      "label": "Sound engine",
+      "type": "choice",
+      "default": "recorded",
+      "options": [
+        [
+          "recorded",
+          "Recordings (original)"
+        ],
+        [
+          "studio",
+          "LUXO Studio (recording / synthesis)"
+        ]
+      ],
+      "group": "Engine sound"
+    },
+    {
+      "key": "studioProfile",
+      "label": "Studio sound profile",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "By the previous profile"
+        ],
+        [
+          "real_v8_novitec",
+          "Real V8 · NOVITEC"
+        ],
+        [
+          "luxo_touring",
+          "LUXO V8 Touring"
+        ],
+        [
+          "luxo_d530",
+          "LUXO 530d Sport"
+        ],
+        [
+          "luxo_gt",
+          "LUXO V12 Grand Touring"
+        ],
+        [
+          "inline6",
+          "Inline-6 Turbo"
+        ],
+        [
+          "v8_cross",
+          "V8 Biturbo"
+        ],
+        [
+          "v8_muscle",
+          "V8 Muscle"
+        ],
+        [
+          "v8_flat",
+          "V8 Flat-Plane"
+        ],
+        [
+          "v10",
+          "V10 Racing"
+        ],
+        [
+          "v12",
+          "V12 GT"
+        ],
+        [
+          "inline4",
+          "Inline-4 Turbo"
+        ],
+        [
+          "inline5",
+          "Inline-5 Turbo"
+        ],
+        [
+          "flat6",
+          "Flat-6 NA"
+        ],
+        [
+          "flat4",
+          "Flat-4 Rumble"
+        ],
+        [
+          "rotary",
+          "Twin Rotor"
+        ],
+        [
+          "f1_v6",
+          "Formula V6 Hybrid"
+        ],
+        [
+          "diesel4",
+          "Diesel Inline-4"
+        ],
+        [
+          "diesel6",
+          "Diesel Inline-6"
+        ],
+        [
+          "diesel_v6",
+          "Diesel V6 Biturbo"
+        ],
+        [
+          "diesel_v8",
+          "Diesel V8 Biturbo"
+        ],
+        [
+          "diesel_pickup",
+          "Straight-Pipe Diesel"
+        ],
+        [
+          "diesel_truck",
+          "Big Rig Diesel"
+        ],
+        [
+          "vtwin",
+          "V-Twin"
+        ],
+        [
+          "ev_pulse",
+          "EV Pulse"
+        ],
+        [
+          "turbine",
+          "Jet Turbine"
+        ]
+      ],
+      "group": "Engine sound",
+      "when": {
+        "soundEngine": "studio"
+      }
+    },
+    {
+      "key": "torqueMax",
+      "label": "Reference torque",
+      "type": "number",
+      "default": 820,
+      "steps": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        820,
+        900,
+        1000,
+        1200
+      ],
+      "unit": "Nm",
+      "group": "Engine sound",
+      "when": {
+        "soundEngine": "studio"
+      }
+    },
+    {
+      "key": "realV8_engine",
+      "label": "Engine share (EQ)",
+      "type": "number",
+      "default": 75,
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        90,
+        100
+      ],
+      "unit": "%",
+      "group": "Real V8"
+    },
+    {
+      "key": "realV8_engineOn",
+      "label": "Engine share (EQ) on",
+      "type": "bool",
+      "default": true,
+      "group": "Real V8"
+    },
+    {
+      "key": "realV8_exhaust",
+      "label": "Exhaust share (EQ)",
+      "type": "number",
+      "default": 75,
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        90,
+        100
+      ],
+      "unit": "%",
+      "group": "Real V8"
+    },
+    {
+      "key": "realV8_exhaustOn",
+      "label": "Exhaust share (EQ) on",
+      "type": "bool",
+      "default": true,
+      "group": "Real V8"
+    },
+    {
+      "key": "realV8_bass",
+      "label": "Bass share",
+      "type": "number",
+      "default": 55,
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        90,
+        100
+      ],
+      "unit": "%",
+      "group": "Real V8"
+    },
+    {
+      "key": "realV8_bassOn",
+      "label": "Bass share on",
+      "type": "bool",
+      "default": true,
+      "group": "Real V8"
+    },
+    {
+      "key": "mixPriority",
+      "label": "Music / engine sound",
+      "type": "choice",
+      "default": "background",
+      "options": [
+        [
+          "background",
+          "Background"
+        ],
+        [
+          "balanced",
+          "Balanced"
+        ],
+        [
+          "direct",
+          "Strong"
+        ]
+      ],
+      "group": "Engine sound"
+    },
+    {
+      "key": "audioRoute",
+      "label": "Audio output path",
+      "type": "choice",
+      "default": "standard",
+      "options": [
+        [
+          "standard",
+          "LUXO Audio (previous)"
+        ],
+        [
+          "carplay",
+          "CarPlay Mix (needs Equalizer)"
+        ]
+      ],
+      "group": "Engine sound"
+    },
+    {
+      "key": "autoGraphics",
+      "label": "Open graphics automatically",
+      "type": "bool",
+      "default": true,
+      "group": "Interface"
+    }
   ],
   "config": {
     "nativeSettings": true

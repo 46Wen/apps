@@ -5,18 +5,18 @@ const { themeFor } = require('./themes');
 
 const WIDTH = 1600;
 const HEIGHT = 520;
-const UNKNOWN = 'Nicht verfügbar';
-const ENGINE = { off: 'Aus', starting: 'Startet', running: 'An' };
-const OPERATION = { off: 'Motor aus', starting: 'Motor startet', moving: 'Fahrzeug fährt',
-    'stationary-P': 'Standlauf · P', 'stationary-N': 'Standlauf · N', 'stationary-D': 'Standlauf · D',
-    'stationary-R': 'Standlauf · R', 'stationary-unknown-gear': 'Motor läuft · Fahrzeug steht' };
+const UNKNOWN = 'Not available';
+const ENGINE = { off: 'Off', starting: 'Starting', running: 'On' };
+const OPERATION = { off: 'Engine off', starting: 'Engine starting', moving: 'Car moving',
+    'stationary-P': 'Idling · P', 'stationary-N': 'Idling · N', 'stationary-D': 'Idling · D',
+    'stationary-R': 'Idling · R', 'stationary-unknown-gear': 'Engine running · car stationary' };
 const PROFILE_CARDS = [
-    { id: 'v6', name: 'V6 Sound', description: 'Klarer Sechszylinder-Klang' },
-    { id: 'v8', name: 'V8 Sound', description: 'Tiefer Motor- und Auspuffklang' },
-    { id: 'f90', name: 'BMW M5 F90', description: 'Kräftiger Klang mit mehr Turbo' },
-    { id: 'm', name: 'BMW M Sound', description: 'Präsente Mitten und Obertöne' },
-    { id: 'diesel', name: 'Sport Diesel', description: 'Tiefe Pulse und Turbo' },
-    { id: 'individual', name: 'Individual', description: 'Deine eigene Klangabstimmung' }
+    { id: 'v6', name: 'V6 Sound', description: 'Clear six-cylinder sound' },
+    { id: 'v8', name: 'V8 Sound', description: 'Deep engine and exhaust sound' },
+    { id: 'f90', name: 'BMW M5 F90', description: 'Strong sound with more turbo' },
+    { id: 'm', name: 'BMW M Sound', description: 'Present mids and overtones' },
+    { id: 'diesel', name: 'Sport Diesel', description: 'Deep pulses and turbo' },
+    { id: 'individual', name: 'Individual', description: 'Your own sound tuning' }
 ];
 
 function smoothGauge(previous, rpm, elapsed) {
@@ -25,17 +25,17 @@ function smoothGauge(previous, rpm, elapsed) {
 }
 
 function audioStatus(prefs, data, output) {
-    if (!prefs.enabled) return 'Aus';
-    if (data.engine === null || data.rpm === null) return 'Wartet auf Fahrzeugdaten';
-    if (data.engine === 'starting') return 'Motor startet';
-    if (data.engine === 'off' || data.rpm < 400) return 'Motor steht';
-    if (!prefs.profileId) return 'Wartet auf Fahrmodus';
-    if (!prefs.gain) return 'Stumm';
-    if (output.route === 'carplay') return output.detail || 'CarPlay Mix wartet';
-    if (output.channels === 5) return 'PCM verbunden · 5 Kanäle';
-    if (output.channels === 4) return 'PCM verbunden · 4 Kanäle';
-    if (output.channels === 2) return 'PCM verbunden · Stereo';
-    return output.state === 'connecting' ? 'Verbindet Audio-Dienst' : 'Audiopfad fehlt · Details im BMW-Menü';
+    if (!prefs.enabled) return 'Off';
+    if (data.engine === null || data.rpm === null) return 'Waiting for vehicle data';
+    if (data.engine === 'starting') return 'Engine starting';
+    if (data.engine === 'off' || data.rpm < 400) return 'Engine stopped';
+    if (!prefs.profileId) return 'Waiting for the drive mode';
+    if (!prefs.gain) return 'Muted';
+    if (output.route === 'carplay') return output.detail || 'CarPlay Mix waiting';
+    if (output.channels === 5) return 'PCM connected · 5 channels';
+    if (output.channels === 4) return 'PCM connected · 4 channels';
+    if (output.channels === 2) return 'PCM connected · Stereo';
+    return output.state === 'connecting' ? 'Connecting the audio service' : 'No audio path · details in the BMW menu';
 }
 
 function header(cv, page, status, C) {
@@ -70,7 +70,7 @@ function revScale(cv, x, y, w, h, rpm, needle, C) {
     const radius = Math.min(192, h - 78);
     const start = 195;
     const end = 345;
-    cv.text('MOTORDREHZAHL', cx, y + 42, 21, C.dim, { align: 'center', font: 'bold', spacing: 1.4 });
+    cv.text('ENGINE SPEED', cx, y + 42, 21, C.dim, { align: 'center', font: 'bold', spacing: 1.4 });
     dialArc(cv, cx, cy, radius - 4, start, end, C.line);
     const limit = 8000;
     if (needle !== null && needle > 0) {
@@ -88,7 +88,7 @@ function revScale(cv, x, y, w, h, rpm, needle, C) {
     } else {
         cv.text(String(Math.round(rpm)), cx, cy - 37, 77, C.text, { align: 'center', font: 'num' });
     }
-    cv.text('U/min', cx, cy + 9, 24, C.dim, { align: 'center' });
+    cv.text('rpm', cx, cy + 9, 24, C.dim, { align: 'center' });
 }
 
 function tile(cv, x, y, w, h, label, value, C) {
@@ -110,9 +110,9 @@ function drawLive(cv, data, prefs, output, needle, actions, theme, showAccelerat
     const mode = data.mode === null ? null : MODES[data.mode].label;
     const gear = data.gear !== null ? [data.stage, data.gear].filter(v => v !== null).join(' ') : data.stage;
     const acceleration = data.acceleration === null ? null
-        : (Math.abs(data.acceleration) < 0.05 ? '0,0' : data.acceleration.toFixed(1).replace('.', ',')) + ' m/s²';
+        : (Math.abs(data.acceleration) < 0.05 ? '0.0' : data.acceleration.toFixed(1)) + ' m/s²';
     const live = data.rpm !== null || data.speed !== null || data.engine !== null || mode !== null;
-    const h = header(cv, 'Live-Ansicht', OPERATION[data.operation] || (live ? 'Fahrzeugdaten aktiv' : null), C);
+    const h = header(cv, 'Live view', OPERATION[data.operation] || (live ? 'Vehicle data active' : null), C);
     const top = 92;
     const footer = h - 89;
     const rowSpace = footer - top - 15;
@@ -121,15 +121,15 @@ function drawLive(cv, data, prefs, output, needle, actions, theme, showAccelerat
     const width = (WIDTH - rightX - 36 - 12) / 2;
     revScale(cv, 36, top, rightX - 52, rowSpace, data.rpm, needle, C);
     const ratio = Number.isFinite(data.rpm) && Number.isFinite(data.speed) && data.speed >= 5 && data.stage === 'D' && Number.isFinite(data.gear)
-        ? (data.rpm/data.speed).toFixed(1).replace('.',',') + ' U/min je km/h' : '–';
-    cv.text('Drehzahl / Tempo: ' + ratio, 400, footer - 21, 18, C.dim, { align: 'center' });
+        ? (data.rpm/data.speed).toFixed(1) + ' rpm per km/h' : '–';
+    cv.text('Engine / road speed: ' + ratio, 400, footer - 21, 18, C.dim, { align: 'center' });
     const values = [
-        ['Geschwindigkeit', data.speed === null ? null : Math.round(data.speed) + ' km/h'],
-        ['Fahrmodus', mode],
-        ['Motorstatus', ENGINE[data.engine] || null],
-        ['Gang', gear],
-        ['Drehmoment', Number.isFinite(data.torque) ? Math.round(data.torque) + ' Nm' : null],
-        ['Beschleunigung', acceleration]
+        ['Speed', data.speed === null ? null : Math.round(data.speed) + ' km/h'],
+        ['Drive mode', mode],
+        ['Engine state', ENGINE[data.engine] || null],
+        ['Gear', gear],
+        ['Torque', Number.isFinite(data.torque) ? Math.round(data.torque) + ' Nm' : null],
+        ['Acceleration', acceleration]
     ];
     if (showAcceleration === false) values.pop();
     values.forEach(([label, value], i) => {
@@ -137,20 +137,20 @@ function drawLive(cv, data, prefs, output, needle, actions, theme, showAccelerat
     });
 
     cv.roundRect(36, footer, WIDTH - 72, 66, 16, C.raised);
-    cv.text('Motorsound', 64, footer + 29, 20, C.dim);
+    cv.text('Engine sound', 64, footer + 29, 20, C.dim);
     cv.text(audioStatus(prefs, data, output), 64, footer + 51, 22, C.text, { font: 'bold' });
     toggle(cv, 394, footer + 16, prefs.enabled, actions.toggle, 'motorsound', C);
-    cv.text('Klangprofil', 500, footer + 29, 20, C.dim);
+    cv.text('Sound profile', 500, footer + 29, 20, C.dim);
     cv.text(prefs.profileLabel || '–', 500, footer + 51, 22, C.text, { font: 'bold' });
-    cv.text('Lautsprecher', 834, footer + 29, 20, C.dim);
+    cv.text('Speakers', 834, footer + 29, 20, C.dim);
     cv.text(prefs.speaker.label, 834, footer + 51, 22, C.text, { font: 'bold' });
-    cv.text('Pegel / Grenze', 1290, footer + 29, 20, C.dim);
+    cv.text('Level / limit', 1290, footer + 29, 20, C.dim);
     cv.text(Math.round(prefs.level * 100) + ' / ' + Math.round(prefs.limit * 100) + ' %', 1290, footer + 51, 22, C.text, { font: 'bold' });
 }
 
 function drawProfiles(cv, prefs, actions, theme, focus) {
     const C = themeFor(theme);
-    const h = header(cv, 'Klangprofile', null, C);
+    const h = header(cv, 'Sound profiles', null, C);
     const gap = 14;
     const w = (WIDTH - 72 - 2 * gap) / 3;
     const top = 96;
@@ -163,14 +163,14 @@ function drawProfiles(cv, prefs, actions, theme, focus) {
         if (active || (!cv.own && focus === profile.id)) cv.strokeRoundRect(x, y, w, cardHeight, 18, 2, active ? C.accent : C.dim);
         cv.text(profile.name, x + 26, y + 58, 37, C.text, { font: 'bold' });
         cv.text(profile.description, x + 28, y + 100, 25, C.dim);
-        if (active) cv.text('Aktiv', x + w - 28, y + 48, 22, C.accent, { align: 'right', font: 'bold' });
+        if (active) cv.text('Active', x + w - 28, y + 48, 22, C.accent, { align: 'right', font: 'bold' });
         if (cv.own) cv.target(x, y, w, cardHeight, () => actions.select(profile.id), profile.id);
     });
     const footer = h - 76;
-    cv.text('Automatisch nach Fahrmodus', 48, footer + 31, 24, C.text, { font: 'bold' });
+    cv.text('Automatic by drive mode', 48, footer + 31, 24, C.text, { font: 'bold' });
     toggle(cv, 423, footer + 8, prefs.auto, actions.auto, 'fahrmodusautomatik', C);
     cv.roundRect(WIDTH - 240, footer, 200, 51, 12, C.fill);
-    cv.text('Tuning öffnen', WIDTH - 140, footer + 33, 22, C.text, { align: 'center', font: 'bold' });
+    cv.text('Open tuning', WIDTH - 140, footer + 33, 22, C.text, { align: 'center', font: 'bold' });
     if (cv.own) cv.target(WIDTH - 240, footer, 200, 51, () => actions.tune(prefs.profileId), 'profil-tuning');
 }
 
