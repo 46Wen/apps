@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "sampleRate": 24000,
+  "channels": 1,
+  "format": "S16LE",
+  "sourcePack": "https://github.com/justinagaudelli-eng/supercar-engine-sound/tree/3a3875f33f4025b05472bc1312eba1b3e0debac7/public/samples/temerario",
+  "sourceCommit": "3a3875f33f4025b05472bc1312eba1b3e0debac7",
+  "recordedRpmKnown": false,
+  "reference": "upstream pitch-estimated loop anchors; not RPM measured during recording",
+  "credits": {
+    "title": "Lamborghini Temerario with Novitec exhaust - engine and exhaust sound",
+    "author": "NOVITEC",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Lamborghini_Temerario_with_Novitec_exhaust_-_engine_and_exhaust_sound_(YouTube_iSInroGsLfU).opus",
+    "changes": "upstream excerpts pitch-flattened to constant rpm, looped and level-matched; LUXO resampled to mono 24 kHz PCM, DC removed, common gain and seam overlap"
+  },
+  "loops": [
+    {
+      "layer": "on",
+      "rpm": 1000,
+      "file": "on-1000.pcm",
+      "frames": 23976,
+      "sha256": "dd0f281e9818e5ff543d78a6969dbc8dbac4836bc88f7b2d8b71c0fbbb6465ed",
+      "sourceFile": "on_1000.wav",
+      "sourceGitBlob": "139a63b653af00c94b11f612217683bafa08694c"
+    },
+    {
+      "layer": "on",
+      "rpm": 2000,
+      "file": "on-2000.pcm",
+      "frames": 27756,
+      "sha256": "a858fa13ea36df7e04cbf3edd6d84351e2afddd8851d01c7a69510d65fe464be",
+      "sourceFile": "on_2000.wav",
+      "sourceGitBlob": "edc9064eddf8592b7e97b5921928a555c17dbd4c"
+    },
+    {
+      "layer": "on",
+      "rpm": 3000,
+      "file": "on-3000.pcm",
+      "frames": 33576,
+      "sha256": "16ea433bc470b7bf5ddadd4a73c84b6d9531fe3df3a12a47f7f7145403d4877d",
+      "sourceFile": "on_3000.wav",
+      "sourceGitBlob": "a2233801bbab96a74231f19e57099b428d196d74"
+    },
+    {
+      "layer": "on",
+      "rpm": 4000,
+      "file": "on-4000.pcm",
+      "frames": 25146,
+      "sha256": "5d5cef18671645cb354923bae57261e1764e28067ca7ee7c998aab5bbf27f8e2",
+      "sourceFile": "on_4000.wav",
+      "sourceGitBlob": "4d9ab5c38bb8888de77c033047064b169e024bac"
+    },
+    {
+      "layer": "on",
+      "rpm": 5000,
+      "file": "on-5000.pcm",
+      "frames": 30528,
+      "sha256": "90f93f118660ab81f6f44472bbc35c2af1348cfada9b2746e2a1d497d81d1748",
+      "sourceFile": "on_5000.wav",
+      "sourceGitBlob": "596927caf136d96257043d15a7a89216d7ee8bd5"
+    },
+    {
+      "layer": "on",
+      "rpm": 6000,
+      "file": "on-6000.pcm",
+      "frames": 33636,
+      "sha256": "9f24f1acdda49b1b241073ffa9971712b9c3c24db499890ad599042aff502381",
+      "sourceFile": "on_6000.wav",
+      "sourceGitBlob": "5cd1e210b897ade92b4e231ccecaf6163577e16d"
+    },
+    {
+      "layer": "on",
+      "rpm": 7000,
+      "file": "on-7000.pcm",
+      "frames": 22022,
+      "sha256": "aea475428dc3b61ef8410747684da62e65a25a16cf76f91427b94e1115cc0150",
+      "sourceFile": "on_7000.wav",
+      "sourceGitBlob": "d92d5edf867f812712856a8ee8d22ca859af127b"
+    },
+    {
+      "layer": "on",
+      "rpm": 8000,
+      "file": "on-8000.pcm",
+      "frames": 11646,
+      "sha256": "be817dd0a6252ae9519716371faaf27137320dedb8e4455848d1af9991655331",
+      "sourceFile": "on_8000.wav",
+      "sourceGitBlob": "cb218fca5dc70f1e2ac1ba6a12d3c246003b8ffb"
+    },
+    {
+      "layer": "off",
+      "rpm": 2000,
+      "file": "off-2000.pcm",
+      "frames": 31536,
+      "sha256": "af3d8ebb9b0d7311ced708d2a93b31cc1fdcec1228d6390478c35dd5611d6bc8",
+      "sourceFile": "off_2000.wav",
+      "sourceGitBlob": "94a8c0791242dce4d7e2ff49a828a28fd73570b9"
+    },
+    {
+      "layer": "off",
+      "rpm": 3000,
+      "file": "off-3000.pcm",
+      "frames": 25416,
+      "sha256": "c940a5269cea1dcd129aee56dfa63419efbaac042b30d6c4acd0a0fe80c6138c",
+      "sourceFile": "off_3000.wav",
+      "sourceGitBlob": "e42a2d5aff0bc1f9b2e5af91b8ea9eac88978fb6"
+    },
+    {
+      "layer": "off",
+      "rpm": 4000,
+      "file": "off-4000.pcm",
+      "frames": 23076,
+      "sha256": "c9cca86348de6faec073827575ff1c41ee0881b2009c0d274083da0ba3f7c5e6",
+      "sourceFile": "off_4000.wav",
+      "sourceGitBlob": "1a9f45ba70bbd026eb71616fee500357fc4497c0"
+    },
+    {
+      "layer": "off",
+      "rpm": 5000,
+      "file": "off-5000.pcm",
+      "frames": 26208,
+      "sha256": "7f8ac0168d7ae7a68d16f10a61139176b4797801493ac06ad2767044f6f1a608",
+      "sourceFile": "off_5000.wav",
+      "sourceGitBlob": "b128fffe8fb6526e0c8a134871760d251335d12c"
+    },
+    {
+      "layer": "off",
+      "rpm": 6000,
+      "file": "off-6000.pcm",
+      "frames": 23376,
+      "sha256": "27b12bc13594a282af6f4bab6c8776197f43cdec702506a3ad6a00de6f0a753b",
+      "sourceFile": "off_6000.wav",
+      "sourceGitBlob": "72b12bbc7074ba04879c2db3f82cf4d198055128"
+    },
+    {
+      "layer": "off",
+      "rpm": 7000,
+      "file": "off-7000.pcm",
+      "frames": 15696,
+      "sha256": "f6f2e2d6221e6db2e86ed400820510261eacb2486c361a4fc83c55cc3fdfd86c",
+      "sourceFile": "off_7000.wav",
+      "sourceGitBlob": "126b45ecf124f9c21ed9d9cc09553ba0354689de"
+    },
+    {
+      "layer": "off",
+      "rpm": 8000,
+      "file": "off-8000.pcm",
+      "frames": 4311,
+      "sha256": "c97b4b24feeeee393f867357d528ef89abea14c46e2724fb79e4aa8e3e37a0a8",
+      "sourceFile": "off_8000.wav",
+      "sourceGitBlob": "35059122983662a06d0ad98552e30495215a7660"
+    },
+    {
+      "layer": "off",
+      "rpm": 9000,
+      "file": "off-9000.pcm",
+      "frames": 6376,
+      "sha256": "c820b24e9ba5cd9d6bd576b292e2ad1b8017b769fb2846d238b110b26250e22b",
+      "sourceFile": "off_9000.wav",
+      "sourceGitBlob": "3fc28a9f2f766d5305a3749504c5aefe894f55d6"
+    }
+  ]
+}

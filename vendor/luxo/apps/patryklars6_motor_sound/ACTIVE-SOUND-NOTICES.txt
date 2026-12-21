@@ -1,0 +1,9 @@
+Active Sound engines.js and synth.js: NamelsMissing/mgu-apps, GPL-3.0.
+Source: https://github.com/NamelsMissing/mgu-apps/tree/2ecb7b4bed461a87d342fc9d912978d091e6f7d0/apps/active_sound
+The two files are unmodified. studio.js is the modified/integrated LUXO adapter and
+three derivative profile parameter sets. These files and their combined LUXO app
+are provided under GPL-3.0 upon distribution. Existing recording assets and
+third-party runtime retain their own attribution and licenses.
+Complete corresponding source: repository and accompanying source update;
+GPL license text: ACTIVE-SOUND-GPL-3.0.txt.
+No BMW original recording is claimed for any Studio profile.

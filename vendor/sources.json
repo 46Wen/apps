@@ -189,6 +189,54 @@
       "patch": {
         "speedcam_ua": "speedcam_es"
       }
+    },
+    {
+      "dir": "afterglow",
+      "repo": "T3RRORTOAST/afterglow",
+      "commit": "3e1acbe6630fd46bd0773a4e9b405a70275a8768",
+      "apps": [
+        "afterglow"
+      ],
+      "copy": {
+        "kit/runtime": "kit/runtime",
+        "kit/platform": "kit/platform",
+        "kit/tools/build.py": "kit/tools/build.py",
+        "kit/tools/pack_data.py": "kit/tools/pack_data.py",
+        "kit/tools/localize.py": "kit/tools/localize.py",
+        "kit/tools/locale-revisions.json": "kit/tools/locale-revisions.json",
+        "kit/tools/oapgen": "kit/tools/oapgen",
+        "kit/tools/make_icon.js": "kit/tools/make_icon.js",
+        "kit/PATCHES-np.md": "kit/PATCHES-np.md",
+        "LICENSE": "LICENSE"
+      }
+    },
+    {
+      "dir": "luxo",
+      "repo": "patryklars6/BMW-Motor-Sound-MGU-App",
+      "commit": "1b4966ffa53321a7c452d0446b6b3169ce422bf9",
+      "apps": [
+        "patryklars6_motor_sound"
+      ],
+      "copy": {
+        "tools/build_store.py": "tools/build_store.py",
+        "tools/patch_runtime.py": "tools/patch_runtime.py",
+        "tools/build_soundpack.py": "tools/build_soundpack.py",
+        "vendor": "vendor",
+        "tools/component.json": "tools/component.json",
+        "tools/overlay_bridge.py": "tools/overlay_bridge.py",
+        "tools/audio_backend.py": "tools/audio_backend.py",
+        "tools/audio_probe.js": "tools/audio_probe.js",
+        "tools/diagnostic_support.py": "tools/diagnostic_support.py",
+        "tools/diagnostics_bridge.py": "tools/diagnostics_bridge.py",
+        "tools/media_source.js": "tools/media_source.js",
+        "tools/managed_media.py": "tools/managed_media.py",
+        "tools/route_diagnostics.py": "tools/route_diagnostics.py",
+        "tools/systemd/luxo-motor-audio.socket": "tools/systemd/luxo-motor-audio.socket",
+        "tools/systemd/luxo-motor-audio.service": "tools/systemd/luxo-motor-audio.service",
+        "tools/systemd/luxo-motor-diagnostics.socket": "tools/systemd/luxo-motor-diagnostics.socket",
+        "tools/systemd/luxo-motor-diagnostics.service": "tools/systemd/luxo-motor-diagnostics.service"
+      },
+      "note": "its audio service (tools/component.json and its files) is built from vendor/luxo/tools, updated with the app; its kit is the zip in vendor/, pinned by sha256 in build_store.py, so the low priority patch does not apply"
     }
   ],
   "tools": [

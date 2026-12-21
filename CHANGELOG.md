@@ -2,6 +2,17 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 21 2026
+
+- **LUXO Motor Sound 0.5.3 (patryklars6, GPL-3.0), with its audio service luxo-motor-audio 0.4.1.** New in the Store.
+  Simulated engine sound: V6, V8 and M profiles, recorded V8 and 24 studio sounds, following rpm, load and drive mode.
+  Off until switched on, in German. Its author has not yet confirmed sound from the speakers on a car, and it stays
+  silent until "Audio einrichten" finds a usable path. Don't run it together with Engine Sound. Unchanged from its author.
+
+- **Afterglow 0.9.5 (T3RRORTOAST, MIT).** New in the Store. A full-screen Now Playing in the colours of the cover, eight
+  designs. The cover's colours on the ambient light are off by default; on, it writes to the body controller (BDC), as
+  Cabin Light also drives those lights. Checked by its author in a G23. Only our low priority is added.
+
 ## Dec 8 2026
 
 - **SpeedCam 0.6.101 (Zakh294, MIT): speed cameras on the HUD, the cluster and inside the Waze / Google map on the

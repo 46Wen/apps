@@ -506,6 +506,67 @@
           "vendor/zakh294/LICENSE"
         ]
       }
+    },
+    {
+      "id": "afterglow",
+      "kind": "app",
+      "path": "vendor/afterglow/apps/afterglow",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/afterglow/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "vendor/afterglow/oap-sdk",
+        "output": "vendor/afterglow/dist/{id}@{version}.tgz",
+        "shared": [
+          "vendor/afterglow/kit",
+          "vendor/afterglow/oap-sdk",
+          "vendor/afterglow/LICENSE"
+        ]
+      },
+      "requires": {
+        "idrive7-renderd": "2.1.11",
+        "mgu-inputgate": "1.0.0"
+      }
+    },
+    {
+      "id": "patryklars6_motor_sound",
+      "kind": "app",
+      "path": "vendor/luxo/apps/patryklars6_motor_sound",
+      "title": "LUXO Motor Sound",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "vendor/luxo/tools/build_store.py",
+        "args": [
+          "{id}"
+        ],
+        "shared": [
+          "vendor/luxo/tools",
+          "vendor/luxo/vendor"
+        ]
+      },
+      "requires": {
+        "luxo-motor-audio": "0.4.1"
+      }
+    },
+    {
+      "id": "luxo-motor-audio",
+      "kind": "tool",
+      "path": "vendor/luxo/tools",
+      "title": "LUXO audio service",
+      "description": "Plays LUXO Motor Sound through a separate mixing path or the BMW media source, and its audio diagnosis; installed with LUXO Motor Sound",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-python": "1.0.2"
+      },
+      "uninstallable": true
     }
   ]
 }
