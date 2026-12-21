@@ -1,141 +1,129 @@
-# 2026-12-20 12:45 UTC
+# 2026-12-21 15:56 UTC
 
-## 新的商店源 (7)
+## 新的商店源 (2)
 
-- [ALMSTRA/mgu-assistant-2](https://github.com/ALMSTRA/mgu-assistant-2) ★22 · 5 个组件 · Automated Windows installer and assistant for BMW iDrive 7 (MGU ID7): root SSH, coding backup, MGU Store and apps, with a self-fixing Doctor
-- [sargsyanvlad/aument-drive](https://github.com/sargsyanvlad/aument-drive) ★0 · 1 个组件 · —
-- [SzymonStach19/szs-blindspot](https://github.com/SzymonStach19/szs-blindspot) ★2 · 2 个组件 · Blind Spot for iDrive 7 (MGU): turn signal on in D, that side's 360 camera on the instrument cluster in the place of the map. Tried in one X5 xDrive45e (G05), standing still and driving.
-- [waliworld/Bimmhacks](https://github.com/waliworld/Bimmhacks) ★32 · 2 个组件 · Idrive 7 & 8 user friendly root access + App Store installer
-- [foxdalas/idrive7-apps](https://github.com/foxdalas/idrive7-apps) ★0 · 1 个组件 · —
-- [TSSID/Test-Apps](https://github.com/TSSID/Test-Apps) ★0 · 0 个组件 · Test Apps · Тестові застосунки MGU Store для iDrive 7
-- [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) ★0 · 7 个组件 · M Vitals for BMW iDrive 7/8, adapted as an MGU Store source
+- [Avie932/big-cluster-map](https://github.com/Avie932/big-cluster-map) ★0 · 1 个组件 · mgu Store tool: the Maps on cluster map, bigger on the iDrive 7 cluster (1 Series F40). Experimental.
+- [shakhid/idrive7-apps](https://github.com/shakhid/idrive7-apps) ★2 · 4 个组件 · iDrive 7 (BMW MGU) apps in English and Russian for MGU Store: Cockpit Plus, Turn signals on HUD, Cluster+ and more. Приложения для iDrive 7 на английском и русском языке.
 
 ## 新的 App (13)
 
 | App | 版本 | 来源 | 说明 |
 |---|---|---|---|
-| **Zhenechek music** `vr_music` | 0.2.1 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) | Музыка в iDrive 7. Поиск FLAC и MP3, волна, радио, USB и пульт на телефоне по QR-коду. Предварительная версия. |
-| **Ambient config** `ambient_config` | 2.8.24 | [Dante1243/dante-idrive-apps](https://github.com/Dante1243/dante-idrive-apps) | Any colour on the ambient light, animations, and a look for each driving mode |
-| **Aument Drive** `aument_drive` | 0.3.0 | [sargsyanvlad/aument-drive](https://github.com/sargsyanvlad/aument-drive) | Read-only vehicle snapshots, tyres and offline QR export for iDrive 7. |
-| **Blind Spot** `szs_blindspot` | 0.4.1 | [SzymonStach19/szs-blindspot](https://github.com/SzymonStach19/szs-blindspot) | Driving in D with the turn signal on, the side camera of that side shows on the cluster in the whole place of the map (much like in a Kia): for 3 flashes after a tap of the stalk, for as long as the s |
-| **Dashboard** `foxdalas_dashboard` |  | [foxdalas/idrive7-apps](https://github.com/foxdalas/idrive7-apps) | ID7 map-layer development build. Settings and self-test only on the head unit. No live cluster connection. |
-| **Display Brightness** `display_bright` | 0.4.0 | [str8spir/start-stop-off](https://github.com/str8spir/start-stop-off) | Keeps the head-unit screen from dimming too far by day behind tinted windows: Day boost raises the dark end of the screen's dimming curve (BMW's 2E 4010, in RAM only, back at every restart), off by de |
-| **Ride Height (probe)** `ride_height` | 0.5.1 | [str8spir/start-stop-off](https://github.com/str8spir/start-stop-off) | Look at the air suspension unit (VDP): its variant, the four corner heights live and the level worked out from them. Ask for a level (Normal, N1-N4) through the head unit's own LevelControl interface, |
-| **BMW-MGU** `bmw_mgu` | 0.1.2 | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) | Настраиваемые приборы, история температур и чтение памяти двигателя. |
-| **BMW-MGU Live Data** `bmw_mgu_live_data` | 0.1.0 | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) | Настраиваемые приборы, бортовые сигналы и история поездок. |
-| **BMW-MGU Навигация (демо)** `bmw_mgu_navigation` | 0.1.0 | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) | Демонстрационная карта, поиск и маршруты. Данные и пробки смоделированы. |
-| **BMW-MGU Redline** `bmw_mgu_redline` | 0.1.0 | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) | Тахометр, передача, подсказки и журнал переключений на центральном экране. |
-| **M Vitals** `car_vitals` | 2.28.8 | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) | Live engine, thermal, intake / fuel / ignition, tyre and chassis gauges |
-| **Lane camera control** `lane-camera-control` | 0.1.8 | [yikimst/x5-apps](https://github.com/yikimst/x5-apps) | Car-side lane change check: turn signal, speed and lanes in; the camera, decode and inference run in its native addon; the warning gong out. Replaces the lane camera sidecar process. |
+| **Car History** `car_history` | 1.1.1 | [Dante1243/dante-idrive-apps](https://github.com/Dante1243/dante-idrive-apps) | What the engine unit keeps about the car's life, read only: the odometer as the cluster and the engine unit have it, engine hours and a worked-out average speed, starts, the last five days' kilometres |
+| **Engine Config** `live_adjustments` | 0.9.32 | [Dante1243/dante-idrive-apps](https://github.com/Dante1243/dante-idrive-apps) | Engine Config for BMW MGU ID7. Exhaust Flap: OEM, OPEN and CLOSE over the car's own diagnostic link, or following the driving mode (Sport open, Eco Pro closed); held against the DME's timeout, Close h |
+| **Dash** `ida_dash` |  | [grabandrey/idrive-apps](https://github.com/grabandrey/idrive-apps) | Your own layouts for the middle of the iDrive 8 cluster: pick Dual (two needle dials with frosted temperature cards), Sport (one big rev dial) or Minimal (a large digital speed in a thin ring), or mak |
+| **사각지대 카메라 (한국어)** `szs_blindspot_ko` | 0.4.1 | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) | 깜빡이를 켜고 D단으로 달리면 그쪽 측면 카메라 영상을 계기판 지도 자리에 보여 줌 · 360 카메라(위에서 보기)와 계기판 가운데 지도 필요 · 보조 기능일 뿐, 거울과 어깨 너머를 꼭 보세요 · iDrive 7 전용 · G05·G20에서 확인됨 · 측면 카메라 영상 도우미 함께 설치 · SzymonStach19/szs-blindspot 한국어판 |
+| **PllanaCast for BMW (English)** `pllana_airplay` | 0.6.4 | [RspecBMW/main](https://github.com/RspecBMW/main) | PllanaCast for BMW by Leon Pllana IT-Solutions · pllana.io |
+| **Auto Drive Mode** `auto_drive_mode` | 0.2.0 | [shakhid/idrive7-apps](https://github.com/shakhid/idrive7-apps) | Switches the drive mode by speed. - Pick the low and high speed modes, for example Hybrid and Sport Individual. - Separate speeds for switching up and down, with a delay. - Sets your mode when the car |
+| **CarPlay Turn Widget** `carplay_turn` | 0.1.1 | [shakhid/idrive7-apps](https://github.com/shakhid/idrive7-apps) | The next turn of your CarPlay route on a home-screen widget. - Arrow, distance, street, the turn after it and the lanes. - Apple Maps and Google Maps (and BMW navigation); Waze sends no turns. - Read  |
+| **Cluster+** `cluster_metrics` | 0.9.22 | [shakhid/idrive7-apps](https://github.com/shakhid/idrive7-apps) | Приборка и HUD в стиле Stock+ для BMW iDrive 7: расход и мощность, текущая передача, температуры салона и силовой установки, заряд ВВ батареи, шкалы гидравлического тормоза и зарядки, виджеты «Медиа / |
+| **NAV Probe** `nav_probe` | 0.1.0 | [shakhid/idrive7-apps](https://github.com/shakhid/idrive7-apps) | A test program for the developer: finds out how the NAV button could always open CarPlay. Logs the controller's buttons, CarPlay's and BMW navigation's route state, and lists what the car's signal cat |
+| **BMW-MGU HUD Pro (CarPlay, тест)** `bmw_mgu_hud_pro` | 0.1.2 | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) | Явный режим CarPlay, диагностика источника, подсказки без карты на центральном экране. Демо отдельно. Не выводит на стекло. |
+| **BMW-MGU Service / Drive Log** `bmw_mgu_service_log` | 0.1.0 | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) | Личный журнал обслуживания и поездок. |
+| **BMW-MGU Winter / Health** `bmw_mgu_winter_health` | 0.1.0 | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) | Температуры, заряд АКБ, шины и отдельное демо. |
+| **Pulse Диагностика** `diag_hub` | 1.3.4 | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) | Диагностика в стиле BMW M, только чтение: ошибки всех блоков, датчики, АКБ 12 В, температуры, шины, ТО, перегрузки и виджет главного экрана. Без записи в автомобиль. |
 
-## 新的后台组件 (18)
+## 新的后台组件 (7)
 
-- **iteriodev-comfort** `iteriodev-comfort`  · [ALMSTRA/mgu-assistant-2](https://github.com/ALMSTRA/mgu-assistant-2) · 
-- **iteriodev-drplay** `iteriodev-drplay`  · [ALMSTRA/mgu-assistant-2](https://github.com/ALMSTRA/mgu-assistant-2) · 
-- **iteriodev-overlays** `iteriodev-overlays`  · [ALMSTRA/mgu-assistant-2](https://github.com/ALMSTRA/mgu-assistant-2) · 
-- **iteriodev-screencast** `iteriodev-screencast`  · [ALMSTRA/mgu-assistant-2](https://github.com/ALMSTRA/mgu-assistant-2) · 
-- **iteriodev-tailscale** `iteriodev-tailscale`  · [ALMSTRA/mgu-assistant-2](https://github.com/ALMSTRA/mgu-assistant-2) · 
-- **M Logo Place** `szs-logo-slot` 0.1.0 · [SzymonStach19/m-logo-overlay](https://github.com/SzymonStach19/m-logo-overlay) · The part of M Logo that gives the logo the place of BMW's turn arrow, so BMW's own widget stays on the cluster beside it, with BMW's map and with Waze. It runs cluster-render 0.10.0 with that place ad
-- **Side camera video** `szs-sidecam` 0.2.2 · [SzymonStach19/szs-blindspot](https://github.com/SzymonStach19/szs-blindspot) · The part of Blind Spot that runs in the background: it takes the side camera's video and draws it on the cluster's map while the app asks for it. Installed together with the app.
-- **GPU renderer** `idrive7-renderd`  · [waliworld/Bimmhacks](https://github.com/waliworld/Bimmhacks) · The apps' own GPU renderer (mgu-render): draws them at 60 fps, beside the MGU Store's Renderer; installed with the apps
-- **Controller gate** `mgu-inputgate` 1.0.0 · [waliworld/Bimmhacks](https://github.com/waliworld/Bimmhacks) · Lets the apps have the iDrive controller (tabs, page buttons, settings, Doom); loads into the HMI at the next start
-- **Рендер кластера** `cluster-render` 0.9.14 · [TSSID/ukr-apps](https://github.com/TSSID/ukr-apps) · Виводить графіку застосунків на панель приладів і проєкційний дисплей.
-- **Звуковий процесор DSP** `mgu-equalizer-dsp` 0.4.3 · [TSSID/ukr-apps](https://github.com/TSSID/ukr-apps) · Обробляє звук і застосовує налаштування еквалайзера.
-- **Аудіослужба** `mgu-gamestation-audio` 0.4.2 · [TSSID/ukr-apps](https://github.com/TSSID/ukr-apps) · Передає звук відео та ігор на динаміки автомобіля.
-- **Відеодекодер FFmpeg** `mgu-video-ffmpeg` 1.0.1 · [TSSID/ukr-apps](https://github.com/TSSID/ukr-apps) · Декодує відео та звук у «Відеоцентрі».
-- **Мережева служба** `mgu-video-net` 0.1.1 · [TSSID/ukr-apps](https://github.com/TSSID/ukr-apps) · Підключає телефон для передавання відео у «Відеоцентр».
-- **Завантажувач YouTube** `mgu-video-ytdlp` 1.1.2 · [TSSID/ukr-apps](https://github.com/TSSID/ukr-apps) · Отримує відео з YouTube для відтворення у «Відеоцентрі».
-- **Карти на приладах — служба** `waze-on-cluster` 0.18.3 · [TSSID/ukr-apps](https://github.com/TSSID/ukr-apps) · Передає карту зі смартфона на панель приладів. Керується через застосунок «Карти на приладах».
-- **GPU renderer** `idrive7-renderd` 2.1.19 · [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) · The apps' own GPU renderer (mgu-render): draws them at 60 fps, beside the MGU Store's Renderer; installed with the apps (iDrive 7 and iDrive 8)
-- **Controller gate** `mgu-inputgate` 1.2.2 · [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) · Lets the apps have the iDrive controller (tabs, page buttons, settings, Doom); loads into the HMI at the next start (iDrive 7 and iDrive 8)
+- **SpeedCAM Cluster Service** `speedcam-cluster` 0.1.2 · [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) · Independent SpeedCAM and Logo Lab routing on 0x105 and 0x103, without taking over BMW content.
+- **Dash Cluster** `ida-dash-cluster` 0.2.0 · [grabandrey/idrive-apps](https://github.com/grabandrey/idrive-apps) · Your own layouts for the middle of the iDrive 8 cluster: round dials with needles and numbers, frosted cards, the gear, speed, revs and temperatures, drawn from layout files you can make yourself. Pic
+- **측면 카메라 영상 도우미** `szs-sidecam` 0.2.2 · [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) · 사각지대 카메라의 백그라운드 프로그램 · 앱이 요청하는 동안 측면 카메라 영상을 받아 계기판 지도 자리에 그림 · 앱과 함께 설치 · SzymonStach19/szs-blindspot 원본 그대로 (GPL-3.0-or-later, 소스는 native/szs-sidecam/src)
+- **GameStation Game Storage** `mgu-gamestation-storage` 0.1.1 · [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) · 
+- **SpeedCAM Cluster Service** `speedcam-cluster` 0.1.2 · [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) · Independent SpeedCAM and Logo Lab routing on 0x105 and 0x103, without taking over BMW content.
+- **Big cluster map** `big-cluster-map` 0.2.0 · [Avie932/big-cluster-map](https://github.com/Avie932/big-cluster-map) · The phone's map from Maps on cluster behind both gauges of the iDrive 7 cluster: the media widget taken off, every BMW readout in front. Made for a 1 Series F40.
+- **MGU BT Bridge** `mgu-bt-bridge` 1.99.1 · [openringlabs/m-apps](https://github.com/openringlabs/m-apps) · USB Bluetooth Classic bridge for Wireless Android Auto handshake, HFP wideband call audio (mSBC), and steering-wheel/PWF integration on iDrive 7 MGU
 
-## 更新 (43)
+## 更新 (80)
 
 | App | 旧 → 新 | 来源 |
 |---|---|---|
-| Cockpit Tools `cluster_light_keeper` | 0.6.14 → **0.6.16** | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) |
-| Cockpit Tools background check `mgu-cluster-light-keeper` | 0.6.14 → **0.6.16** | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) |
-| M8 Cluster `m8_cluster` | 1.2.0 → **1.4.0** | [AnamRaz/m340i-id7-beta](https://github.com/AnamRaz/m340i-id7-beta) |
-| ANIMOTION `custom_allinone` | 1.9.87 → **1.9.105** | [animotion-app/ANIMOTION](https://github.com/animotion-app/ANIMOTION) |
-| Cabin Light `aref_ambient` | 0.4.6 → **0.4.7** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
-| Car Lyrics `aref_carlyrics` | 0.25.22 → **0.25.28** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
-| ETA Bar `aref_eta` | 1.39.32 → **1.39.35** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
-| Car Hub `aref_hub` | 0.1.42 → **0.1.46** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
-| HUD `aref_hud` | 0.5.8 → **0.5.9** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
-| Ambient config `ambient_config` | 2.8.23 → **2.8.24** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
-| M Vitals `car_vitals` | 2.28.15 → **2.28.16** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
-| Redline `redline` | 2.1.34 → **2.1.35** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
-| E85 Blend `e85` | 1.2.2 → **1.3.1** | [Dante1243/dante-idrive-apps](https://github.com/Dante1243/dante-idrive-apps) |
-| Warm-Up `warmup` | 1.12.1 → **1.13.1** | [Dante1243/dante-idrive-apps](https://github.com/Dante1243/dante-idrive-apps) |
-| CarPlayCardsPro `carplay-cards-pro` | 1.4.1 → **1.4.4** | [EMUHUME/BMW-iD7-CarPlay-Cards-Pro](https://github.com/EMUHUME/BMW-iD7-CarPlay-Cards-Pro) |
-| 허드레드라인 (한국어) `cluster_redline` | 1.6.19 → **1.6.29** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
-| HUD Redline (English) `cluster_redline_en` | 1.6.19 → **1.6.29** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
-| Cluster Redline 앞차 도우미 `redline-lead` | 0.14.17 → **0.14.22** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
-| 시트 도우미 `seats-helper` | 0.1.0 → **0.6.0** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
-| 시트 Easy Access (한국어) `seats_easy_access_ko` | 0.11.2 → **0.18.0** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
-| Neskuchno `neskuchno` | 0.18.0 → **0.18.1** | [sargsyanvlad/neskuchno](https://github.com/sargsyanvlad/neskuchno) |
-| Ambient config `ambient_config` | 2.8.17 → **2.8.24** | [Sskra/BMW-Store-CN](https://github.com/Sskra/BMW-Store-CN) |
-| M Vitals `car_vitals` | 2.28.15 → **2.28.16** | [Sskra/BMW-Store-CN](https://github.com/Sskra/BMW-Store-CN) |
-| GPU 渲染器 `idrive7-renderd` | 2.1.19 → **2.1.20** | [Sskra/BMW-Store-CN](https://github.com/Sskra/BMW-Store-CN) |
-| Redline `redline` | 2.1.27 → **2.1.35** | [Sskra/BMW-Store-CN](https://github.com/Sskra/BMW-Store-CN) |
-| Eco Quest `szs_ecoquest` | 0.3.0 → **0.5.1** | [SzymonStach19/eco-quest](https://github.com/SzymonStach19/eco-quest) |
-| Engine `szs_engine` | 0.1.6 → **0.2.0** | [SzymonStach19/engine-gauges](https://github.com/SzymonStach19/engine-gauges) |
-| Horology Cluster `szs_horology` | 0.3.0 → **0.3.1** | [SzymonStach19/horology-cluster](https://github.com/SzymonStach19/horology-cluster) |
-| M Logo `szs_mlogo` | 0.1.3 → **0.2.1** | [SzymonStach19/m-logo-overlay](https://github.com/SzymonStach19/m-logo-overlay) |
-| Picture Frame `picture_frame` | 0.1.0 → **0.1.2** | [chyiz/idrive7-picture-frame](https://github.com/chyiz/idrive7-picture-frame) |
-| MGU LocalSend `localsend` | 0.2.6 → **0.3.0** | [chyiz/mgu-localsend](https://github.com/chyiz/mgu-localsend) |
-| MGU LocalSend Service `mgu-localsend` | 0.2.5 → **0.3.0** | [chyiz/mgu-localsend](https://github.com/chyiz/mgu-localsend) |
-| Ladekurve `i4ev_charge` | 0.4.1 → **0.5.0** | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) |
-| Effizienz-Coach `i4ev_coach` | 0.3.1 → **0.4.1** | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) |
-| Vorkonditionierung `i4ev_precond` | 0.3.1 → **0.4.0** | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) |
-| Rekuperation `i4ev_regen` | 0.3.1 → **0.4.0** | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) |
-| Cockpit+ FullView Companion `cockpit-fullview` | 1.2.11 → **1.2.16** | [Hyperionism/idrive7-cockpit-plus-test](https://github.com/Hyperionism/idrive7-cockpit-plus-test) |
-| Cockpit+ `id7_cockpit_plus` | 0.9.44 → **0.9.50** | [Hyperionism/idrive7-cockpit-plus-test](https://github.com/Hyperionism/idrive7-cockpit-plus-test) |
-| Start/Stop Off `start_stop` | 0.2.1 → **0.3.0** | [str8spir/start-stop-off](https://github.com/str8spir/start-stop-off) |
-| Artura Cluster `artura_cluster` | 0.5.2 → **0.7.0** | [supercrossed/artura-cluster](https://github.com/supercrossed/artura-cluster) |
-| Automations service `automations` | 0.3.4 → **0.4.1** | [TheFrixFix/thefrixfix-car-apps-dev](https://github.com/TheFrixFix/thefrixfix-car-apps-dev) |
-| Монітор системи `sys_monitor` | 1.0.9 → **1.0.11** | [TSSID/ukr-apps](https://github.com/TSSID/ukr-apps) |
-| Lane Change Alert `lane_change_alert` | 0.1.136 → **0.1.150** | [yikimst/x5-apps](https://github.com/yikimst/x5-apps) |
+| Cockpit Tools `cluster_light_keeper` | 0.6.16 → **0.6.18** | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) |
+| Cockpit Tools background check `mgu-cluster-light-keeper` | 0.6.16 → **0.6.18** | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) |
+| ANIMOTION `custom_allinone` | 1.9.105 → **1.9.112** | [animotion-app/ANIMOTION](https://github.com/animotion-app/ANIMOTION) |
+| Cabin Light `aref_ambient` | 0.4.7 → **0.4.16** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
+| Car Lyrics `aref_carlyrics` | 0.25.28 → **0.25.41** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
+| ETA Bar `aref_eta` | 1.39.35 → **1.39.44** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
+| Car Hub `aref_hub` | 0.1.46 → **0.1.56** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
+| Ambient config `ambient_config` | 2.8.24 → **2.8.25** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
+| Engine Config `live_adjustments` | 0.9.27 → **0.9.28** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
+| Redline `redline` | 2.1.35 → **2.2.2** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
+| E85 Blend `e85` | 1.3.1 → **1.4.1** | [Dante1243/dante-idrive-apps](https://github.com/Dante1243/dante-idrive-apps) |
+| Warm-Up `warmup` | 1.13.1 → **1.14.2** | [Dante1243/dante-idrive-apps](https://github.com/Dante1243/dante-idrive-apps) |
+| Ambient config `ambient_config` | 2.8.16 → **2.8.24** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Car Lyrics `aref_carlyrics` | 0.25.16 → **0.25.28** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| ETA Bar `aref_eta` | 1.39.17 → **1.39.35** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| SpeedCAM `aurelm_speed_camera_warning` | 0.9.118 → **0.9.141** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| BMW Camera Voice Service `bmwcaminfo-voice` | 0.1.56 → **0.1.62** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| M Vitals `car_vitals` | 2.28.8 → **2.28.16** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Cluster Info `cluster_info` | 1.8.3 → **1.9.1** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Cluster+ `cluster_metrics` | 0.9.20 → **0.9.22** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Virtual Dyno `dyno` | 1.6.15 → **1.7.0** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| GIF Home `gif_home` | 0.4.0 → **0.4.1** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| GPU renderer `idrive7-renderd` | 2.1.19 → **2.1.20** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Comfort `iteriodev-comfort` | 0.6.13 → **0.6.14** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Live Data `live_data` | 1.2.19 → **1.2.20** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Controller gate `mgu-inputgate` | 1.2.2 → **1.3.0** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Redline `redline` | 2.1.24 → **2.1.35** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Service `service` | 1.7.9 → **1.7.11** | [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) |
+| Dyno Mode `iteriodev_dynomode` | 1.2.2 → **1.3.0** | [IterioDev/car-apps](https://github.com/IterioDev/car-apps) |
+| 허드레드라인 (한국어) `cluster_redline` | 1.6.29 → **1.6.41** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
+| HUD Redline (English) `cluster_redline_en` | 1.6.29 → **1.6.41** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
+| Cluster Redline 앞차 도우미 `redline-lead` | 0.14.22 → **0.14.26** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
+| Custom HUD `custom_hud` | 0.1.82 → **0.1.83** | [james10424/idrive7-custom](https://github.com/james10424/idrive7-custom) |
+| Heating Comfort `g21_wheelheat` | 0.6.3 → **0.6.5** | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) |
+| Game Station `mgu_gamestation` | 0.18.0 → **0.19.1** | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) |
+| MGU Video Hub `mgu_video_hub` | 0.4.9 → **0.5.0** | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) |
+| Ambient config `ambient_config` | 2.8.24 → **2.8.25** | [Sskra/BMW-Store-CN](https://github.com/Sskra/BMW-Store-CN) |
+| Engine Config `live_adjustments` | 0.9.27 → **0.9.28** | [Sskra/BMW-Store-CN](https://github.com/Sskra/BMW-Store-CN) |
+| Redline `redline` | 2.1.35 → **2.2.2** | [Sskra/BMW-Store-CN](https://github.com/Sskra/BMW-Store-CN) |
+| Eco Quest `szs_ecoquest` | 0.5.1 → **0.5.2** | [SzymonStach19/eco-quest](https://github.com/SzymonStach19/eco-quest) |
+| Подсветка салона `ambient_config` | 2.8.13 → **2.8.24** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| SpeedCAM — дорожные камеры `aurelm_speed_camera_warning` | 0.9.105 → **0.9.142** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| BMW Camera Voice Service `bmwcaminfo-voice` | 0.1.52 → **0.1.63** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| M Vitals `car_vitals` | 2.28.7 → **2.28.16** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Cluster renderer `cluster-render` | 0.9.4 → **0.10.0** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Cluster Centre `cluster_centre` | 0.12.1 → **0.12.2** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Драг-таймер `draggy` | 2.7.14 → **2.7.15** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Сканер ошибок `dtc_scanner` | 2.15.9 → **2.15.10** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Диностенд `dyno` | 1.6.15 → **1.7.0** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| eDrive `edrive` | 2.11.23 → **2.11.24** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| GPU renderer `idrive7-renderd` | 2.1.19 → **2.1.20** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Настройка двигателя `live_adjustments` | 0.9.25 → **0.9.28** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Живые данные `live_data` | 1.2.16 → **1.2.20** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Controller gate `mgu-inputgate` | 1.2.2 → **1.3.0** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Обороты `redline` | 2.1.16 → **2.2.1** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Обслуживание `service` | 1.7.8 → **1.7.11** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Прогрев `warmup` | 1.12.12 → **1.12.13** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Maps on cluster `waze-on-cluster` | 0.15.2 → **0.18.6** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Настройка АКПП `zf8hp` | 1.5.20 → **1.5.21** | [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) |
+| Cockpit+ FullView Companion `cockpit-fullview` | 1.2.16 → **1.2.18** | [Hyperionism/idrive7-cockpit-plus-test](https://github.com/Hyperionism/idrive7-cockpit-plus-test) |
+| Cockpit+ `id7_cockpit_plus` | 0.9.50 → **0.9.52** | [Hyperionism/idrive7-cockpit-plus-test](https://github.com/Hyperionism/idrive7-cockpit-plus-test) |
+| Cluster Tiles `cluster_tiles` | 0.3.4 → **0.3.5** | [logixa/idrive7cluster](https://github.com/logixa/idrive7cluster) |
+| Cluster renderer `cluster-render` | 0.9.15 → **0.10.1** | [profrank0/idrive7-toolbox](https://github.com/profrank0/idrive7-toolbox) |
+| Confort `fa_comfort` | 1.0.1 → **1.0.2** | [profrank0/idrive7-toolbox](https://github.com/profrank0/idrive7-toolbox) |
+| Stiri `fa_news` | 1.2.0 → **1.3.2** | [profrank0/idrive7-toolbox](https://github.com/profrank0/idrive7-toolbox) |
+| Waze on cluster `waze-on-cluster` | 0.16.13 → **0.18.5** | [profrank0/idrive7-toolbox](https://github.com/profrank0/idrive7-toolbox) |
+| DPF/OPF Monitor `idrive7_dpf_app` | 0.2.5 → **0.2.7** | [sas46/idrive7_dpf_app](https://github.com/sas46/idrive7_dpf_app) |
+| QLD Motorsport `qm_motorsport` | 1.1.12 → **1.1.19** | [schnimo/qm-apps](https://github.com/schnimo/qm-apps) |
+| Flex Fuel `swc_flex` | 0.15.2 → **0.15.3** | [StepwiseCord804/Idrive_7_new_apps](https://github.com/StepwiseCord804/Idrive_7_new_apps) |
+| Automations service `automations` | 0.4.1 → **0.4.7** | [TheFrixFix/thefrixfix-car-apps-dev](https://github.com/TheFrixFix/thefrixfix-car-apps-dev) |
+| Automations: roller hook `automations-roller-hook` | 0.1.0 → **0.2.0** | [TheFrixFix/thefrixfix-car-apps-dev](https://github.com/TheFrixFix/thefrixfix-car-apps-dev) |
+| Cockpit+ FullView Companion `cockpit-fullview` | 1.2.1 → **1.2.2** | [xyNo1/idrive7-CarPlay-plus](https://github.com/xyNo1/idrive7-CarPlay-plus) |
+| Cockpit+ `id7_cockpit_plus` | 1.0.12 → **1.0.13** | [xyNo1/idrive7-CarPlay-plus](https://github.com/xyNo1/idrive7-CarPlay-plus) |
+| Lane Change Alert `lane_change_alert` | 0.1.150 → **0.1.152** | [yikimst/x5-apps](https://github.com/yikimst/x5-apps) |
+| 氛围灯设置 `ambient_config` | 2.8.22 → **2.8.24** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
+| 车辆仪表 `car_vitals` | 2.28.15 → **2.28.16** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
+| Cluster+ 仪表与抬头显示 `cluster_metrics` | 0.9.22 → **0.9.23** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
+| 行车记录仪视频管理 `dashcam_sender` | 0.1.5 → **0.1.6** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
+| 发动机配置 `live_adjustments` | 0.9.27 → **0.9.28** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
+| Active Sound Drive组件 `mgu-sound-mix` | 0.1.0 → **0.1.1** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
 
-## 被移除 (33)
+## 被移除 (1)
 
-- Brake Test `brake_test` · Dante1243/dante-idrive-apps
-- M Vitals `car_vitals` · Dante1243/dante-idrive-apps
-- Doom `doom` · Dante1243/dante-idrive-apps
-- Drag Timer `draggy` · Dante1243/dante-idrive-apps
-- Fault Scanner `dtc_scanner` · Dante1243/dante-idrive-apps
-- Virtual Dyno `dyno` · Dante1243/dante-idrive-apps
-- eDrive `edrive` · Dante1243/dante-idrive-apps
-- G-Force `gforce` · Dante1243/dante-idrive-apps
-- GPU renderer `idrive7-renderd` · Dante1243/dante-idrive-apps
-- Engine Config `live_adjustments` · Dante1243/dante-idrive-apps
-- Live Data `live_data` · Dante1243/dante-idrive-apps
-- Controller gate `mgu-inputgate` · Dante1243/dante-idrive-apps
-- Redline `redline` · Dante1243/dante-idrive-apps
-- Service `service` · Dante1243/dante-idrive-apps
-- Transmission Config `zf8hp` · Dante1243/dante-idrive-apps
-- Ambient config `ambient_config` · TSSID/ukr-apps
-- Brake Test `brake_test` · TSSID/ukr-apps
-- M Vitals `car_vitals` · TSSID/ukr-apps
-- Doom `doom` · TSSID/ukr-apps
-- Drag Timer `draggy` · TSSID/ukr-apps
-- Fault Scanner `dtc_scanner` · TSSID/ukr-apps
-- Virtual Dyno `dyno` · TSSID/ukr-apps
-- eDrive `edrive` · TSSID/ukr-apps
-- G-Force `gforce` · TSSID/ukr-apps
-- Стробоскопи `light_flasher` · TSSID/ukr-apps
-- Світлове шоу `light_show` · TSSID/ukr-apps
-- Engine Config `live_adjustments` · TSSID/ukr-apps
-- Live Data `live_data` · TSSID/ukr-apps
-- Redline `redline` · TSSID/ukr-apps
-- Service `service` · TSSID/ukr-apps
-- Warm-Up `warmup` · TSSID/ukr-apps
-- Transmission Config `zf8hp` · TSSID/ukr-apps
-- Lane camera sidecar `lane-camera-sidecar` · yikimst/x5-apps
+- Ambient config `ambient_config` · Dante1243/dante-idrive-apps
 
-## 可能相关的新仓库（还没有 mgu-repo.json）(4)
+## 可能相关的新仓库（还没有 mgu-repo.json）(3)
 
-- [Fiendglerejuvenate/oacgwg](https://github.com/Fiendglerejuvenate/oacgwg) ★0 · Gear, rev band, drive mode and turn indicators on the factory head-up display of BMW EntryNav2, with an iDrive app to switch them · 📡 https://194-242-56-10.sslip.io/m/gh
-- [kdrcoding/bmw-headunit-carplay](https://github.com/kdrcoding/bmw-headunit-carplay) ★235 · NBT CarPlay: free Windows app that installs Apple CarPlay and Android Auto on BMW iDrive head units: CIC, NBT, NBT EVO (iDrive 5/6), EntryNav2, plus SSH unlock and extra apps for iDrive 7/8. Made by e
-- [lukyanovmax/hybrid-cluster](https://github.com/lukyanovmax/hybrid-cluster) ★0 · BMW iDrive 7 X5 xDrive45e OEM Cockpit & HUD — MGU Store Releases
-- [skalitov-bit/speedcam-id8-beta](https://github.com/skalitov-bit/speedcam-id8-beta) ★0 · SpeedCAM ID8 BETA • Experimental camera alerts and road maps for BMW iDrive 8 • MGU Store
+- [TBogdanE/CIC-Hub-Ultimate](https://github.com/TBogdanE/CIC-Hub-Ultimate) ★3 · Upgrade your BMW CIC iDrive with custom apps — Live Cockpit, Performance Timer, Fault Reader, Ambient Mode & more. Easy Windows USB installer, free Compatibility Check, and one-time lifetime license.
+- [vertetigr/nbt-performance-panel](https://github.com/vertetigr/nbt-performance-panel) ★0 · BMW NBT Classic (HU_NBT, iDrive 4) app for F80 M3 S55. Live data dashboard with boost, oil pressure, gearbox temperature, misfires and RPM. Offline installer, RU/EN. Функции приложения для BMW NBT — н
+- [vlkorepanov/mgu-vpn](https://github.com/vlkorepanov/mgu-vpn) ★0 · MGU VPN for BMW iDrive 7 · VLESS subscriptions, server checks and a local SOCKS5 / HTTP proxy for MGU Store apps. Experimental.
