@@ -14,6 +14,8 @@
 | **iDrive Monitor** (`jap_sysmon`) | CPU, memoria y swap de la unidad; avisa cuando va justa | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | MIT |
 | **Maps on cluster** (`robertn_waze_cluster`) | El mapa de CarPlay (Waze, Apple o Google Maps) en el cuadro | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | GPL-3.0 |
 | **RideTube** (`jap_ridetube`) | Cliente de YouTube; al conducir solo el audio | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | GPL-3.0 |
+| **LUXO Motor Sound** (`patryklars6_motor_sound`) | Sonido de motor simulado por los altavoces: perfiles V6, V8, M y 24 de estudio, según rpm, carga y modo de conducción. Sale apagado; en alemán. Su autor aún no ha confirmado que suene en un coche | [patryklars6/BMW-Motor-Sound-MGU-App](https://github.com/patryklars6/BMW-Motor-Sound-MGU-App) | GPL-3.0 (grabaciones CC0 / CC BY) |
+| **Afterglow** (`afterglow`) | "Reproduciendo" a pantalla completa con los colores de la carátula en movimiento; opcional (apagado de fábrica): esos colores en la luz ambiental, que escribe en el BDC | [T3RRORTOAST/afterglow](https://github.com/T3RRORTOAST/afterglow) | MIT |
 
 Componentes nativos que se instalan solos con las apps que los necesitan (`tools-prebuilt/`, los binarios publicados por sus autores, sin cambios): `cluster-render`, `waze-on-cluster`, `idrive7-renderd` (renderizador GPU), `mgu-inputgate` (mando del iDrive), `jap-ridetube-d` (servicio de RideTube) y `mgu-render-id7-touch` (opcional).
 
@@ -56,4 +58,4 @@ These are unofficial apps made by hobbyists. They are not made, approved or supp
 
 ## Licencias
 
-Cada parte conserva la suya: lo de bimmer-lab, cauliflowermossgrape y JustAnotherPU/mgu-apps es MIT; Maps on cluster, RideTube y su servicio son GPL-3.0 (sus `LICENSE` están en sus carpetas de `vendor/` y `tools-prebuilt/`); el cliente de cluster-render es MPL-2.0. La licencia MIT de la raíz cubre lo propio de este repositorio.
+Cada parte conserva la suya: lo de bimmer-lab, cauliflowermossgrape, JustAnotherPU/mgu-apps y Afterglow es MIT; Maps on cluster, RideTube y su servicio, y LUXO Motor Sound son GPL-3.0 (sus `LICENSE` están en sus carpetas de `vendor/` y `tools-prebuilt/`); el cliente de cluster-render es MPL-2.0. La licencia MIT de la raíz cubre lo propio de este repositorio.
