@@ -13,7 +13,7 @@ const HEADER_LIMIT = 160;
 const ERRORS = {
     ALSA_UNAVAILABLE: 'The audio service\'s ALSA library is not available',
     ALSA_ROUTE_MISSING: 'Audio service present · no confirmed ALSA mixing path',
-    ALSA_OPEN_FAILED: 'Audio mixing path cannot be opened · check the service log',
+    ALSA_OPEN_FAILED: 'Channel in use or not allowed · is Engine Sound still playing?',
     ALSA_FORMAT_UNSUPPORTED: 'Audio mixing path does not support the PCM format',
     CONFIG_INVALID: 'The audio service\'s configuration is invalid',
     AUDIO_WRITE_FAILED: 'Write error on the audio mixing path · check the service log'
@@ -30,6 +30,8 @@ Object.assign(ERRORS, {
     MEDIA_MANAGER_UNAVAILABLE: 'BMW audio services are not reachable',
     MEDIA_SOURCE_LOST: 'Another BMW audio source was chosen · select the media mode again to continue',
     MEDIA_LOCK_UNSAFE: 'Unexpected SmartX runtime permissions · output not opened',
+    CHANNEL_UNKNOWN: 'The audio service does not know this channel · update it in the Store',
+    CHANNEL_ACCESS: 'The audio service may not open the BMW audio channel',
     ENOENT: 'Audio socket missing · check that the service is installed and started',
     EACCES: 'Access to the audio service denied · check UID and socket permissions',
     ECONNREFUSED: 'Audio socket present, but the service accepts no connection',
@@ -123,7 +125,7 @@ class PcmOutput {
             socket.on('end', disconnected);
             socket.on('close', disconnected);
             socket.on('connect', () => {
-                if (this.socket === socket) socket.write(active ? HELLO : 'PROBE\n');
+                if (this.socket === socket) socket.write(active ? this.hello || HELLO : 'PROBE\n');
             });
             socket.on('drain', () => {
                 if (this.socket === socket) this.blockedAt = null;

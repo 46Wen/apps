@@ -1,8 +1,8 @@
 {
   "id": "patryklars6_motor_sound",
   "title": "LUXO Motor Sound",
-  "description": "LUXO Studio: live engine sound, Real V8, direct interface and automatic audio path check for iDrive 7. (46Wen: in English)",
-  "version": "0.5.301",
+  "description": "LUXO Studio: live engine sound, Real V8, direct interface and automatic audio path check for iDrive 7. (46Wen: in English, plays by itself on Engine Sound's channel)",
+  "version": "0.5.302",
   "vendor": "patryklars6",
   "loggingId": "LUXO",
   "iconGlyph": "gauge",
@@ -40,6 +40,22 @@
     "de.bmw.infotainment.vehicle.CDS2": {
       "_optional": "Longitudinal acceleration",
       "statusLongitudinalAccelerationMassCenter": "rs"
+    },
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_optional": "the speakers (audio channel)",
+      "_instances": "1",
+      "_methods": [
+        "connect",
+        "disconnect",
+        "getListMainConnections"
+      ]
+    },
+    "org.genivi.am.routinginterface.RoutingControlObserver": {
+      "_optional": "the speakers (audio channel)",
+      "_instances": "1",
+      "_methods": [
+        "hookSourceAvailablityStatusChange"
+      ]
     }
   },
   "screens": [
@@ -6018,18 +6034,29 @@
       "key": "audioRoute",
       "label": "Audio output path",
       "type": "choice",
-      "default": "standard",
+      "default": "engine",
       "options": [
         [
-          "standard",
-          "LUXO Audio (previous)"
+          "engine",
+          "Engine Sound's channel, instead of the music"
+        ],
+        [
+          "overlay",
+          "Engine Sound's channel, over the music"
         ],
         [
           "carplay",
           "CarPlay Mix (needs Equalizer)"
+        ],
+        [
+          "service",
+          "A path set up by hand"
         ]
       ],
-      "group": "Engine sound"
+      "group": "Engine sound",
+      "aliases": {
+        "standard": "engine"
+      }
     },
     {
       "key": "autoGraphics",
@@ -6043,6 +6070,6 @@
     "nativeSettings": true
   },
   "requires": {
-    "luxo-motor-audio": "0.4.1"
+    "luxo-motor-audio": "0.4.101"
   }
 }

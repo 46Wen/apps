@@ -1,6 +1,7 @@
 'use strict';
 const { RecordedAudio, INSTALLED_ROOT } = require('./recorded-audio');
 const { SoundEvents } = require('./sound-events');
+const { softLimit } = require('./limiter');
 const RATE = 48000, FRAMES = 960, PEAK = .36;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -139,7 +140,7 @@ class RecordedSynth {
                 const mix = engine * engineRoute[channel] + exhaust * exhaustRoute[channel]
                     + (turboBed + shots.turbo * voice.turboGain) * turboRoute[channel] + shots.bang * voice.bangVolume * bangRoute[channel]
                     + shots.stop * (voice.engineGain * engineRoute[channel] + voice.exhaustGain * exhaustRoute[channel]) * .5;
-                pcm.writeInt16LE(Math.round(Math.tanh(mix * 1.3) * this.gain * PEAK * 32767 * tail), (i * channels + channel) * 2);
+                pcm.writeInt16LE(Math.round(softLimit(Math.tanh(mix * 1.3) * this.gain * PEAK * tail * (cfg.outputGain || 1)) * 32767), (i * channels + channel) * 2);
             }
         }
         return pcm;

@@ -194,9 +194,9 @@ def serve_connection(conn, manager):
                     raise AudioError("BAD_REQUEST")
                 report["serviceAtExport"] = manager.diagnostics()
                 result = {"path": export_usb(report, request.get("target"))}
-            elif operation != "test":
+            elif operation not in ("test", "channel"):
                 raise AudioError("BAD_REQUEST")
-            if operation != "test":
+            if operation not in ("test", "channel"):
                 conn.sendall((json.dumps({"ok": True, "data": result}, ensure_ascii=True) + "\n").encode())
                 return
         elif message == b"PROBE\n":
@@ -206,7 +206,10 @@ def serve_connection(conn, manager):
         elif message != HELLO:
             raise AudioError("BAD_REQUEST")
         test = bool(request and request.get("op") == "test")
-        pcm, _ = manager.open(test=test, guard=request)
+        if request and request.get("op") == "channel":      # 46Wen: the channel Engine Sound plays through
+            pcm = manager.open_channel(request.get("channel"))
+        else:
+            pcm, _ = manager.open(test=test, guard=request)
         conn.settimeout(0.5)
         result = None
         try:
@@ -231,7 +234,7 @@ def serve_connection(conn, manager):
     except (AudioError, OSError, ValueError, TypeError) as error:
         code = getattr(error, "code", "AUDIO_IO_FAILED")
         manager.last_error = {"code": code, "message": str(error)[:256]}
-        if message.startswith(b"LUXO/2 ") and (not isinstance(locals().get("request"), dict) or request.get("op") != "test"):
+        if message.startswith(b"LUXO/2 ") and (not isinstance(locals().get("request"), dict) or request.get("op") not in ("test", "channel")):
             conn.sendall((json.dumps({"ok": False, "error": code, "detail": str(error)[:256]}) + "\n").encode())
         else:
             conn.sendall(("ERROR " + code + "\n").encode())

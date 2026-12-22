@@ -549,7 +549,92 @@ def luxo_english(app_dir):
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
 
 
-PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand, 'enginesound_six': enginesound_six, 'aref_apps_names': aref_apps_names, 'speedcam_es': speedcam_es, 'luxo_english': luxo_english}
+def apply_diff(name, folder):
+    """vendor/patches/<name> (a git diff relative to folder) applied to folder, whole or not at all."""
+    diff = os.path.join(ROOT, 'vendor', 'patches', name)
+    # (outside a repository on purpose: git apply inside one skips the files it takes for outside)
+    with tempfile.TemporaryDirectory(prefix='vendor-patch-') as t:
+        work = os.path.join(t, 'x')
+        shutil.copytree(folder, work)
+        for f in re.findall(r'^--- /dev/null\n\+\+\+ b/(.+)$', open(diff, encoding='utf-8').read(), re.M):
+            if os.path.exists(os.path.join(work, f)):      # our own new file, from the last time
+                os.remove(os.path.join(work, f))
+        r = subprocess.run(['git', 'apply', diff], cwd=work, capture_output=True, text=True,
+                           env=dict(os.environ, GIT_CEILING_DIRECTORIES=t))
+        if r.returncode:
+            raise PatchError('%s: %s' % (name, ' | '.join(r.stderr.strip().splitlines()[:4])))
+        for f in re.findall(r'^\+\+\+ b/(.+)$', open(diff, encoding='utf-8').read(), re.M):
+            shutil.copyfile(os.path.join(work, f), os.path.join(folder, f))
+
+
+def luxo(app_dir):
+    """LUXO Motor Sound: in English (luxo_english), then on the audio channel Engine Sound plays through, without any
+    set-up (46Wen; vendor/patches/luxo/channel-app.patch, engine-channel.js). LUXO itself stays silent until a path is
+    approved by hand, and its levels are some 20 dB below Engine Sound's. The path is the default for everybody who
+    had the old default saved ("aliases"). Its service: luxo_service."""
+    luxo_english(app_dir)
+    apply_diff('luxo/channel-app.patch', app_dir)
+    for name in sorted(os.listdir(app_dir)):
+        if name.endswith('.js'):
+            subprocess.run(['node', '--check', os.path.join(app_dir, name)], check=True)
+    p = os.path.join(app_dir, 'app.json')
+    a = json.load(open(p, encoding='utf-8'))
+    route = [x for x in a['settings'] if x['key'] == 'audioRoute']
+    if len(route) != 1 or [o[0] for o in route[0]['options']] != ['standard', 'carplay']:
+        raise PatchError('luxo app.json: the setting audioRoute moved')
+    route[0]['default'] = 'engine'
+    route[0]['options'] = [['engine', "Engine Sound's channel, instead of the music"],
+                           ['overlay', "Engine Sound's channel, over the music"],
+                           route[0]['options'][1], ['service', 'A path set up by hand']]
+    route[0]['aliases'] = {'standard': 'engine'}
+    am = 'the speakers (audio channel)'
+    a['signals']['org.genivi.am.commandinterface.CommandControl'] = {
+        '_optional': am, '_instances': '1', '_methods': ['connect', 'disconnect', 'getListMainConnections']}
+    a['signals']['org.genivi.am.routinginterface.RoutingControlObserver'] = {
+        '_optional': am, '_instances': '1', '_methods': ['hookSourceAvailablityStatusChange']}
+    a['description'] = a['description'].replace('(46Wen: in English)', "(46Wen: in English, plays by itself on Engine Sound's channel)")
+    a['version'] = a['version'][:-2] + '02'
+    a['requires']['luxo-motor-audio'] = luxo_version(a['requires']['luxo-motor-audio'])
+    open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
+
+
+def luxo_version(v):
+    m = {'version': v}
+    mark_version(m, 1)
+    return m['version']
+
+
+def luxo_service(base):
+    """LUXO's audio service with the channel Engine Sound plays through (46Wen; vendor/patches/luxo/channel-service.patch,
+    engine_channel.py), after its files were copied; mgu-repo.json asks for the same versions as the app."""
+    tools = os.path.join(base, 'tools')
+    p = os.path.join(tools, 'component.json')
+    m = json.load(open(p, encoding='utf-8'))
+    old, new = m['version'], luxo_version(m['version'])
+    apply_diff('luxo/channel-service.patch', tools)
+    for name in ('audio_backend.py', 'diagnostics_bridge.py'):
+        f = os.path.join(tools, name)
+        s = open(f, encoding='utf-8').read()
+        if s.count('"serviceVersion": "%s"' % old) != 1:
+            raise PatchError('luxo %s: its version moved' % name)
+        open(f, 'w', encoding='utf-8', newline='\n').write(s.replace('"serviceVersion": "%s"' % old, '"serviceVersion": "%s"' % new))
+    m['version'] = new
+    at = [f['path'] for f in m['files']].index('managed_media.py')
+    m['files'].insert(at + 1, {'path': 'engine_channel.py', 'from': 'engine_channel.py', 'mode': '0644'})
+    open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(m, indent=2, ensure_ascii=False) + '\n')
+    want = json.load(open(os.path.join(base, 'apps', 'patryklars6_motor_sound', 'app.json'), encoding='utf-8'))['requires']['luxo-motor-audio']
+    if want != new:
+        raise PatchError('luxo: the app asks for the audio service %s, it is %s' % (want, new))
+    p = os.path.join(ROOT, 'mgu-repo.json')
+    s, n = re.subn(r'("luxo-motor-audio": ")[^"]+(")', r'\g<1>%s\g<2>' % new, open(p, encoding='utf-8').read())
+    if n != 1:
+        raise PatchError('mgu-repo.json: the version of luxo-motor-audio found %d times, expected once' % n)
+    open(p, 'w', encoding='utf-8', newline='\n').write(s)
+
+
+PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand, 'enginesound_six': enginesound_six, 'aref_apps_names': aref_apps_names, 'speedcam_es': speedcam_es, 'luxo': luxo}
+# patches to what an origin's "copy" brought (sources.json "patchCopy"), called with its vendor folder
+COPY_PATCHES = {'luxo_service': luxo_service}
 
 PRIORITY_MARK = "require('./priority').lower(log, SPEC.config)"
 
@@ -711,6 +796,15 @@ def main():
                 for frm, to in v.get('copy', {}).items():
                     if os.path.exists(os.path.join(up, frm)):
                         replace(os.path.join(up, frm), os.path.join(base, to))
+                if 'patchCopy' in v:
+                    try:
+                        COPY_PATCHES[v['patchCopy']](base)
+                    except (PatchError, subprocess.CalledProcessError) as e:
+                        # the app and what it needs go together: all of the origin back as it was
+                        run(['git', 'checkout', '--', os.path.join('vendor', v['dir'])], cwd=ROOT)
+                        summary['apps'] = [a for a in summary['apps'] if a['repo'] != v['repo']]
+                        summary['failed'].append('%s: our patch no longer fits the new version (%s); the old one is kept' % (v['repo'], e))
+                        continue
                 for d in v.get('drop', []):
                     p = os.path.join(base, d)
                     if os.path.isdir(p):

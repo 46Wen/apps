@@ -16,7 +16,7 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
 | `kokaonee/` | [kokaonee/MGU-Apps](https://github.com/kokaonee/MGU-Apps) | `25e27fd` | MIT | file_explorer (File Explorer) 0.1.0, solo lectura |
 | `woody/` | [WoodyCode23/woody-apps](https://github.com/WoodyCode23/woody-apps) | `eb70bc1` | GPL-3.0 | woodr_diag (Diagnostics) 0.2.2, solo lectura |
 | `afterglow/` | [T3RRORTOAST/afterglow](https://github.com/T3RRORTOAST/afterglow) | `3e1acbe` | MIT | afterglow 0.9.5 |
-| `luxo/` | [patryklars6/BMW-Motor-Sound-MGU-App](https://github.com/patryklars6/BMW-Motor-Sound-MGU-App) | `1b4966f` | GPL-3.0 (grabaciones CC0, CC BY 3.0 y 4.0: `ATTRIBUTION.md` de la app) | patryklars6_motor_sound (LUXO Motor Sound) 0.5.3 (aquí 0.5.301, en inglés) y su servicio luxo-motor-audio 0.4.1 |
+| `luxo/` | [patryklars6/BMW-Motor-Sound-MGU-App](https://github.com/patryklars6/BMW-Motor-Sound-MGU-App) | `1b4966f` | GPL-3.0 (grabaciones CC0, CC BY 3.0 y 4.0: `ATTRIBUTION.md` de la app) | patryklars6_motor_sound (LUXO Motor Sound) 0.5.3 (aquí 0.5.302, en inglés y por el canal de Engine Sound) y su servicio luxo-motor-audio 0.4.1 (aquí 0.4.101) |
 
 ## Qué se ha cambiado respecto al original
 
@@ -38,7 +38,9 @@ compile en el coche exactamente como en el original. Los créditos y las licenci
   `vendor_sync.py` aplica en cada actualización; un texto nuevo sin traducir se avisa y deja la versión anterior).
   El resto va sin cambios, tampoco la prioridad mínima: su kit es un zip con sha256 fijo que
   `tools/build_store.py` comprueba. Su servicio de audio no está en `tools-prebuilt/`: el Store lo toma de
-  `luxo/tools/`, que se actualiza con la app. No usarlo a la vez que Engine Sound.
+  `luxo/tools/`, que se actualiza con la app. App y servicio suenan solos por el canal de Engine Sound
+  (`channel-app.patch`, `channel-service.patch`; prueba: `node --test vendor/patches/luxo/test_channel.js`).
+  No usarlo a la vez que Engine Sound: solo uno puede tener el canal.
 - Nada más: el resto es el código de sus autores tal cual.
 
 ## Código fuente de los nativos

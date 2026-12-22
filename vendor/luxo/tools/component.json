@@ -1,7 +1,7 @@
 {
   "id": "luxo-motor-audio",
   "kind": "tool",
-  "version": "0.4.1",
+  "version": "0.4.101",
   "title": "LUXO Audio-Dienst",
   "description": "Audio-Diagnose, bestätigte separate Mischpfade und optional verwaltete BMW-Medienquelle (Stereo, BMW-Lautstärke).",
   "mguHmi": [
@@ -10,7 +10,10 @@
   "requires": {
     "mgu-python": "1.0.2"
   },
-  "recmgr": ["luxo-motor-audio", "luxo-motor-diagnostics"],
+  "recmgr": [
+    "luxo-motor-audio",
+    "luxo-motor-diagnostics"
+  ],
   "files": [
     {
       "path": "overlay_bridge.py",
@@ -45,6 +48,11 @@
     {
       "path": "managed_media.py",
       "from": "managed_media.py",
+      "mode": "0644"
+    },
+    {
+      "path": "engine_channel.py",
+      "from": "engine_channel.py",
       "mode": "0644"
     },
     {

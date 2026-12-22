@@ -122,7 +122,7 @@ class NativeMenu {
                 row('Check audio again', 'Test the connection to the audio service', () => out.retry()),
                 row('Audio output path', s.display('audioRoute'), () => this.open({ kind: 'values', key: 'audioRoute' })),
                 row('Music / engine sound', s.display('mixPriority'), () => this.open({ kind: 'values', key: 'mixPriority' })),
-                row('Music in parallel', 'CarPlay Mix: Equalizer DSP 0.4.2 + music playing'),
+                row('Music in parallel', 'Output path: over the music, or CarPlay Mix with Equalizer DSP 0.4.2'),
                 row('BMW volume', 'Independence depends on the RAM and amplifier path')];
         }
         if (this.page.kind === 'diagnostics') return this.callbacks.diagnostics.rows();

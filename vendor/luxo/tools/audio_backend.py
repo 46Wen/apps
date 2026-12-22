@@ -37,9 +37,9 @@ def _pcm_worker(device, channels, frames, feedback, stop):
 
 
 class ProcessOutput:
-    def __init__(self, device, channels, timeout=4, worker=None):
+    def __init__(self, device, channels, timeout=4, worker=None, blocks=2):
         ctx = mp.get_context("spawn")
-        self.frames = ctx.Queue(maxsize=2)
+        self.frames = ctx.Queue(maxsize=blocks)
         self.feedback, sender = ctx.Pipe(duplex=False)
         self.stop = ctx.Event()
         self.process = ctx.Process(target=worker or _pcm_worker, args=(device, channels, self.frames, sender, self.stop), daemon=True)
@@ -235,6 +235,23 @@ class AudioManager:
             self.stream_lock.release()
             raise
 
+    def open_channel(self, channel):
+        """46Wen: the device Engine Sound plays into (engine_channel.py), chosen by the app; nothing to select or approve."""
+        from engine_channel import channel_device, channel_worker
+        device = channel_device(channel)
+        if not self.stream_lock.acquire(blocking=False):
+            raise AudioError("AUDIO_BUSY")
+        try:
+            output = self.output_factory(device, 2, worker=channel_worker, blocks=4)
+            self.active = output
+            self.negotiated = {"channels": 2, "supportedChannels": [2], "device": device, "speakerMappingVerified": False}
+            self.last_error = None
+            return output
+        except Exception as error:
+            self.last_error = {"code": getattr(error, "code", "ALSA_OPEN_FAILED"), "message": str(error)[:256]}
+            self.stream_lock.release()
+            raise
+
     def close(self, output, test=False):
         try:
             stats = output.status()
@@ -280,7 +297,7 @@ class AudioManager:
             except AudioError as error:
                 self.last_error = {"code": error.code, "message": str(error)}
         manager = manager_inventory() if extended else None
-        return {"protocol": 2, "serviceVersion": "0.4.1", "serviceStarted": True, "pid": os.getpid(), "collectedAt": time.time(),
+        return {"protocol": 2, "serviceVersion": "0.4.101", "serviceStarted": True, "pid": os.getpid(), "collectedAt": time.time(),
             "inventory": data, "route": route, "routeError": route_error, "negotiated": self.negotiated,
             "stream": stream, "lastStream": self.last_stream, "lastError": self.last_error,
             "systemd": systemd_status() if extended else None,

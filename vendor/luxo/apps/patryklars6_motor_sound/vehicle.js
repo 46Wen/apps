@@ -123,4 +123,4 @@ function connectVehicle(telemetry, log, binding, configDir) {
     };
 }
 
-module.exports = { connectVehicle };
+module.exports = { connectVehicle, nativeTick };
