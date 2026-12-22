@@ -9,19 +9,19 @@ function loadBank(){
     if(cache)return cache;
     try{
         const m=EMBEDDED_REAL?EMBEDDED_REAL.manifest:JSON.parse(fs.readFileSync(path.join(ROOT,'manifest.json'),'utf8'));
-        if(m.schema!==1||m.sampleRate!==24000||m.channels!==1||m.format!=='S16LE'||m.loops.length!==16)throw Error('Real V8: Format ungültig');
+        if(m.schema!==1||m.sampleRate!==24000||m.channels!==1||m.format!=='S16LE'||m.loops.length!==16)throw Error('Real V8: invalid format');
         const groups={on:[],off:[]};let total=0;
         for(const row of m.loops){
-            if(!/^(on|off)-[1-9]000\.pcm$/.test(row.file)||!groups[row.layer]||!Number.isInteger(row.rpm)||row.file!==row.layer+'-'+row.rpm+'.pcm'||!Number.isInteger(row.frames)||row.frames<256||row.frames>120000)throw Error('Real V8: Sample ungültig');
+            if(!/^(on|off)-[1-9]000\.pcm$/.test(row.file)||!groups[row.layer]||!Number.isInteger(row.rpm)||row.file!==row.layer+'-'+row.rpm+'.pcm'||!Number.isInteger(row.frames)||row.frames<256||row.frames>120000)throw Error('Real V8: invalid sample');
             const b=EMBEDDED_REAL?Buffer.from(EMBEDDED_REAL.samples[row.file],'base64'):fs.readFileSync(path.join(ROOT,row.file));
             total+=b.length;
-            if(total>4000000||b.length!==row.frames*2||crypto.createHash('sha256').update(b).digest('hex')!==row.sha256)throw Error('Real V8: Prüfsumme falsch');
+            if(total>4000000||b.length!==row.frames*2||crypto.createHash('sha256').update(b).digest('hex')!==row.sha256)throw Error('Real V8: wrong checksum');
             const pcm=new Float32Array(row.frames);for(let i=0;i<pcm.length;i++)pcm[i]=b.readInt16LE(i*2)/32768;
             groups[row.layer].push({rpm:row.rpm,pcm});
         }
         for(const layer of ['on','off']){
             groups[layer].sort((a,b)=>a.rpm-b.rpm);
-            if(groups[layer].length!==8||groups[layer].some((x,i)=>x.rpm!==(i+(layer==='on'?1:2))*1000))throw Error('Real V8: RPM-Stufen fehlen');
+            if(groups[layer].length!==8||groups[layer].some((x,i)=>x.rpm!==(i+(layer==='on'?1:2))*1000))throw Error('Real V8: RPM steps missing');
         }
         cache={groups,error:null};
     }catch(e){cache={groups:null,error:e.message};}

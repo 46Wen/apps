@@ -493,7 +493,63 @@ def speedcam_es(app_dir):
     open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
 
 
-PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand, 'enginesound_six': enginesound_six, 'aref_apps_names': aref_apps_names, 'speedcam_es': speedcam_es}
+JS_TOKEN = re.compile(r"//[^\n]*|/\*[\s\S]*?\*/|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"")
+GERMAN = re.compile(r"[äöüßÄÖÜ]|\b(?:und|oder|nicht|kein|keine|wird|ist|mit|bei|vorn|hinten|ein|aus|prüfen|Fahrzeug|Motorsound|Lautsprecher|"
+                    r"Drehzahl|Klang|Pegel|Auspuff|Gang|Aufnahme|Einstellungen|Dienst|Diagnose|Fehler|Mischpfad)\b|U/min|MOTOR[A-Z]")
+
+
+def luxo_texts(s, words):
+    """The JavaScript source s with every string in words (German: English) replaced; the comments stay."""
+    def one(m):
+        t = m.group(0)
+        if t[0] == '/' or t[1:-1] not in words:
+            return t
+        return t[0] + words[t[1:-1]].replace(t[0], '\\' + t[0]) + t[0]
+    return JS_TOKEN.sub(one, s)
+
+
+def luxo_english(app_dir):
+    """LUXO Motor Sound in English (46Wen): its texts are German strings in the code and app.json, replaced from
+    vendor/patches/luxo/en.json (German: English); numbers with a decimal point. Fails (PatchError) when a new
+    version brings a German text that is not in en.json yet: add it there and sync again."""
+    words = json.load(open(os.path.join(ROOT, 'vendor', 'patches', 'luxo', 'en.json'), encoding='utf-8'))
+    left = []
+    for name in sorted(os.listdir(app_dir)):
+        if not name.endswith('.js'):
+            continue
+        p = os.path.join(app_dir, name)
+        s = luxo_texts(open(p, encoding='utf-8').read(), words)
+        if name == 'view.js':
+            s, n = re.subn(r"\.replace\('\.', ?','\)", '', s)
+            if n != 2:
+                raise PatchError('luxo view.js: the decimal comma found %d times, expected twice' % n)
+        left += [name + ': ' + t for t in JS_TOKEN.findall(s) if t[0] != '/' and GERMAN.search(t)]
+        open(p, 'w', encoding='utf-8', newline='\n').write(s)
+        subprocess.run(['node', '--check', p], check=True)
+
+    def walk(o):
+        if isinstance(o, dict):
+            return {k: walk(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [walk(v) for v in o]
+        if isinstance(o, str):
+            o = words.get(o, o)
+            if GERMAN.search(o):
+                left.append('app.json: ' + o)
+        return o
+    p = os.path.join(app_dir, 'app.json')
+    a = json.load(open(p, encoding='utf-8'))
+    # the description names the version, so it is not in en.json: written here
+    a['description'] = ('LUXO Studio: live engine sound, Real V8, direct interface and automatic audio path check '
+                        'for iDrive 7. (46Wen: in English)')
+    a = walk(a)
+    if left:
+        raise PatchError('luxo: German texts missing in vendor/patches/luxo/en.json: ' + ' | '.join(left[:20]))
+    mark_version(a, 1)
+    open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
+
+
+PATCHES = {'redline_no_hud': redline_no_hud, 'ambient_pace': ambient_pace, 'draggy_idle_hidden': draggy_idle_hidden, 'ridetube_on_demand': ridetube_on_demand, 'enginesound_six': enginesound_six, 'aref_apps_names': aref_apps_names, 'speedcam_es': speedcam_es, 'luxo_english': luxo_english}
 
 PRIORITY_MARK = "require('./priority').lower(log, SPEC.config)"
 

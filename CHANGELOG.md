@@ -4,6 +4,10 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 21 2026
 
+- **LUXO Motor Sound 0.5.301: in English.** Every text of the app (screens, BMW menu, settings, diagnosis) is English
+  instead of German, with a decimal point. Settings already made are kept. The translation is
+  `vendor/patches/luxo/en.json`, applied again by `scripts/vendor_sync.py` at each update.
+
 - **LUXO Motor Sound 0.5.3 (patryklars6, GPL-3.0), with its audio service luxo-motor-audio 0.4.1.** New in the Store.
   Simulated engine sound: V6, V8 and M profiles, recorded V8 and 24 studio sounds, following rpm, load and drive mode.
   Off until switched on, in German. Its author has not yet confirmed sound from the speakers on a car, and it stays
