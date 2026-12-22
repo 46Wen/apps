@@ -1,0 +1,681 @@
+diff --git a/audio-diagnostics.js b/audio-diagnostics.js
+index c451e50..74a21e3 100644
+--- a/audio-diagnostics.js
++++ b/audio-diagnostics.js
+@@ -65,6 +65,9 @@ class AudioDiagnostics {
+         this.supportRpc = options.supportRpc || (value => request(value, null, true));
+         this.support = null; this.supportError = null; this.autoSetupResult = null; this.autoSetupBusy = false;
+     }
++    /** 46Wen: on the channel Engine Sound plays through (engine-channel.js)? No set-up, no approval there. */
++    shared() { return ['service', 'carplay'].indexOf(this.settings.get('audioRoute')) < 0; }
++    useChannel(route) { this.settings.set('audioRoute', route); this.output.retry(); this.version++; }
+     refresh(extended) {
+         if (this.refreshPromise) {
+             if (extended !== false && !this.refreshExtended) return this.refreshPromise.then(() => this.refresh(true));
+@@ -113,7 +116,7 @@ class AudioDiagnostics {
+             }
+             this.service = next;
+             this.error = null;
+-            this.message = this.settings.get('audioRoute') === 'carplay' ? 'CarPlay Mix: '+(this.output.detail || 'Output not connected yet') : this.service.routeError ? audioErrorText(this.service.routeError.code) : 'Service reachable · check sound in the car separately';
++            this.message = this.settings.get('audioRoute') === 'carplay' ? 'CarPlay Mix: '+(this.output.detail || 'Output not connected yet') : this.shared() ? this.output.detail || 'Same channel as Engine Sound' : this.service.routeError ? audioErrorText(this.service.routeError.code) : 'Service reachable · check sound in the car separately';
+         } catch (error) {
+             this.service = null; this.error = { code: error.code || 'DIAG_FAILED', message: error.message };
+             this.message = audioErrorText(this.error.code) || error.message;
+@@ -181,12 +184,19 @@ class AudioDiagnostics {
+         if(this.autoSetupBusy || this.changingMode || this.testing)return;
+         this.autoSetupBusy=true;this.autoSetupResult={state:'checking',detail:'Checking audio paths'};this.version++;
+         try{
++            // 46Wen: Engine Sound's channel needs no search
++            if (this.output.channel) {
++                if (!this.shared()) this.settings.set('audioRoute', 'engine');
++                this.output.retry();
++                this.autoSetupResult = { state: 'selected', detail: 'Ready · same channel as Engine Sound' };
++                return;
++            }
+             await this.refresh(true);
+             const svc=this.service||{},route=svc.route||{},before=this.settings.get('audioRoute');
+             let cp={ready:false,reason:'CarPlay DSP not available'};
+             if(this.output.carplay && this.output.carplay.readiness)cp=await this.output.carplay.readiness();
+             const approvedOverlay=!!(svc.serviceStarted && !svc.routeError && route.approvedOverlay===true && route.device && route.backend!=='bmw-media-source');
+-            const chosen=approvedOverlay && (before!=='carplay'||!cp.ready)?'standard':cp.ready?'carplay':approvedOverlay?'standard':null;
++            const chosen=approvedOverlay && (before!=='carplay'||!cp.ready)?'service':cp.ready?'carplay':approvedOverlay?'service':null;
+             if(chosen){
+                 this.settings.set('audioRoute',chosen);this.output.retry();
+                 this.autoSetupResult={state:'selected',detail:chosen==='carplay'?'CarPlay mix selected · check sound in the car':'Approved mixing path selected · check sound in the car',carplay:cp};
+@@ -199,7 +209,7 @@ class AudioDiagnostics {
+     }
+     async select() {
+         if (await this.operation({ op: 'select', device: this.selected, channels: this.channelChoice, approvedOverlay: true })) {
+-            this.settings.set('audioRoute','standard');
++            this.settings.set('audioRoute','service');
+             this.page = 'root'; this.offset = 0; this.output.retry(); await this.refresh();
+         }
+     }
+@@ -215,7 +225,7 @@ class AudioDiagnostics {
+                     await new Promise(resolve => setTimeout(resolve, 150));
+                 }
+             }
+-            if (result && this.settings.set) this.settings.set('audioRoute','standard');
++            if (result && this.settings.set) this.settings.set('audioRoute','service');
+             this.page = 'root'; this.offset = 0;
+         } catch (error) { this.message = audioErrorText(error.code) || error.message; }
+         finally { this.changingMode = false; this.output.retry(); this.version++; }
+@@ -279,7 +289,9 @@ class AudioDiagnostics {
+             row('diag-export-path', 'USB export if the diagnosis fails', this.service ? 'Possible through the audio service if USB is mounted and writable' : 'Save locally; the report shows whether both accesses are available')
+         ];
+         if (this.page === 'modes') return [
+-            row('mode-current', 'Selected audio mode', this.settings.get('audioRoute') === 'carplay' ? 'CarPlay Mix · '+(this.output.detail || 'not connected yet') : media ? 'BMW media source · Stereo' : route.device ? 'Separate mixing path' : 'No audio path selected yet'),
++            row('mode-current', 'Selected audio mode', this.settings.get('audioRoute') === 'carplay' ? 'CarPlay Mix · '+(this.output.detail || 'not connected yet') : this.shared() ? this.output.detail || 'Same channel as Engine Sound' : media ? 'BMW media source · Stereo' : route.device ? 'Separate mixing path' : 'No audio path selected yet'),
++            row('mode-engine', 'Engine Sound\'s channel · instead of the music', this.settings.get('audioRoute') === 'engine' ? 'Selected · nothing to set up' : 'Tap to use · the music pauses while it plays', () => this.useChannel('engine')),
++            row('mode-over', 'Engine Sound\'s channel · over the music', this.settings.get('audioRoute') === 'overlay' ? 'Selected · nothing to set up' : 'Tap to use · as a navigation prompt', () => this.useChannel('overlay')),
+             row('mode-auto', 'Set up automatically', this.autoSetupBusy?'Checking …':this.autoSetupResult?this.autoSetupResult.detail:'Find and select known mixing paths', this.autoSetupBusy?null:()=>this.autoSetup()),
+             row('mode-auto-result', 'CarPlay check', this.autoSetupResult && this.autoSetupResult.carplay ? this.autoSetupResult.carplay.reason : 'Start automatic setup'),
+             row('mode-power', 'Engine sound', this.settings.get('enabled')===true?'On · '+this.gate():'Off · tap to switch on', this.settings.get('enabled')===true?null:()=>{this.settings.set('enabled',true);this.version++;}),
+@@ -287,7 +299,7 @@ class AudioDiagnostics {
+             row('mode-media', 'Set up the BMW media source', prerequisites.state==='requirements-observed'?'Requirements met · replaces music · Stereo':'Check requirements · replaces music · Stereo', () => open('media-consent')),
+             row('mode-overlay', 'Choose a separate mixing path', 'Existing mode for proven overlay outputs', () => open('devices')),
+             row('mode-carplay', 'CarPlay Mix (Equalizer DSP)', this.settings.get('audioRoute') === 'carplay' ? 'Selected · needs CarPlay music playing' : 'Only with a compatible Equalizer DSP installed', () => {this.settings.set('audioRoute','carplay');this.output.retry();this.version++;}),
+-            row('mode-standard', 'Use LUXO Audio', this.settings.get('audioRoute') !== 'carplay' ? 'Selected · choose an approved output' : 'Switch to the LUXO audio service', () => {this.settings.set('audioRoute','standard');this.output.retry();this.version++;}),
++            row('mode-standard', 'Use a path set up by hand', this.settings.get('audioRoute') === 'service' ? 'Selected · choose an approved output' : 'Switch to the path chosen above', () => {this.settings.set('audioRoute','service');this.output.retry();this.version++;}),
+             row('mode-limit', 'ID7 support', 'Checks the real catalogues, sources and PCMs; no blanket approval')
+         ];
+         if (this.page === 'media-consent') return [
+@@ -317,7 +329,7 @@ class AudioDiagnostics {
+         })).concat([row('usb-note', 'USB detection', usbMounts.length ? 'Only existing USB mounts; nothing is formatted' : this.supportError && !this.service ? 'No diagnosis access · save the report locally; photograph the error page' : 'No writable USB mount found')]);
+         const mapping = route.speakerMappingVerified ? 'Confirmed by the user after the channel test' : 'Not checked at the speakers';
+         const local = this.local || {}, component = local.component || {}, socketInfo = local.socket || {};
+-        return [row('setup-first', 'Set up audio', route.device && !service.routeError ? 'Audio path selected · check the speakers' : 'No confirmed output · set it up here', () => open('modes')),
++        return [row('setup-first', 'Set up audio', this.shared() ? this.output.detail || 'Same channel as Engine Sound' : route.device && !service.routeError ? 'Audio path selected · check the speakers' : 'No confirmed output · set it up here', () => open('modes')),
+             row('route-first', 'Check the audio devices found', (inventory.devices || []).length + ' visible PCMs · no automatic approval', () => open('devices')),
+             row('refresh', 'Refresh the diagnosis', this.busy ? 'Running' : this.message, () => this.refresh()),
+             row('independent', 'Independent diagnosis access', this.support ? 'Reachable · without the PCM process' : this.supportError ? this.supportError.code + ' · show the file path' : 'Not checked yet', () => open('diagnostic-path')),
+@@ -328,7 +340,7 @@ class AudioDiagnostics {
+             row('engine', 'PCM engine', this.engine ? this.engine.blocks + ' blocks made · engine state ' + (this.vehicle.snapshot().engine || 'unknown') : 'Not checked'),
+             row('sound-quality', 'Sound state', this.engine && this.engine.soundQuality && this.engine.soundQuality.status === 'rejected-by-user' ? 'Working bank rejected for its sound · not released' : 'Recordings and sound quality not finally confirmed'),
+             row('gate', 'Engine and profile state', this.gate()),
+-            row('route', 'Audio path', !this.service ? 'Not checked · service not reachable' : route.device ? (service.stream ? 'Active: ' : 'Selected, no stream: ') + route.device : stateText(assessment.state)),
++            row('route', 'Audio path', this.shared() ? 'Same channel as Engine Sound · ' + (this.settings.get('audioRoute') === 'overlay' ? 'over the music' : 'instead of the music') : !this.service ? 'Not checked · service not reachable' : route.device ? (service.stream ? 'Active: ' : 'Selected, no stream: ') + route.device : stateText(assessment.state)),
+             row('route-check', 'Check the audio path · without activating it', stateText(assessment.state), () => open('route-check')),
+             row('audio-mode', 'Set up the audio mode', media ? 'BMW media source · Stereo · shared BMW volume' : 'Choose a mixing path or the managed BMW media source', () => open('modes')),
+             row('devices', 'Show / choose audio devices', !this.service && !this.support ? 'Not determined · both diagnosis accesses missing' : inventory.alsaError ? 'ALSA inventory error: ' + inventory.alsaError.code : (inventory.devices || []).length + ' visible ALSA PCMs', () => open('devices')),
+@@ -346,7 +358,7 @@ class AudioDiagnostics {
+             row('stop-test', 'Stop the audio test', this.testing ? 'Test running' : 'No test active', this.testing ? () => this.cancelTest() : null),
+             row('save', 'Save a diagnosis report', this.saved || 'JSON in the existing app data', () => this.save()),
+             row('usb', 'Export the diagnosis report to USB', usbMounts.length ? 'Choose a USB drive · independent of the PCM process' : this.supportError && !this.service ? 'No diagnosis access · save locally / photograph the error page' : 'No writable USB mount confirmed', () => open('usb')),
+-            row('error', 'What blocks the output', service.lastError ? audioErrorText(service.lastError.code) : service.routeError ? audioErrorText(service.routeError.code) : this.message)];
++            row('error', 'What blocks the output', this.shared() ? this.gate() === 'Engine and profile ready' ? this.output.detail : this.gate() : service.lastError ? audioErrorText(service.lastError.code) : service.routeError ? audioErrorText(service.routeError.code) : this.message)];
+     }
+     test(channels, connect) {
+         if (this.testing || !parked(this.vehicle.snapshot())) return;
+diff --git a/carplay-output.js b/carplay-output.js
+index 4b385ab..18a59f1 100644
+--- a/carplay-output.js
++++ b/carplay-output.js
+@@ -128,14 +128,23 @@ class CarPlayOutput {
+     retry(){this.close();this.nextAttempt=0;}
+ }
+ class RoutedOutput {
+-    constructor(standard,carplay){this.standard=standard;this.carplay=carplay;this.route='standard';}
+-    get active(){return this.route==='carplay'?this.carplay:this.standard;}
+-    setRoute(route){if(route!==this.route){this.active.close();this.route=route;this.active.retry();}}
++    // 46Wen: channel = the channel Engine Sound plays through (engine-channel.js), routes "engine" and "overlay"
++    constructor(standard,carplay,channel){this.standard=standard;this.carplay=carplay;this.channel=channel||null;this.route='service';}
++    shared(route){return !!this.channel&&(route==='engine'||route==='overlay');}
++    get active(){return this.shared(this.route)?this.channel:this.route==='carplay'?this.carplay:this.standard;}
++    setRoute(route){
++        if(route===this.route)return;
++        this.active.close();
++        if(this.shared(this.route)&&!this.shared(route))void this.channel.stop();
++        this.route=route;
++        if(this.shared(route))this.channel.setKind(route);
++        this.active.retry();
++    }
+     get channels(){return this.active.channels;} get state(){return this.active.state;}
+     get detail(){return this.active.detail;} get acceptedBytes(){return this.active.acceptedBytes;} get blocks(){return this.active.blocks;}
+     tick(on){this.active.tick(on);} write(pcm){this.active.write(pcm);}
+     extraBlocks(){return this.route==='carplay'?this.carplay.extraBlocks():0;}
+-    close(){this.standard.close();this.carplay.close();}
++    close(){this.standard.close();this.carplay.close();if(this.channel)this.channel.close();}
+     retry(){this.active.retry();}
+ }
+ module.exports={CarPlayOutput,RoutedOutput,trusted,statusRequest};
+diff --git a/engine-channel.js b/engine-channel.js
+new file mode 100644
+index 0000000..346c771
+--- /dev/null
++++ b/engine-channel.js
+@@ -0,0 +1,271 @@
++'use strict';
++/**
++ * 46Wen: LUXO on the audio channel Engine Sound (lfb_enginesound) plays through, with nothing to set up.
++ *
++ *   engine   the AudioManager source CarLifeMedia -> the front speakers; the music pauses while it plays
++ *   overlay  the AudioManager source OAPGenericOverlay -> the front speakers; plays over the music
++ *
++ * The routing calls are those of Engine Sound's route.js (MIT, loenne007): CarLifeMedia is marked available first,
++ * then connect; the PCM goes into the SmartX device at the same time (the luxo-motor-audio service, op "channel").
++ * Two differences, because both apps can be installed: a CarLifeMedia connection that is not ours is left alone (the
++ * status says so), and a connection the car took away is not taken back until the sound is switched off and on (but once, in the first minute).
++ */
++const fs = require('fs');
++const path = require('path');
++const { PcmOutput, SOCKET, inspectSocket } = require('./output');
++const { nativeTick } = require('./vehicle');
++const net = require('net');
++
++const CC = 'org.genivi.am.commandinterface.CommandControl';
++const OBSERVER = 'org.genivi.am.routinginterface.RoutingControlObserver';
++const SINK = 1024;              // MediaSink_Front
++const CHANNELS = {
++    engine: { source: 287, name: 'CarLifeMedia', mark: true },
++    overlay: { source: 1048, name: 'OAPGenericOverlay', mark: false }
++};
++const RELEASE_MS = 4000;        // silent this long: the route goes back to the car
++const RETRY_MS = 5000;          // after a connect that failed or found the channel in use
++const CHECK_MS = 1500;          // the connection is looked at this often
++const SETTLE_MS = 6000;         // the overlay not connected by then: released
++const CALL_MS = 5000;
++const EARLY_MS = 60000;         // taken away this soon after the connect: once connected again (see check)
++// the texts (detail) stay within 29 characters where they can: the main page cuts them there
++const STATES = { 0: 'CS_UNKNOWN', 1: 'CS_CONNECTING', 2: 'CS_CONNECTED', 3: 'CS_DISCONNECTING', 4: 'CS_DISCONNECTED', 5: 'CS_SUSPENDED' };
++const stateOf = c => STATES[c.connectionState] || String(c.connectionState);
++
++function listOf(reply) {
++    if (Array.isArray(reply)) return reply;
++    if (!reply || typeof reply !== 'object') return [];
++    if (Array.isArray(reply.listConnections)) return reply.listConnections;
++    if (Array.isArray(reply.listMainConnections)) return reply.listMainConnections;
++    return Object.keys(reply).map(key => reply[key]).find(Array.isArray) || [];
++}
++
++/** The two AudioManager interfaces over SOME/IP: call(which, method, args). Proxies are built on the first call. */
++class AudioManagerCalls {
++    constructor(binding, configDir) { this.binding = binding; this.configDir = configDir; this.proxies = {}; }
++    proxy(iface) {
++        if (!this.proxies[iface]) {
++            this.proxies[iface] = this.build(iface);
++            this.proxies[iface].catch(() => { delete this.proxies[iface]; });
++        }
++        return this.proxies[iface];
++    }
++    async build(iface) {
++        let config;
++        try { config = JSON.parse(fs.readFileSync(path.join(this.configDir, iface.replace(/\./g, '_') + '.json'), 'utf8')); }
++        catch (error) { throw Error('BMW audio manager not available to the app · reinstall it from the Store'); }
++        const proxy = await nativeTick(() => this.binding.buildProxy(config, '1').then(p => p.init().then(() => p)));
++        // a fresh proxy answers "Service unavailable" until the provider is found
++        await new Promise(resolve => {
++            const timer = setTimeout(resolve, 5000), up = value => { if (value) { clearTimeout(timer); resolve(); } };
++            nativeTick(() => proxy.subscribeToAvailability(up)).catch(() => {}).then(() => { if (proxy.isAvailable && proxy.isAvailable()) up(true); });
++        });
++        return proxy;
++    }
++    async call(iface, method, args) {
++        const proxy = await this.proxy(iface);
++        return nativeTick(() => proxy.callMethod(method, args || {}, CALL_MS));
++    }
++}
++
++/** Who may play: one connection of ours, one AudioManager call sequence at a time. */
++class ChannelRoute {
++    /** options: { am: { call(iface, method, args) }, log, file: our open connection's note (for a start after a crash), clock } */
++    constructor(options) {
++        this.am = options.am; this.log = options.log || { info() {}, warn() {} }; this.file = options.file; this.clock = options.clock;
++        this.kind = null;               // the channel connected or being connected
++        this.id = null;
++        this.marked = false;
++        this.state = 'off';             // off | connecting | connected | busy | failed | lost
++        this.detail = 'Ready';
++        this.connection = null;         // our connection's state as the car lists it
++        this.idleSince = null; this.retryAt = 0; this.checkAt = 0; this.since = 0;
++        this.early = false;             // connected again once already
++        this.running = null; this.stopping = false;
++        this.run(() => this.cleanUp());
++    }
++
++    /** One sequence at a time; a second one waits for the caller's next tick. */
++    run(fn) {
++        this.running = Promise.resolve().then(fn).catch(error => this.log.warn('LUXO audio route: ' + (error && error.message || error)))
++            .then(() => { this.running = null; });
++        return this.running;
++    }
++
++    /** May PCM go out now? From the connect on, as Engine Sound does it. */
++    get open() { return (this.state === 'connecting' && this.opened) || this.state === 'connected'; }
++
++    /** Every few ms: the channel wanted now, null for silence. */
++    want(kind) {
++        const now = this.clock();
++        if (this.stopping) return;
++        if (!kind) {
++            if (this.idleSince === null) this.idleSince = now;
++            if (this.state === 'busy' || this.state === 'failed') { this.state = 'off'; this.detail = 'Ready'; this.retryAt = 0; }
++            if (!this.running && now - this.idleSince >= RELEASE_MS && (this.kind || this.state === 'lost')) { this.early = false; this.run(() => this.release('off', 'Ready')); }
++            return;
++        }
++        this.idleSince = null;
++        if (this.running) return;
++        if (this.kind && this.kind !== kind) { this.run(() => this.release('off', 'Ready')); return; }
++        if (this.state === 'connected') {
++            if (now >= this.checkAt) { this.checkAt = now + CHECK_MS; this.run(() => this.check()); }
++            return;
++        }
++        if (this.state === 'lost' || now < this.retryAt) return;
++        this.run(() => this.connect(kind));
++    }
++
++    connections() { return this.am.call(CC, 'getListMainConnections', {}).then(listOf); }
++
++    async available(channel, on) {
++        // a refused mark is logged only: the connect decides
++        try {
++            await this.am.call(OBSERVER, 'hookSourceAvailablityStatusChange', { sourceID: channel.source,
++                availability: { availability: on ? 'A_AVAILABLE' : 'A_UNAVAILABLE', availabilityReason: 0 } });
++        } catch (error) { this.log.warn('LUXO audio source ' + channel.name + ': ' + error.message); }
++        this.marked = on;
++    }
++
++    async connect(kind) {
++        const channel = CHANNELS[kind];
++        this.state = 'connecting'; this.detail = 'Connecting the speakers'; this.opened = false;
++        try {
++            if (channel.mark) {
++                const other = (await this.connections()).find(c => c && c.sourceID === channel.source && stateOf(c) !== 'CS_DISCONNECTED');
++                if (other) return this.busy();
++            }
++            this.kind = kind; this.opened = true;
++            if (channel.mark) await this.available(channel, true);
++            const reply = await this.am.call(CC, 'connect', { sourceID: channel.source, sinkID: SINK });
++            const answer = reply && reply.amError;
++            this.log.info('LUXO audio: connect ' + channel.name + ' ' + JSON.stringify(reply));
++            if (answer === 'E_ALREADY_EXISTS') {
++                // not our connection. The overlay is BMW's for all apps: played into, left alone
++                if (channel.mark) { this.kind = null; this.marked = false; return this.busy(); }
++            } else if (answer !== 'E_OK' && answer !== 0) throw Error('the car refused the speakers (' + answer + ')');
++            this.id = answer === 'E_ALREADY_EXISTS' || !Number.isInteger(reply.mainConnectionID) ? null : reply.mainConnectionID;
++            this.note({ kind, id: this.id });
++            this.state = 'connected'; this.connection = null; this.since = this.clock(); this.checkAt = this.since + 400;
++            this.detail = 'Same channel as Engine Sound';
++        } catch (error) {
++            await this.release('failed', 'Speakers not connected: ' + String(error && error.message || error).slice(0, 90));
++            this.log.warn('LUXO audio: ' + this.detail);
++            this.retryAt = this.clock() + RETRY_MS;
++        }
++    }
++
++    busy() {
++        this.state = 'busy'; this.opened = false; this.retryAt = this.clock() + RETRY_MS;
++        this.detail = 'Switch Engine Sound off first';
++    }
++
++    async check() {
++        const channel = CHANNELS[this.kind];
++        let list;
++        try { list = await this.connections(); } catch (error) { return; }          // unreadable: nothing is concluded
++        const ours = list.find(c => c && c.sourceID === channel.source && c.sinkID === SINK && (this.id === null || c.mainConnectionID === this.id));
++        const before = this.connection;
++        this.connection = ours ? stateOf(ours) : 'none';
++        if (this.connection !== before) this.log.info('LUXO audio: ' + channel.name + ' ' + this.connection);
++        if (this.connection === 'CS_CONNECTED') { this.detail = 'Same channel as Engine Sound'; this.settled = true; return; }
++        if (this.connection === 'CS_SUSPENDED') { this.detail = 'Paused by the car'; return; }
++        if (this.settled && (!ours || this.connection === 'CS_DISCONNECTED')) {
++            // Engine Sound's start removes every CarLifeMedia connection, also ours when both apps start with the car
++            if (channel.mark && !this.early && this.clock() - this.since < EARLY_MS) {
++                this.early = true;
++                await this.release('off', 'Connecting the speakers');
++                return;
++            }
++            // the driver chose another source: not taken back by itself
++            await this.release('lost', 'Other audio · turn off and on');
++            return;
++        }
++        if (this.clock() - this.since < SETTLE_MS) { this.detail = 'Connecting the speakers'; return; }
++        if (channel.mark) { this.detail = 'Car: speakers not connected'; return; }
++        await this.release('failed', 'Overlay refused by the car');
++        this.retryAt = this.clock() + 6 * RETRY_MS;
++    }
++
++    async release(state, detail) {
++        const channel = this.kind && CHANNELS[this.kind], id = this.id;
++        this.kind = null; this.id = null; this.connection = null; this.settled = false; this.opened = false;
++        this.state = state; this.detail = detail;
++        if (!channel) return;
++        if (id !== null) {
++            try { await this.am.call(CC, 'disconnect', { mainConnectionID: id }); }
++            catch (error) { this.log.warn('LUXO audio disconnect: ' + error.message); }
++        }
++        if (this.marked) await this.available(channel, false);
++        this.note(null);
++    }
++
++    /** What a crash or a power-off left: only the connection we noted. */
++    async cleanUp() {
++        let left;
++        try { left = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch (error) { return; }
++        const channel = CHANNELS[left.kind];
++        if (channel && Number.isInteger(left.id)) {
++            const ours = (await this.connections()).find(c => c && c.mainConnectionID === left.id && c.sourceID === channel.source);
++            if (ours) {
++                await this.am.call(CC, 'disconnect', { mainConnectionID: left.id });
++                if (channel.mark) await this.available(channel, false);
++            }
++        }
++        this.note(null);
++    }
++
++    note(value) {
++        if (!this.file) return;
++        try { if (value) fs.writeFileSync(this.file, JSON.stringify(value)); else if (fs.existsSync(this.file)) fs.unlinkSync(this.file); }
++        catch (error) { this.log.warn('LUXO audio note: ' + error.message); }
++    }
++
++    /** Try again at once, also after another source took over. */
++    again() { this.early = false; if (this.state === 'lost' || this.state === 'failed' || this.state === 'busy') { this.state = 'off'; this.detail = 'Ready'; } this.retryAt = 0; }
++
++    /** Another output path was chosen, or the app ends. */
++    async stop(last) {
++        if (last) this.stopping = true;
++        while (this.running) await this.running;
++        if (this.kind || this.state !== 'off') await this.run(() => this.release('off', 'Ready'));
++    }
++}
++
++/** The output main.js plays into (as PcmOutput and CarPlayOutput), for both channels. */
++class ChannelOutput {
++    constructor(clock, route, endpoint) {
++        this.clock = clock; this.route = route; this.kind = 'engine'; this.playing = false;
++        this.pcm = new PcmOutput(clock, endpoint || { trusted: () => inspectSocket(SOCKET).trusted, open: () => net.createConnection(SOCKET) });
++        this.setKind('engine');
++    }
++    setKind(kind) {
++        this.kind = kind;
++        this.pcm.hello = 'LUXO/2 ' + JSON.stringify({ op: 'channel', channel: kind }) + '\n';
++    }
++    tick(active) {
++        this.playing = active !== false;
++        this.route.want(this.playing ? this.kind : null);
++        if (this.playing && this.route.open) this.pcm.tick(true);
++        else if (this.pcm.socket) this.close();
++    }
++    get channels() { return this.pcm.channels; }
++    get acceptedBytes() { return this.pcm.acceptedBytes; }
++    get blocks() { return this.pcm.blocks; }
++    get state() {
++        if (!this.playing) return 'available';
++        return !this.route.open ? (this.route.state === 'connecting' || this.route.state === 'off' ? 'connecting' : 'unavailable') : this.pcm.state;
++    }
++    get detail() {
++        if (!this.playing) return 'Ready · same channel as Engine Sound';
++        return this.route.open && !this.pcm.channels ? this.pcm.detail : this.route.detail;
++    }
++    write(pcm) { this.pcm.write(pcm); }
++    // our own close is no failure: the next start does not wait
++    close() { const open = this.pcm.channels > 0; this.pcm.close(); if (open) this.pcm.nextAttempt = 0; }
++    retry() { this.route.again(); this.pcm.retry(); }
++    stop(last) { this.close(); return this.route.stop(last); }
++}
++
++module.exports = { AudioManagerCalls, ChannelRoute, ChannelOutput, CHANNELS, SINK, CC, OBSERVER };
+diff --git a/home.js b/home.js
+index c675652..f08e2f4 100644
+--- a/home.js
++++ b/home.js
+@@ -208,7 +208,7 @@ function drawInfo(cv, nav, version, accentName) {
+         ['2. Pops & bangs and turbo', 'Switch them on in the profile; adjust volume, hardness, frequency and shift effects.'],
+         ['3. Back and main menu', 'Every graphic page has both buttons. BMW menu opens the native controls.'],
+         ['4. Background and tail', 'Keeps running while the MGU is on. Engine-off tail only when standstill and P are reported.'],
+-        ['5. If there is no sound', 'Check the audio diagnosis. CarPlay Mix needs Equalizer DSP 0.4.2 and music playing.'],
++        ['5. If there is no sound', 'Plays by itself on Engine Sound\'s channel: switch Engine Sound off first. The status line says why it is silent.'],
+         ['6. Diagnosis report', 'Save locally; a separate diagnosis access allows USB export even if PCM fails.']
+     ];
+     help.forEach(([title, description], i) => {
+diff --git a/limiter.js b/limiter.js
+new file mode 100644
+index 0000000..9711e6d
+--- /dev/null
++++ b/limiter.js
+@@ -0,0 +1,7 @@
++'use strict';
++/** 46Wen: as it is up to 0.6 of full scale, then bent, never above 0.9. */
++function softLimit(x) {
++    const a = Math.abs(x);
++    return a <= .6 ? x : Math.sign(x) * (.6 + .3 * Math.tanh((a - .6) / .3));
++}
++module.exports = { softLimit };
+diff --git a/main.js b/main.js
+index fef4f6b..c542277 100644
+--- a/main.js
++++ b/main.js
+@@ -8,6 +8,7 @@ const { connectVehicle } = require('./vehicle');
+ const { resolveSettings, Synth, profileSetting } = require('./sound');
+ const { PcmOutput } = require('./output');
+ const { CarPlayOutput, RoutedOutput } = require('./carplay-output');
++const { AudioManagerCalls, ChannelRoute, ChannelOutput } = require('./engine-channel');
+ const { NativeMenu } = require('./native-menu');
+ const { AudioDiagnostics } = require('./audio-diagnostics');
+ const { AudioClock } = require('./audio-clock');
+@@ -29,7 +30,13 @@ for (const id of Object.keys(THEMES)) {
+ mgu.run({
+     background({ app, settings, log, spec, dataDir }) {
+         const vehicle = new Telemetry(clock);
+-        const output = new RoutedOutput(new PcmOutput(clock), new CarPlayOutput(clock));
++        const interfaces = path.resolve(__dirname, '..', '..', 'someipInterfaces');
++        let binding = null;
++        try { binding = require('someip'); } catch (e) { log.warn('The native SOME/IP binding is not available.'); }
++        // 46Wen: the channel Engine Sound plays through, used without any set-up (engine-channel.js)
++        const channel = new ChannelOutput(clock, new ChannelRoute({ am: new AudioManagerCalls(binding, interfaces), log, clock,
++            file: dataDir ? path.join(dataDir, 'channel-state.json') : null }));
++        const output = new RoutedOutput(new PcmOutput(clock), new CarPlayOutput(clock), channel);
+         const synth = new Synth();
+         const pacing = new AudioClock();
+         const engine = { blocks: 0, frames: 0, active: false, lastPeak: 0, source: 'vehicle recording development bank',
+@@ -38,14 +45,10 @@ mgu.run({
+         const diagnostics = new AudioDiagnostics({ vehicle, output, settings, spec, dataDir, engine, effective: mode => effective(mode) });
+         const get = key => settings.get(key);
+         let stopVehicle = () => {};
+-        try {
+-            stopVehicle = connectVehicle(vehicle, log, require('someip'), path.resolve(__dirname, '..', '..', 'someipInterfaces'));
+-        } catch (e) {
+-            log.warn('The native SOME/IP binding is not available.');
+-        }
++        if (binding) stopVehicle = connectVehicle(vehicle, log, binding, interfaces);
+         let currentMode;
+         let prefs;
+-        settings.onChange(() => { prefs = null; });
++        settings.onChange(key => { prefs = null; if (key === 'enabled') channel.route.again(); });
+         function effective(mode) {
+             if (!prefs || currentMode !== mode) {
+                 currentMode = mode;
+@@ -94,6 +97,7 @@ mgu.run({
+         app.once('shutdown', () => {
+             clearInterval(timer);
+             output.close();
++            void channel.stop(true);
+             diagnostics.cancelTest();
+             clearTimeout(diagnosticStart);
+             stopVehicle();
+@@ -379,7 +383,7 @@ mgu.run({
+             }
+             const status = cfg.enabled ? audioStatus(cfg, data, output)
+                 : 'Level ' + Math.round(cfg.level * 100) + ' %  ·  Limit ' + Math.round(cfg.limit * 100) + ' %';
+-            const values = { version: ctx.spec.version, enabled: cfg.enabled, status, setupNeeded: !!(cfg.audioRoute === 'standard' ? (!diagnostics.service || diagnostics.service.routeError) : output.state !== 'connected'), auto: cfg.auto, selected: profile, theme: settings.get('theme'),
++            const values = { version: ctx.spec.version, enabled: cfg.enabled, status, setupNeeded: !!(cfg.outputGain > 1 ? false : cfg.audioRoute === 'service' ? (!diagnostics.service || diagnostics.service.routeError) : output.state !== 'connected'), auto: cfg.auto, selected: profile, theme: settings.get('theme'),
+                 label: cfg.profileLabel || PROFILE_CARDS.find(card => card.id === profile).name, studio: cfg.soundEngine === 'studio', real, mixPriority:cfg.mixPriority, effects };
+             const key = JSON.stringify([values, data.mode, data.rpm, data.speed, data.stage, data.gear, data.torque]);
+             return paint('MAIN', key, cv => { sliders = drawHome(cv, data, values, actions); return cv; });
+diff --git a/native-menu.js b/native-menu.js
+index 5f2fc7c..4a043d0 100644
+--- a/native-menu.js
++++ b/native-menu.js
+@@ -122,7 +122,7 @@ class NativeMenu {
+                 row('Check audio again', 'Test the connection to the audio service', () => out.retry()),
+                 row('Audio output path', s.display('audioRoute'), () => this.open({ kind: 'values', key: 'audioRoute' })),
+                 row('Music / engine sound', s.display('mixPriority'), () => this.open({ kind: 'values', key: 'mixPriority' })),
+-                row('Music in parallel', 'CarPlay Mix: Equalizer DSP 0.4.2 + music playing'),
++                row('Music in parallel', 'Output path: over the music, or CarPlay Mix with Equalizer DSP 0.4.2'),
+                 row('BMW volume', 'Independence depends on the RAM and amplifier path')];
+         }
+         if (this.page.kind === 'diagnostics') return this.callbacks.diagnostics.rows();
+diff --git a/output.js b/output.js
+index e24a4f4..53a82ca 100644
+--- a/output.js
++++ b/output.js
+@@ -13,7 +13,7 @@ const HEADER_LIMIT = 160;
+ const ERRORS = {
+     ALSA_UNAVAILABLE: 'The audio service\'s ALSA library is not available',
+     ALSA_ROUTE_MISSING: 'Audio service present · no confirmed ALSA mixing path',
+-    ALSA_OPEN_FAILED: 'Audio mixing path cannot be opened · check the service log',
++    ALSA_OPEN_FAILED: 'Channel in use or not allowed · is Engine Sound still playing?',
+     ALSA_FORMAT_UNSUPPORTED: 'Audio mixing path does not support the PCM format',
+     CONFIG_INVALID: 'The audio service\'s configuration is invalid',
+     AUDIO_WRITE_FAILED: 'Write error on the audio mixing path · check the service log'
+@@ -30,6 +30,8 @@ Object.assign(ERRORS, {
+     MEDIA_MANAGER_UNAVAILABLE: 'BMW audio services are not reachable',
+     MEDIA_SOURCE_LOST: 'Another BMW audio source was chosen · select the media mode again to continue',
+     MEDIA_LOCK_UNSAFE: 'Unexpected SmartX runtime permissions · output not opened',
++    CHANNEL_UNKNOWN: 'The audio service does not know this channel · update it in the Store',
++    CHANNEL_ACCESS: 'The audio service may not open the BMW audio channel',
+     ENOENT: 'Audio socket missing · check that the service is installed and started',
+     EACCES: 'Access to the audio service denied · check UID and socket permissions',
+     ECONNREFUSED: 'Audio socket present, but the service accepts no connection',
+@@ -123,7 +125,7 @@ class PcmOutput {
+             socket.on('end', disconnected);
+             socket.on('close', disconnected);
+             socket.on('connect', () => {
+-                if (this.socket === socket) socket.write(active ? HELLO : 'PROBE\n');
++                if (this.socket === socket) socket.write(active ? this.hello || HELLO : 'PROBE\n');
+             });
+             socket.on('drain', () => {
+                 if (this.socket === socket) this.blockedAt = null;
+diff --git a/recorded-synth.js b/recorded-synth.js
+index a6b6836..231424d 100644
+--- a/recorded-synth.js
++++ b/recorded-synth.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ const { RecordedAudio, INSTALLED_ROOT } = require('./recorded-audio');
+ const { SoundEvents } = require('./sound-events');
++const { softLimit } = require('./limiter');
+ const RATE = 48000, FRAMES = 960, PEAK = .36;
+ const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+ 
+@@ -139,7 +140,7 @@ class RecordedSynth {
+                 const mix = engine * engineRoute[channel] + exhaust * exhaustRoute[channel]
+                     + (turboBed + shots.turbo * voice.turboGain) * turboRoute[channel] + shots.bang * voice.bangVolume * bangRoute[channel]
+                     + shots.stop * (voice.engineGain * engineRoute[channel] + voice.exhaustGain * exhaustRoute[channel]) * .5;
+-                pcm.writeInt16LE(Math.round(Math.tanh(mix * 1.3) * this.gain * PEAK * 32767 * tail), (i * channels + channel) * 2);
++                pcm.writeInt16LE(Math.round(softLimit(Math.tanh(mix * 1.3) * this.gain * PEAK * tail * (cfg.outputGain || 1)) * 32767), (i * channels + channel) * 2);
+             }
+         }
+         return pcm;
+diff --git a/sound.js b/sound.js
+index 7601e8d..06b5a5f 100644
+--- a/sound.js
++++ b/sound.js
+@@ -3,6 +3,7 @@
+ const RATE = 48000;
+ const FRAMES = 960;
+ const PEAK = 0.36;
++const CHANNEL_GAIN = 8;      // 46Wen: +18 dB
+ const { RecordedSynth } = require('./recorded-synth');
+ const { Studio, select } = require('./studio');
+ 
+@@ -76,8 +77,8 @@ function resolveSettings(get, mode) {
+     const auto = get('autoMode') !== false;
+     const drive = auto && has(MODES, mode) ? MODES[mode] : null;
+     const requested = get(drive ? mode : 'manualProfile');
+-    const profileId = auto && !drive ? null :
+-        (requested === 'individual' || has(PROFILES, requested) ? requested : (drive ? drive.profile : 'v8'));
++    // 46Wen: no drive mode from the car: the manual profile instead of silence
++    const profileId = (requested === 'individual' || has(PROFILES, requested) ? requested : (drive ? drive.profile : 'v8'));
+     const individual = profileId === 'individual';
+     const base = get('individualBase');
+     const preset = PROFILES[individual && has(PROFILES, base) ? base : (has(PROFILES, profileId) ? profileId : 'v8')];
+@@ -129,6 +130,7 @@ function resolveSettings(get, mode) {
+         voice.exhaust=percent(get('realV8_exhaust'),.75);voice.exhaustGain=get('realV8_exhaustOn')===false?0:1;
+         voice.bass=percent(get('realV8_bass'),.55);voice.bassGain=get('realV8_bassOn')===false?0:1;
+     }
++    const audioRoute = ['overlay', 'carplay', 'service'].indexOf(get('audioRoute')) >= 0 ? get('audioRoute') : 'engine';
+     const level = percent(get('level'), 0.3);
+     const limit = percent(get('limit'), 0.55);
+     const ceiling = Math.min(level, limit);
+@@ -137,7 +139,10 @@ function resolveSettings(get, mode) {
+     return {
+         auto, soundEngine: get('soundEngine') === 'studio' ? 'studio' : 'recorded',
+         studioProfile: get('studioProfile') || 'auto', torqueMax: Number(get('torqueMax')) > 0 ? Number(get('torqueMax')) : 820,
+-        audioRoute: get('audioRoute') === 'carplay' ? 'carplay' : 'standard',
++        // 46Wen: engine / overlay = the channel Engine Sound plays through (engine-channel.js); service = a path set up
++        // by hand. The levels are made for a sound in the background of loud music: on Engine Sound's channel that is
++        // some 20 dB below Engine Sound, so it is made up there (soft limited)
++        audioRoute, outputGain: audioRoute === 'engine' || audioRoute === 'overlay' ? CHANNEL_GAIN : 1,
+         audioPack: get('audioPack') === 'installed' ? 'installed' : 'builtin', profileId, profileLabel: get('soundEngine') === 'studio' && profileId ? select(get('studioProfile'),profileId).name : individual ? 'Individual' : profileId ? preset.label : null,
+         speaker, voice, routes, zones, level, limit, ceiling, mixPriority,
+         gain: ceiling * speaker.trim * (drive ? drive.level : 1) * mixFactor,
+diff --git a/studio.js b/studio.js
+index 6016d0d..b8e9cb1 100644
+--- a/studio.js
++++ b/studio.js
+@@ -3,6 +3,7 @@
+ const { PROFILES } = require('./engines');
+ const { EngineSynth } = require('./synth');
+ const { RealV8, loadBank } = require('./real-v8');
++const { softLimit } = require('./limiter');
+ const FRAMES = 960, RATE = 48000;
+ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+ const originals = [
+@@ -52,7 +53,7 @@ class Studio {
+         if(profile.kind==='recording'){
+             engine.setMix(cfg.voice.engine*cfg.voice.engineGain,cfg.voice.exhaust*cfg.voice.exhaustGain,cfg.voice.bass*cfg.voice.bassGain);
+             engine.set(rpm,load,true,clamp(cfg.gain,0,1));
+-        }else engine.set(rpm,load,true,clamp(cfg.gain*level,0,1));
++        }else engine.set(rpm,load,true,cfg.outputGain>1?1:clamp(cfg.gain*level,0,1));
+         engine.render(l,r,FRAMES);
+         return [l,r];
+     }
+@@ -75,10 +76,14 @@ class Studio {
+         const old=this.previous?this.samples(this.previous,data,cfg,tune,key,load,level):null;
+         const route=matrix(cfg.routes,channels);
+         const mix=route[0].map((x,i)=>(x+route[2][i])*.5);
++        // 46Wen: on Engine Sound's channel (outputGain) the level is applied here, linear like the recordings': the
++        // synthesizers square it, which left the default at -65 dB, nothing to hear. The V8 recording is louder.
++        const shared=cfg.outputGain>1,real=profile.kind==='recording';
++        const target=!shared?1:real?cfg.outputGain*.5:clamp(cfg.gain*level,0,1)*cfg.outputGain;
+         // Keep the existing conservative peak bound. The studio program is
+         // combined, not isolated exhaust/engine tracks.
+         for(let n=0;n<FRAMES;n++){
+-            this.gain+=(1-this.gain)*.002;
++            this.gain+=(target-this.gain)*.002;
+             let left=l[n],right=r[n];
+             if(old){
+                 const t=clamp(this.fade/FADE_FRAMES,0,1);
+@@ -88,7 +93,7 @@ class Studio {
+             }
+             for(let c=0;c<channels;c++){
+                 const signal=channels===5&&c===4?(left+right)*.5:c%2===0?left:right;
+-                const v=Number.isFinite(signal)?clamp(signal*mix[c]*this.gain,-.36,.36):0;
++                const v=!Number.isFinite(signal)?0:shared?softLimit(signal*mix[c]*this.gain):clamp(signal*mix[c]*this.gain,-.36,.36);
+                 pcm.writeInt16LE(Math.round(v*32767),(n*channels+c)*2);
+             }
+         }
+diff --git a/vehicle.js b/vehicle.js
+index f1ca8ab..60c5784 100644
+--- a/vehicle.js
++++ b/vehicle.js
+@@ -123,4 +123,4 @@ function connectVehicle(telemetry, log, binding, configDir) {
+     };
+ }
+ 
+-module.exports = { connectVehicle };
++module.exports = { connectVehicle, nativeTick };
+diff --git a/view.js b/view.js
+index e41041d..8122241 100644
+--- a/view.js
++++ b/view.js
+@@ -32,6 +32,7 @@ function audioStatus(prefs, data, output) {
+     if (!prefs.profileId) return 'Waiting for the drive mode';
+     if (!prefs.gain) return 'Muted';
+     if (output.route === 'carplay') return output.detail || 'CarPlay Mix waiting';
++    if (output.route === 'engine' || output.route === 'overlay') return output.detail;
+     if (output.channels === 5) return 'PCM connected · 5 channels';
+     if (output.channels === 4) return 'PCM connected · 4 channels';
+     if (output.channels === 2) return 'PCM connected · Stereo';

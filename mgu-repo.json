@@ -551,7 +551,7 @@
         ]
       },
       "requires": {
-        "luxo-motor-audio": "0.4.1"
+        "luxo-motor-audio": "0.4.101"
       }
     },
     {

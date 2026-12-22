@@ -65,6 +65,9 @@ class AudioDiagnostics {
         this.supportRpc = options.supportRpc || (value => request(value, null, true));
         this.support = null; this.supportError = null; this.autoSetupResult = null; this.autoSetupBusy = false;
     }
+    /** 46Wen: on the channel Engine Sound plays through (engine-channel.js)? No set-up, no approval there. */
+    shared() { return ['service', 'carplay'].indexOf(this.settings.get('audioRoute')) < 0; }
+    useChannel(route) { this.settings.set('audioRoute', route); this.output.retry(); this.version++; }
     refresh(extended) {
         if (this.refreshPromise) {
             if (extended !== false && !this.refreshExtended) return this.refreshPromise.then(() => this.refresh(true));
@@ -113,7 +116,7 @@ class AudioDiagnostics {
             }
             this.service = next;
             this.error = null;
-            this.message = this.settings.get('audioRoute') === 'carplay' ? 'CarPlay Mix: '+(this.output.detail || 'Output not connected yet') : this.service.routeError ? audioErrorText(this.service.routeError.code) : 'Service reachable · check sound in the car separately';
+            this.message = this.settings.get('audioRoute') === 'carplay' ? 'CarPlay Mix: '+(this.output.detail || 'Output not connected yet') : this.shared() ? this.output.detail || 'Same channel as Engine Sound' : this.service.routeError ? audioErrorText(this.service.routeError.code) : 'Service reachable · check sound in the car separately';
         } catch (error) {
             this.service = null; this.error = { code: error.code || 'DIAG_FAILED', message: error.message };
             this.message = audioErrorText(this.error.code) || error.message;
@@ -181,12 +184,19 @@ class AudioDiagnostics {
         if(this.autoSetupBusy || this.changingMode || this.testing)return;
         this.autoSetupBusy=true;this.autoSetupResult={state:'checking',detail:'Checking audio paths'};this.version++;
         try{
+            // 46Wen: Engine Sound's channel needs no search
+            if (this.output.channel) {
+                if (!this.shared()) this.settings.set('audioRoute', 'engine');
+                this.output.retry();
+                this.autoSetupResult = { state: 'selected', detail: 'Ready · same channel as Engine Sound' };
+                return;
+            }
             await this.refresh(true);
             const svc=this.service||{},route=svc.route||{},before=this.settings.get('audioRoute');
             let cp={ready:false,reason:'CarPlay DSP not available'};
             if(this.output.carplay && this.output.carplay.readiness)cp=await this.output.carplay.readiness();
             const approvedOverlay=!!(svc.serviceStarted && !svc.routeError && route.approvedOverlay===true && route.device && route.backend!=='bmw-media-source');
-            const chosen=approvedOverlay && (before!=='carplay'||!cp.ready)?'standard':cp.ready?'carplay':approvedOverlay?'standard':null;
+            const chosen=approvedOverlay && (before!=='carplay'||!cp.ready)?'service':cp.ready?'carplay':approvedOverlay?'service':null;
             if(chosen){
                 this.settings.set('audioRoute',chosen);this.output.retry();
                 this.autoSetupResult={state:'selected',detail:chosen==='carplay'?'CarPlay mix selected · check sound in the car':'Approved mixing path selected · check sound in the car',carplay:cp};
@@ -199,7 +209,7 @@ class AudioDiagnostics {
     }
     async select() {
         if (await this.operation({ op: 'select', device: this.selected, channels: this.channelChoice, approvedOverlay: true })) {
-            this.settings.set('audioRoute','standard');
+            this.settings.set('audioRoute','service');
             this.page = 'root'; this.offset = 0; this.output.retry(); await this.refresh();
         }
     }
@@ -215,7 +225,7 @@ class AudioDiagnostics {
                     await new Promise(resolve => setTimeout(resolve, 150));
                 }
             }
-            if (result && this.settings.set) this.settings.set('audioRoute','standard');
+            if (result && this.settings.set) this.settings.set('audioRoute','service');
             this.page = 'root'; this.offset = 0;
         } catch (error) { this.message = audioErrorText(error.code) || error.message; }
         finally { this.changingMode = false; this.output.retry(); this.version++; }
@@ -279,7 +289,9 @@ class AudioDiagnostics {
             row('diag-export-path', 'USB export if the diagnosis fails', this.service ? 'Possible through the audio service if USB is mounted and writable' : 'Save locally; the report shows whether both accesses are available')
         ];
         if (this.page === 'modes') return [
-            row('mode-current', 'Selected audio mode', this.settings.get('audioRoute') === 'carplay' ? 'CarPlay Mix · '+(this.output.detail || 'not connected yet') : media ? 'BMW media source · Stereo' : route.device ? 'Separate mixing path' : 'No audio path selected yet'),
+            row('mode-current', 'Selected audio mode', this.settings.get('audioRoute') === 'carplay' ? 'CarPlay Mix · '+(this.output.detail || 'not connected yet') : this.shared() ? this.output.detail || 'Same channel as Engine Sound' : media ? 'BMW media source · Stereo' : route.device ? 'Separate mixing path' : 'No audio path selected yet'),
+            row('mode-engine', 'Engine Sound\'s channel · instead of the music', this.settings.get('audioRoute') === 'engine' ? 'Selected · nothing to set up' : 'Tap to use · the music pauses while it plays', () => this.useChannel('engine')),
+            row('mode-over', 'Engine Sound\'s channel · over the music', this.settings.get('audioRoute') === 'overlay' ? 'Selected · nothing to set up' : 'Tap to use · as a navigation prompt', () => this.useChannel('overlay')),
             row('mode-auto', 'Set up automatically', this.autoSetupBusy?'Checking …':this.autoSetupResult?this.autoSetupResult.detail:'Find and select known mixing paths', this.autoSetupBusy?null:()=>this.autoSetup()),
             row('mode-auto-result', 'CarPlay check', this.autoSetupResult && this.autoSetupResult.carplay ? this.autoSetupResult.carplay.reason : 'Start automatic setup'),
             row('mode-power', 'Engine sound', this.settings.get('enabled')===true?'On · '+this.gate():'Off · tap to switch on', this.settings.get('enabled')===true?null:()=>{this.settings.set('enabled',true);this.version++;}),
@@ -287,7 +299,7 @@ class AudioDiagnostics {
             row('mode-media', 'Set up the BMW media source', prerequisites.state==='requirements-observed'?'Requirements met · replaces music · Stereo':'Check requirements · replaces music · Stereo', () => open('media-consent')),
             row('mode-overlay', 'Choose a separate mixing path', 'Existing mode for proven overlay outputs', () => open('devices')),
             row('mode-carplay', 'CarPlay Mix (Equalizer DSP)', this.settings.get('audioRoute') === 'carplay' ? 'Selected · needs CarPlay music playing' : 'Only with a compatible Equalizer DSP installed', () => {this.settings.set('audioRoute','carplay');this.output.retry();this.version++;}),
-            row('mode-standard', 'Use LUXO Audio', this.settings.get('audioRoute') !== 'carplay' ? 'Selected · choose an approved output' : 'Switch to the LUXO audio service', () => {this.settings.set('audioRoute','standard');this.output.retry();this.version++;}),
+            row('mode-standard', 'Use a path set up by hand', this.settings.get('audioRoute') === 'service' ? 'Selected · choose an approved output' : 'Switch to the path chosen above', () => {this.settings.set('audioRoute','service');this.output.retry();this.version++;}),
             row('mode-limit', 'ID7 support', 'Checks the real catalogues, sources and PCMs; no blanket approval')
         ];
         if (this.page === 'media-consent') return [
@@ -317,7 +329,7 @@ class AudioDiagnostics {
         })).concat([row('usb-note', 'USB detection', usbMounts.length ? 'Only existing USB mounts; nothing is formatted' : this.supportError && !this.service ? 'No diagnosis access · save the report locally; photograph the error page' : 'No writable USB mount found')]);
         const mapping = route.speakerMappingVerified ? 'Confirmed by the user after the channel test' : 'Not checked at the speakers';
         const local = this.local || {}, component = local.component || {}, socketInfo = local.socket || {};
-        return [row('setup-first', 'Set up audio', route.device && !service.routeError ? 'Audio path selected · check the speakers' : 'No confirmed output · set it up here', () => open('modes')),
+        return [row('setup-first', 'Set up audio', this.shared() ? this.output.detail || 'Same channel as Engine Sound' : route.device && !service.routeError ? 'Audio path selected · check the speakers' : 'No confirmed output · set it up here', () => open('modes')),
             row('route-first', 'Check the audio devices found', (inventory.devices || []).length + ' visible PCMs · no automatic approval', () => open('devices')),
             row('refresh', 'Refresh the diagnosis', this.busy ? 'Running' : this.message, () => this.refresh()),
             row('independent', 'Independent diagnosis access', this.support ? 'Reachable · without the PCM process' : this.supportError ? this.supportError.code + ' · show the file path' : 'Not checked yet', () => open('diagnostic-path')),
@@ -328,7 +340,7 @@ class AudioDiagnostics {
             row('engine', 'PCM engine', this.engine ? this.engine.blocks + ' blocks made · engine state ' + (this.vehicle.snapshot().engine || 'unknown') : 'Not checked'),
             row('sound-quality', 'Sound state', this.engine && this.engine.soundQuality && this.engine.soundQuality.status === 'rejected-by-user' ? 'Working bank rejected for its sound · not released' : 'Recordings and sound quality not finally confirmed'),
             row('gate', 'Engine and profile state', this.gate()),
-            row('route', 'Audio path', !this.service ? 'Not checked · service not reachable' : route.device ? (service.stream ? 'Active: ' : 'Selected, no stream: ') + route.device : stateText(assessment.state)),
+            row('route', 'Audio path', this.shared() ? 'Same channel as Engine Sound · ' + (this.settings.get('audioRoute') === 'overlay' ? 'over the music' : 'instead of the music') : !this.service ? 'Not checked · service not reachable' : route.device ? (service.stream ? 'Active: ' : 'Selected, no stream: ') + route.device : stateText(assessment.state)),
             row('route-check', 'Check the audio path · without activating it', stateText(assessment.state), () => open('route-check')),
             row('audio-mode', 'Set up the audio mode', media ? 'BMW media source · Stereo · shared BMW volume' : 'Choose a mixing path or the managed BMW media source', () => open('modes')),
             row('devices', 'Show / choose audio devices', !this.service && !this.support ? 'Not determined · both diagnosis accesses missing' : inventory.alsaError ? 'ALSA inventory error: ' + inventory.alsaError.code : (inventory.devices || []).length + ' visible ALSA PCMs', () => open('devices')),
@@ -346,7 +358,7 @@ class AudioDiagnostics {
             row('stop-test', 'Stop the audio test', this.testing ? 'Test running' : 'No test active', this.testing ? () => this.cancelTest() : null),
             row('save', 'Save a diagnosis report', this.saved || 'JSON in the existing app data', () => this.save()),
             row('usb', 'Export the diagnosis report to USB', usbMounts.length ? 'Choose a USB drive · independent of the PCM process' : this.supportError && !this.service ? 'No diagnosis access · save locally / photograph the error page' : 'No writable USB mount confirmed', () => open('usb')),
-            row('error', 'What blocks the output', service.lastError ? audioErrorText(service.lastError.code) : service.routeError ? audioErrorText(service.routeError.code) : this.message)];
+            row('error', 'What blocks the output', this.shared() ? this.gate() === 'Engine and profile ready' ? this.output.detail : this.gate() : service.lastError ? audioErrorText(service.lastError.code) : service.routeError ? audioErrorText(service.routeError.code) : this.message)];
     }
     test(channels, connect) {
         if (this.testing || !parked(this.vehicle.snapshot())) return;

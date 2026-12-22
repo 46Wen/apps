@@ -37,7 +37,7 @@ def observed_file(name):
 def collect(extended=True):
     root = "/var/opt/luxo-motor-audio/current/"
     endpoint_health = diagnostic_endpoint_health()
-    result = {"serviceVersion": "0.4.1", "independentOfPcmProcess": True,
+    result = {"serviceVersion": "0.4.101", "independentOfPcmProcess": True,
         "collectedAt": time.time(), "pid": os.getpid(), "python": sys.version.split()[0],
         "uid": os.getuid() if hasattr(os, "getuid") else None,
         "inventory": inventory(), "usbMounts": usb_mounts(),

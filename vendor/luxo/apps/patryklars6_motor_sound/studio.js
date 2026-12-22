@@ -3,6 +3,7 @@
 const { PROFILES } = require('./engines');
 const { EngineSynth } = require('./synth');
 const { RealV8, loadBank } = require('./real-v8');
+const { softLimit } = require('./limiter');
 const FRAMES = 960, RATE = 48000;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const originals = [
@@ -52,7 +53,7 @@ class Studio {
         if(profile.kind==='recording'){
             engine.setMix(cfg.voice.engine*cfg.voice.engineGain,cfg.voice.exhaust*cfg.voice.exhaustGain,cfg.voice.bass*cfg.voice.bassGain);
             engine.set(rpm,load,true,clamp(cfg.gain,0,1));
-        }else engine.set(rpm,load,true,clamp(cfg.gain*level,0,1));
+        }else engine.set(rpm,load,true,cfg.outputGain>1?1:clamp(cfg.gain*level,0,1));
         engine.render(l,r,FRAMES);
         return [l,r];
     }
@@ -75,10 +76,14 @@ class Studio {
         const old=this.previous?this.samples(this.previous,data,cfg,tune,key,load,level):null;
         const route=matrix(cfg.routes,channels);
         const mix=route[0].map((x,i)=>(x+route[2][i])*.5);
+        // 46Wen: on Engine Sound's channel (outputGain) the level is applied here, linear like the recordings': the
+        // synthesizers square it, which left the default at -65 dB, nothing to hear. The V8 recording is louder.
+        const shared=cfg.outputGain>1,real=profile.kind==='recording';
+        const target=!shared?1:real?cfg.outputGain*.5:clamp(cfg.gain*level,0,1)*cfg.outputGain;
         // Keep the existing conservative peak bound. The studio program is
         // combined, not isolated exhaust/engine tracks.
         for(let n=0;n<FRAMES;n++){
-            this.gain+=(1-this.gain)*.002;
+            this.gain+=(target-this.gain)*.002;
             let left=l[n],right=r[n];
             if(old){
                 const t=clamp(this.fade/FADE_FRAMES,0,1);
@@ -88,7 +93,7 @@ class Studio {
             }
             for(let c=0;c<channels;c++){
                 const signal=channels===5&&c===4?(left+right)*.5:c%2===0?left:right;
-                const v=Number.isFinite(signal)?clamp(signal*mix[c]*this.gain,-.36,.36):0;
+                const v=!Number.isFinite(signal)?0:shared?softLimit(signal*mix[c]*this.gain):clamp(signal*mix[c]*this.gain,-.36,.36);
                 pcm.writeInt16LE(Math.round(v*32767),(n*channels+c)*2);
             }
         }

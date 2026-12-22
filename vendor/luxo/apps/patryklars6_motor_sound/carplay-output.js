@@ -128,14 +128,23 @@ class CarPlayOutput {
     retry(){this.close();this.nextAttempt=0;}
 }
 class RoutedOutput {
-    constructor(standard,carplay){this.standard=standard;this.carplay=carplay;this.route='standard';}
-    get active(){return this.route==='carplay'?this.carplay:this.standard;}
-    setRoute(route){if(route!==this.route){this.active.close();this.route=route;this.active.retry();}}
+    // 46Wen: channel = the channel Engine Sound plays through (engine-channel.js), routes "engine" and "overlay"
+    constructor(standard,carplay,channel){this.standard=standard;this.carplay=carplay;this.channel=channel||null;this.route='service';}
+    shared(route){return !!this.channel&&(route==='engine'||route==='overlay');}
+    get active(){return this.shared(this.route)?this.channel:this.route==='carplay'?this.carplay:this.standard;}
+    setRoute(route){
+        if(route===this.route)return;
+        this.active.close();
+        if(this.shared(this.route)&&!this.shared(route))void this.channel.stop();
+        this.route=route;
+        if(this.shared(route))this.channel.setKind(route);
+        this.active.retry();
+    }
     get channels(){return this.active.channels;} get state(){return this.active.state;}
     get detail(){return this.active.detail;} get acceptedBytes(){return this.active.acceptedBytes;} get blocks(){return this.active.blocks;}
     tick(on){this.active.tick(on);} write(pcm){this.active.write(pcm);}
     extraBlocks(){return this.route==='carplay'?this.carplay.extraBlocks():0;}
-    close(){this.standard.close();this.carplay.close();}
+    close(){this.standard.close();this.carplay.close();if(this.channel)this.channel.close();}
     retry(){this.active.retry();}
 }
 module.exports={CarPlayOutput,RoutedOutput,trusted,statusRequest};

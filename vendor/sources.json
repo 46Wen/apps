@@ -237,8 +237,9 @@
         "tools/systemd/luxo-motor-diagnostics.service": "tools/systemd/luxo-motor-diagnostics.service"
       },
       "patch": {
-        "patryklars6_motor_sound": "luxo_english"
+        "patryklars6_motor_sound": "luxo"
       },
+      "patchCopy": "luxo_service",
       "note": "its audio service (tools/component.json and its files) is built from vendor/luxo/tools, updated with the app; its kit is the zip in vendor/, pinned by sha256 in build_store.py, so the low priority patch does not apply"
     }
   ],

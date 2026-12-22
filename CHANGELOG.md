@@ -2,6 +2,16 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 22 2026
+
+- **LUXO Motor Sound 0.5.302, with its audio service 0.4.101: it plays by itself, on Engine Sound's channel.** It
+  stayed silent because it never chose an audio path by itself and refused the one Engine Sound uses. Now "Sound on" is
+  enough: it opens the same device as Engine Sound (CarLifeMedia) in the same way, with the same user and buffer.
+  "Audio output path" also offers Engine Sound's other channel, over the music. Its default level was some 20 dB below
+  Engine Sound's (the studio sounds 40 dB), made up there with a soft limit; and without a drive mode from the car it
+  now plays the manual profile. Only one of the two can play: while Engine Sound does, LUXO says "Switch Engine Sound
+  off first". Checked against a pretended AudioManager and sound card, not yet on a car.
+
 ## Dec 21 2026
 
 - **LUXO Motor Sound 0.5.301: in English.** Every text of the app (screens, BMW menu, settings, diagnosis) is English

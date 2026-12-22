@@ -32,6 +32,7 @@ function audioStatus(prefs, data, output) {
     if (!prefs.profileId) return 'Waiting for the drive mode';
     if (!prefs.gain) return 'Muted';
     if (output.route === 'carplay') return output.detail || 'CarPlay Mix waiting';
+    if (output.route === 'engine' || output.route === 'overlay') return output.detail;
     if (output.channels === 5) return 'PCM connected · 5 channels';
     if (output.channels === 4) return 'PCM connected · 4 channels';
     if (output.channels === 2) return 'PCM connected · Stereo';

@@ -208,7 +208,7 @@ function drawInfo(cv, nav, version, accentName) {
         ['2. Pops & bangs and turbo', 'Switch them on in the profile; adjust volume, hardness, frequency and shift effects.'],
         ['3. Back and main menu', 'Every graphic page has both buttons. BMW menu opens the native controls.'],
         ['4. Background and tail', 'Keeps running while the MGU is on. Engine-off tail only when standstill and P are reported.'],
-        ['5. If there is no sound', 'Check the audio diagnosis. CarPlay Mix needs Equalizer DSP 0.4.2 and music playing.'],
+        ['5. If there is no sound', 'Plays by itself on Engine Sound\'s channel: switch Engine Sound off first. The status line says why it is silent.'],
         ['6. Diagnosis report', 'Save locally; a separate diagnosis access allows USB export even if PCM fails.']
     ];
     help.forEach(([title, description], i) => {

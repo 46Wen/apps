@@ -8,6 +8,7 @@ const { connectVehicle } = require('./vehicle');
 const { resolveSettings, Synth, profileSetting } = require('./sound');
 const { PcmOutput } = require('./output');
 const { CarPlayOutput, RoutedOutput } = require('./carplay-output');
+const { AudioManagerCalls, ChannelRoute, ChannelOutput } = require('./engine-channel');
 const { NativeMenu } = require('./native-menu');
 const { AudioDiagnostics } = require('./audio-diagnostics');
 const { AudioClock } = require('./audio-clock');
@@ -29,7 +30,13 @@ for (const id of Object.keys(THEMES)) {
 mgu.run({
     background({ app, settings, log, spec, dataDir }) {
         const vehicle = new Telemetry(clock);
-        const output = new RoutedOutput(new PcmOutput(clock), new CarPlayOutput(clock));
+        const interfaces = path.resolve(__dirname, '..', '..', 'someipInterfaces');
+        let binding = null;
+        try { binding = require('someip'); } catch (e) { log.warn('The native SOME/IP binding is not available.'); }
+        // 46Wen: the channel Engine Sound plays through, used without any set-up (engine-channel.js)
+        const channel = new ChannelOutput(clock, new ChannelRoute({ am: new AudioManagerCalls(binding, interfaces), log, clock,
+            file: dataDir ? path.join(dataDir, 'channel-state.json') : null }));
+        const output = new RoutedOutput(new PcmOutput(clock), new CarPlayOutput(clock), channel);
         const synth = new Synth();
         const pacing = new AudioClock();
         const engine = { blocks: 0, frames: 0, active: false, lastPeak: 0, source: 'vehicle recording development bank',
@@ -38,14 +45,10 @@ mgu.run({
         const diagnostics = new AudioDiagnostics({ vehicle, output, settings, spec, dataDir, engine, effective: mode => effective(mode) });
         const get = key => settings.get(key);
         let stopVehicle = () => {};
-        try {
-            stopVehicle = connectVehicle(vehicle, log, require('someip'), path.resolve(__dirname, '..', '..', 'someipInterfaces'));
-        } catch (e) {
-            log.warn('The native SOME/IP binding is not available.');
-        }
+        if (binding) stopVehicle = connectVehicle(vehicle, log, binding, interfaces);
         let currentMode;
         let prefs;
-        settings.onChange(() => { prefs = null; });
+        settings.onChange(key => { prefs = null; if (key === 'enabled') channel.route.again(); });
         function effective(mode) {
             if (!prefs || currentMode !== mode) {
                 currentMode = mode;
@@ -94,6 +97,7 @@ mgu.run({
         app.once('shutdown', () => {
             clearInterval(timer);
             output.close();
+            void channel.stop(true);
             diagnostics.cancelTest();
             clearTimeout(diagnosticStart);
             stopVehicle();
@@ -379,7 +383,7 @@ mgu.run({
             }
             const status = cfg.enabled ? audioStatus(cfg, data, output)
                 : 'Level ' + Math.round(cfg.level * 100) + ' %  ·  Limit ' + Math.round(cfg.limit * 100) + ' %';
-            const values = { version: ctx.spec.version, enabled: cfg.enabled, status, setupNeeded: !!(cfg.audioRoute === 'standard' ? (!diagnostics.service || diagnostics.service.routeError) : output.state !== 'connected'), auto: cfg.auto, selected: profile, theme: settings.get('theme'),
+            const values = { version: ctx.spec.version, enabled: cfg.enabled, status, setupNeeded: !!(cfg.outputGain > 1 ? false : cfg.audioRoute === 'service' ? (!diagnostics.service || diagnostics.service.routeError) : output.state !== 'connected'), auto: cfg.auto, selected: profile, theme: settings.get('theme'),
                 label: cfg.profileLabel || PROFILE_CARDS.find(card => card.id === profile).name, studio: cfg.soundEngine === 'studio', real, mixPriority:cfg.mixPriority, effects };
             const key = JSON.stringify([values, data.mode, data.rpm, data.speed, data.stage, data.gear, data.torque]);
             return paint('MAIN', key, cv => { sliders = drawHome(cv, data, values, actions); return cv; });

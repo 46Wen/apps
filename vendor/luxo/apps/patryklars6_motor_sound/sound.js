@@ -3,6 +3,7 @@
 const RATE = 48000;
 const FRAMES = 960;
 const PEAK = 0.36;
+const CHANNEL_GAIN = 8;      // 46Wen: +18 dB
 const { RecordedSynth } = require('./recorded-synth');
 const { Studio, select } = require('./studio');
 
@@ -76,8 +77,8 @@ function resolveSettings(get, mode) {
     const auto = get('autoMode') !== false;
     const drive = auto && has(MODES, mode) ? MODES[mode] : null;
     const requested = get(drive ? mode : 'manualProfile');
-    const profileId = auto && !drive ? null :
-        (requested === 'individual' || has(PROFILES, requested) ? requested : (drive ? drive.profile : 'v8'));
+    // 46Wen: no drive mode from the car: the manual profile instead of silence
+    const profileId = (requested === 'individual' || has(PROFILES, requested) ? requested : (drive ? drive.profile : 'v8'));
     const individual = profileId === 'individual';
     const base = get('individualBase');
     const preset = PROFILES[individual && has(PROFILES, base) ? base : (has(PROFILES, profileId) ? profileId : 'v8')];
@@ -129,6 +130,7 @@ function resolveSettings(get, mode) {
         voice.exhaust=percent(get('realV8_exhaust'),.75);voice.exhaustGain=get('realV8_exhaustOn')===false?0:1;
         voice.bass=percent(get('realV8_bass'),.55);voice.bassGain=get('realV8_bassOn')===false?0:1;
     }
+    const audioRoute = ['overlay', 'carplay', 'service'].indexOf(get('audioRoute')) >= 0 ? get('audioRoute') : 'engine';
     const level = percent(get('level'), 0.3);
     const limit = percent(get('limit'), 0.55);
     const ceiling = Math.min(level, limit);
@@ -137,7 +139,10 @@ function resolveSettings(get, mode) {
     return {
         auto, soundEngine: get('soundEngine') === 'studio' ? 'studio' : 'recorded',
         studioProfile: get('studioProfile') || 'auto', torqueMax: Number(get('torqueMax')) > 0 ? Number(get('torqueMax')) : 820,
-        audioRoute: get('audioRoute') === 'carplay' ? 'carplay' : 'standard',
+        // 46Wen: engine / overlay = the channel Engine Sound plays through (engine-channel.js); service = a path set up
+        // by hand. The levels are made for a sound in the background of loud music: on Engine Sound's channel that is
+        // some 20 dB below Engine Sound, so it is made up there (soft limited)
+        audioRoute, outputGain: audioRoute === 'engine' || audioRoute === 'overlay' ? CHANNEL_GAIN : 1,
         audioPack: get('audioPack') === 'installed' ? 'installed' : 'builtin', profileId, profileLabel: get('soundEngine') === 'studio' && profileId ? select(get('studioProfile'),profileId).name : individual ? 'Individual' : profileId ? preset.label : null,
         speaker, voice, routes, zones, level, limit, ceiling, mixPriority,
         gain: ceiling * speaker.trim * (drive ? drive.level : 1) * mixFactor,
