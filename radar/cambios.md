@@ -1,137 +1,100 @@
-# 2026-12-23 14:11 UTC
+# 2026-12-24 14:11 UTC
 
-## 新的商店源 (5)
+## 新的商店源 (2)
 
-- [AnamRaz/bmwApps](https://github.com/AnamRaz/bmwApps) ★0 · 1 个组件 · BMW iDrive 7 cluster apps for the MGU Store: Artura looks plus M8 and R8
-- [Drake1804/meridian-cluster](https://github.com/Drake1804/meridian-cluster) ★1 · 1 个组件 · Meridian: a map-first gauge cluster theme for BMW iDrive 7, installed through mgu-store
-- [DzimaSh/Active-Grille](https://github.com/DzimaSh/Active-Grille) ★0 · 1 个组件 · Read-only diagnostics for BMW active grille shutters on iDrive 7. View DME readings, fault codes and check history.
-- [RomanZubriychuk/idrive7-speedcam](https://github.com/RomanZubriychuk/idrive7-speedcam) ★0 · 1 个组件 · Offline speed camera warnings for the BMW iDrive 7 HUD, instrument cluster and map, installed through MGU Store
-- [sparner-iq/apps](https://github.com/sparner-iq/apps) ★0 · 1 个组件 · Our apps for BMW iDrive 7 head units, installed through the MGU Store
+- [beartdsgn/bmw-m-individual-edition](https://github.com/beartdsgn/bmw-m-individual-edition) ★0 · 1 个组件 · RB Apex 0.3.2 alpha · Individual Edition for BMW iDrive 7, based on bimmer-lab/apps. Bench testing only. Do not install on a vehicle.
+- [JackieZ123430/mgu-cn-m1abramyan-m1cluster](https://github.com/JackieZ123430/mgu-cn-m1abramyan-m1cluster) ★0 · 1 个组件 · Retro Cluster for BMW iDrive 7 — source app for MGU Store, local bench and parked testing.
 
-## 新的 App (13)
+## 新的 App (8)
 
 | App | 版本 | 来源 | 说明 |
 |---|---|---|---|
-| **F40 Widgets Auto** `f40_widgets_auto` | 0.1.1 | [alexbxl666/f40-cluster-widgets](https://github.com/alexbxl666/f40-cluster-widgets) | ID8 Road gratuit pour F40 automatique : hexagone bleu/rouge, carte Waze au centre, rapport P/R/N/D reel seulement, galerie ecran central avec retour BMW d'origine. Lecture seule, aucun VIN, aucune tel |
-| **BMW Cluster** `bmw_cluster` | 1.0.0 | [AnamRaz/bmwApps](https://github.com/AnamRaz/bmwApps) | McLaren Artura style looks (supercrossed's Artura Cluster, MIT) plus Rawnaz's M8 and R8 looks, now playing and the Waze map, for BMW iDrive 7 |
-| **Meridian** `meridian_cluster` | 0.1.1 | [Drake1804/meridian-cluster](https://github.com/Drake1804/meridian-cluster) | A map-first gauge cluster theme for the X5: the phone's map across the screen, speed and revs on two glass panels, oil and water temperature, the song and the next turn. Needs the cluster renderer and |
-| **Active Grille** `active_grille` | 0.2.1 | [DzimaSh/Active-Grille](https://github.com/DzimaSh/Active-Grille) | Активные жалюзи радиатора BMW. Только чтение. Нужны iDrive 7 и профиль DME8FF_R с индексом 0F 25 A2. |
-| **App Update Manager** `app-update-manager` | 0.2.1 | [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) | Automatic update management for MGU applications. |
-| **Data Provider** `data-native-provider` | 0.1.7 | [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) | Autostart BMW vehicle source with a private Climate Comfort adapter |
-| **Seats Easy Access (English)** `seats_easy_access` | 0.19.0 | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) | Exit position, M1 and M2 · each driver (BMW profile) goes to M1 or M2 when back in with the door shut or at ignition on (left alone if the seat was moved meanwhile) · ignition off goes to the exit pos |
-| **Nav Data Test** `nav_probe` | 0.2.0 | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) | Temporary test: shows whether the phone's navigation app sends turns to the car. Reads only. |
-| **SpeedCam** `speedcam` | 0.9.6 | [RomanZubriychuk/idrive7-speedcam](https://github.com/RomanZubriychuk/idrive7-speedcam) | Offline speed camera warnings on the HUD, the instrument cluster and inside the Waze / Google map: Europe and the USA (OpenStreetMap), Ukraine (the police's official list), 8 languages, database updat |
-| **Sparner Cluster Themes** `sparner_cluster_themes` | 0.2.4 | [sparner-iq/apps](https://github.com/sparner-iq/apps) | Our own instrument cluster themes for iDrive 7. First set: four Evangelion-inspired designs (unofficial fan work) |
-| **F40 仪表（手动挡）** `f40_widgets` | 0.7.4 | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) | 适用于宝马 1 系 F40 手动挡，提供公路和 M 两种仪表样式及换挡提示。请按变速箱类型二选一安装。 |
-| **F40 仪表（自动挡）** `f40_widgets_auto` | 0.1.1 | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) | 适用于宝马 1 系 F40 自动挡，显示车辆实际挡位，缺少信号时不推算。请按变速箱类型二选一安装。 |
-| **高德抬头显示增强** `xu_amap_hud` |  | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) | 在原厂 HUD 上显示 CarPlay 高德地图的转向、车道和红绿灯倒计时。后台引擎会向可写 U 盘记录行车数据。 |
+| **ARCANA** `arcana` | 0.4.2 | [alexbxl666/f40-cluster-widgets](https://github.com/alexbxl666/f40-cluster-widgets) | Bande coloree gratuite sur les arceaux du compteur d'origine F40 : palettes Presets, une couleur ou degrade De vers Vers (roulette 24), calibration, menu BC droit temporaire design natif BMW d'origine |
+| **RB Apex** `rb_apex` | 0.3.2 | [beartdsgn/bmw-m-individual-edition](https://github.com/beartdsgn/bmw-m-individual-edition) | RB Apex \| Individual Edition for iDrive 7. Experimental bench build, based on Cluster Themes. |
+| **Hazway Ambient** `hazway_ambient` | 1.2.4 | [inwoodharrison-cpu/Hazway-Cluster-](https://github.com/inwoodharrison-cpu/Hazway-Cluster-) | Hazway Ambient: the cabin's ambient light in 120 colours or any you mix, 50 animated looks, 10 that follow the car (revs, speed, corners, engine warm-up, weather, music, your Hazway Cluster theme), a  |
+| **Hazway Arcade** `hazway_arcade` | 1.0.0 | [inwoodharrison-cpu/Hazway-Cluster-](https://github.com/inwoodharrison-cpu/Hazway-Cluster-) | Hazway Arcade: three games for when you're parked, on the iDrive knob or the touchscreen. Motorway (weave through the traffic, save up for nitro), Deep space and Brick breaker. Keeps your best scores. |
+| **HazTube** `jap_ridetube` | 0.7.4 | [inwoodharrison-cpu/Hazway-Cluster-](https://github.com/inwoodharrison-cpu/Hazway-Cluster-) | YouTube in the car. HazTube is RideTube by JustAnotherPU (GPL-3.0) with a new name and icon: search, your Home, Subscriptions, Watch later, History and playlists, downloads to watch offline; the sound |
+| **Retro Cluster** `manuk_retro_cluster` | 0.3.4 | [JackieZ123430/mgu-cn-m1abramyan-m1cluster](https://github.com/JackieZ123430/mgu-cn-m1abramyan-m1cluster) | Самостоятельная приборная панель Retro с настройками iDrive, русским и английским интерфейсом и раздельными единицами измерения. |
+| **M1 M2 Buttons** `mode_buttons` | 0.2.0 | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) | Plug-in hybrids: choose which driving modes the SPORT and HYBRID buttons go through, for example only XtraBoost and Sport Individual. It asks the car for the mode, as its own switch does, right after  |
+| **Active Sound** `p96_activesound` | 0.0.6 | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) | The sound of another engine through your car's speakers, made live from your engine's own speed and torque: eight engines to choose from, over your music. Off until you switch it on, quiet for calls,  |
 
 ## 新的后台组件 (1)
 
-- **Background Tool** `bmrmodz-background-tool` 0.3.16 · [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) · Experimental BMRMODZ background rule evaluation service
+- **Paget96 Garage engine sound** `p96-sound` 0.1.1 · [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) · Makes the engine sound of the Garage app Active Sound, live from the engine's own speed. Installed with Active Sound.
 
-## 更新 (94)
+## 更新 (65)
 
 | App | 旧 → 新 | 来源 |
 |---|---|---|
-| Base Player `base_player` | 0.4.17 → **0.4.19** | [alex-base-pr/base-player](https://github.com/alex-base-pr/base-player) |
-| F40 Widgets `f40_widgets` | 0.3.2 → **0.7.4** | [alexbxl666/f40-cluster-widgets](https://github.com/alexbxl666/f40-cluster-widgets) |
-| Cockpit Tools `cluster_light_keeper` | 0.6.24 → **0.7.0** | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) |
-| Cockpit Tools background check `mgu-cluster-light-keeper` | 0.6.24 → **0.7.0** | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) |
-| idv7lol `idv7lol` | 0.2.36 → **0.2.37** | [ALMSTRA/idv7lol](https://github.com/ALMSTRA/idv7lol) |
-| Car Hub `aref_hub` | 0.1.57 → **0.1.58** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
-| Start Climate `aref_startclimate` | 0.6.4 → **0.7.0** | [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) |
-| Ambient config `ambient_config` | 2.8.32 → **2.8.33** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
-| Virtual Dyno `dyno` | 1.7.2 → **1.7.3** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
-| Live Data `live_data` | 1.2.25 → **1.2.27** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
-| Redline `redline` | 2.2.4 → **2.2.5** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
-| Data Tool `bmrmodz-data-tool` | 0.1.9 → **0.1.81** | [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) |
-| Notification Tool `bmrmodz-notification` | 0.1.1 → **0.3.5** | [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) |
-| Climate Comfort `climate-comfort` | 0.1.61 → **0.1.73** | [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) |
-| DPF Status `dpf` | 0.1.75 → **0.1.117** | [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) |
-| Oil Service Assistant `osa` | 0.2.63 → **0.2.78** | [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) |
-| BimmerVision Diagnostics Collector `bimmervision-diagnostics-collector` | 0.2.15 → **0.2.16** | [Hexphase/BimmerVision](https://github.com/Hexphase/BimmerVision) |
-| BimmerVision iDrive 8 Beta Recorder `bimmervision-id8-recorder` | 0.2.142 → **0.2.145** | [Hexphase/BimmerVision](https://github.com/Hexphase/BimmerVision) |
-| BimmerVision Recorder `bimmervision-recorder` | 0.2.130 → **0.2.141** | [Hexphase/BimmerVision](https://github.com/Hexphase/BimmerVision) |
-| Cockpit+ FullView Companion `cockpit-fullview` | 1.2.19 → **1.2.21** | [Hyperionism/idrive7-cockpit-plus-test](https://github.com/Hyperionism/idrive7-cockpit-plus-test) |
-| Cockpit+ `id7_cockpit_plus` | 0.9.53 → **0.10.2** | [Hyperionism/idrive7-cockpit-plus-test](https://github.com/Hyperionism/idrive7-cockpit-plus-test) |
-| Hazway Cluster `hazway_cluster` | 2.6.4 → **2.6.5** | [inwoodharrison-cpu/Hazway-Cluster-](https://github.com/inwoodharrison-cpu/Hazway-Cluster-) |
-| Overlays `iteriodev-overlays` | 0.9.0 → **0.9.1** | [IterioDev/car-apps](https://github.com/IterioDev/car-apps) |
-| Overlays `iteriodev_overlays` | 1.7.0 → **1.8.0** | [IterioDev/car-apps](https://github.com/IterioDev/car-apps) |
-| HUD Redline (한국어) `cluster_redline` | 1.6.50 → **1.6.62** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
-| HUD Redline (English) `cluster_redline_en` | 1.6.50 → **1.6.62** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
-| HUD Redline 앞차 도우미 `redline-lead` | 0.14.27 → **0.14.29** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
-| Custom Cluster `custom_cluster` | 0.1.102 → **0.1.105** | [james10424/idrive7-custom](https://github.com/james10424/idrive7-custom) |
-| Custom HUD `custom_hud` | 0.1.83 → **0.1.84** | [james10424/idrive7-custom](https://github.com/james10424/idrive7-custom) |
-| Cluster Logo `cluster_logo` | 0.1.7 → **0.7.0** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
-| Drive Temps `drive_temps` | 0.1.5 → **0.2.0** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
-| Metil's HUD Apps `hud_romania` | 0.2.10 → **0.5.0** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
-| Speed Limit Romania `speed_limit` | 1.3.6 → **1.7.0** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
-| Waze CarPlay Reader `waze-eta-reader` | 0.3.3 → **0.3.4** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
-| Waze ETA iOS `waze_eta_ro` | 0.3.15 → **0.5.0** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
-| MyTube `driveview` | 0.1.27 → **0.1.28** | [my-little-garret/bmwapps](https://github.com/my-little-garret/bmwapps) |
-| MyTube service `driveview-d` | 0.1.20 → **0.1.21** | [my-little-garret/bmwapps](https://github.com/my-little-garret/bmwapps) |
-| Heating Comfort `g21_wheelheat` | 0.6.5 → **0.6.7** | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) |
-| GameStation Retro Cores `mgu-gamestation-retro` | 0.7.0 → **0.7.1** | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) |
-| Game Station `mgu_gamestation` | 0.19.1 → **0.19.2** | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) |
-| MGU Video Hub `mgu_video_hub` | 0.6.0 → **0.6.2** | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) |
-| Center Gear Overlay `gear_overlay` | 1.1.1 → **1.1.2** | [openringlabs/m-apps](https://github.com/openringlabs/m-apps) |
-| Paget96 Garage player `p96-player` | 0.1.0 → **0.1.1** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Paget96 Garage renderer `p96-renderd` | 0.3.9 → **0.3.13** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Datalog `p96_datalog` | 1.3.226 → **1.3.259** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Electric `p96_electric` | 0.1.149 → **0.1.175** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Exhaust `p96_exhaust` | 1.2.181 → **1.2.210** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Health `p96_health` | 1.5.31 → **1.5.62** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| HUD `p96_hud` | 0.1.220 → **0.1.251** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Lights `p96_lights` | 0.6.196 → **0.6.229** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Road Conditions `p96_roadconditions` | 1.0.86 → **1.0.112** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Standby `p96_standby` | 1.1.186 → **1.1.215** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Video `p96_video` | 0.0.56 → **0.0.86** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
-| Schnimo `qm_motorsport` | 1.1.27 → **1.2.5** | [schnimo/qm-apps](https://github.com/schnimo/qm-apps) |
-| Auto Drive Mode `auto_drive_mode` | 0.3.4 → **0.3.6** | [shakhid/idrive7-apps](https://github.com/shakhid/idrive7-apps) |
-| iDrive Buttons `idrive_buttons` | 0.1.9 → **0.2.1** | [shakhid/idrive7-apps](https://github.com/shakhid/idrive7-apps) |
-| NAV Probe `nav_probe` | 0.4.1 → **0.5.0** | [shakhid/idrive7-apps](https://github.com/shakhid/idrive7-apps) |
-| TJM Car Lyrics `aref_carlyrics` | 0.25.4 → **0.25.28** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Vitals `car_vitals` | 2.28.7 → **2.28.16** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Drag Timer `draggy` | 2.7.14 → **2.7.15** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Fault Scanner `dtc_scanner` | 2.15.9 → **2.15.10** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Virtual Dyno `dyno` | 1.6.15 → **1.7.0** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM eDrive `edrive` | 2.11.23 → **2.11.24** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| GPU renderer `idrive7-renderd` | 2.1.19 → **2.1.20** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Engine Config `live_adjustments` | 0.9.25 → **0.9.27** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Live Data `live_data` | 1.2.17 → **1.2.20** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| Controller gate `mgu-inputgate` | 1.2.2 → **1.3.0** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Redline `redline` | 2.1.17 → **2.1.35** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Service `service` | 1.7.8 → **1.7.11** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Warm-Up `warmup` | 1.12.12 → **1.12.13** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| TJM Transmission Config `zf8hp` | 1.5.20 → **1.5.21** | [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) |
-| Zeiger `zeiger` | 0.92.2 → **0.97.0** | [vucko-adv/apps](https://github.com/vucko-adv/apps) |
-| RideAni `rideani` | 0.1.56 → **0.1.57** | [yikimst/x5-apps](https://github.com/yikimst/x5-apps) |
-| 氛围灯设置 `ambient_config` | 2.8.29 → **2.8.33** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| Aref 座舱氛围灯 `aref_ambient` | 0.4.16 → **0.4.17** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 车载歌词 `aref_carlyrics` | 0.25.19 → **0.26.0** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 预计到达时间 `aref_eta` | 1.39.44 → **1.40.0** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| Aref 行车总览 `aref_hub` | 0.1.56 → **0.1.57** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| Aref 抬头显示 `aref_hud` | 0.5.9 → **0.5.10** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 制动测试 `brake_test` | 1.5.34 → **1.5.35** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 车辆仪表 `car_vitals` | 2.28.17 → **2.28.18** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| Cockpit 综合面板 `cockpit_combo` | 3.3.1 → **3.3.3** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| Freedoom `doom` | 1.7.33 → **1.7.34** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 加速计时 `draggy` | 2.7.16 → **2.7.17** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 故障码 `dtc_scanner` | 2.15.11 → **2.15.12** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 虚拟马力机 `dyno` | 1.7.1 → **1.7.3** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| eDrive 仪表 `edrive` | 2.11.25 → **2.11.26** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 加速度仪 `gforce` | 1.7.8 → **1.7.9** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 发动机配置 `live_adjustments` | 0.9.29 → **0.9.30** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 实时数据 `live_data` | 1.2.23 → **1.2.25** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 换挡提示 `redline` | 2.2.3 → **2.2.5** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 保养信息 `service` | 1.7.12 → **1.7.13** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| 暖机助手 `warmup` | 1.12.14 → **1.12.15** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
-| ZF 8HP 变速箱 `zf8hp` | 1.5.22 → **1.5.23** | [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) |
+| HiCar receiver `hicar7-recv` | 0.1.2 → **0.1.3** | [1031527554/id7HC](https://github.com/1031527554/id7HC) |
+| Base Player `base_player` | 0.4.19 → **0.4.20** | [alex-base-pr/base-player](https://github.com/alex-base-pr/base-player) |
+| F40 Widgets `f40_widgets` | 0.7.4 → **0.9.1** | [alexbxl666/f40-cluster-widgets](https://github.com/alexbxl666/f40-cluster-widgets) |
+| F40 Widgets Auto `f40_widgets_auto` | 0.1.1 → **0.3.1** | [alexbxl666/f40-cluster-widgets](https://github.com/alexbxl666/f40-cluster-widgets) |
+| THE 7 `cluster_light_keeper` | 0.7.0 → **0.8.4** | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) |
+| DPF Monitor `dpf_monitor` | 0.5.0 → **0.5.1** | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) |
+| THE 7 background check `mgu-cluster-light-keeper` | 0.7.0 → **0.8.4** | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) |
+| Engine Config `live_adjustments` | 0.9.30 → **0.9.32** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
+| Redline `redline` | 2.2.5 → **2.2.7** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
+| Service `service` | 1.7.13 → **1.7.14** | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) |
+| Brake Test 煞車效能測試（繁體中文） `brake_test` | 1.5.34 → **1.5.35** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| M Vitals 車況儀表（繁體中文） `car_vitals` | 2.28.7 → **2.28.18** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Drag Timer 直線加速計時（繁體中文） `draggy` | 2.7.14 → **2.7.17** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Fault Scanner 故障碼掃描（繁體中文） `dtc_scanner` | 2.15.9 → **2.15.12** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Virtual Dyno 虛擬馬力機（繁體中文） `dyno` | 1.6.15 → **1.7.3** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| eDrive 電能助手（繁體中文） `edrive` | 2.11.23 → **2.11.26** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| G-Force G值儀表（繁體中文） `gforce` | 1.7.8 → **1.7.9** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Engine Config 引擎設定（繁體中文） `live_adjustments` | 0.9.25 → **0.9.32** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Live Data 即時車輛資料（繁體中文） `live_data` | 1.2.16 → **1.2.27** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Redline 換檔轉速儀表（繁體中文） `redline` | 2.1.15 → **2.2.6** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Service 保養資訊（繁體中文） `service` | 1.7.8 → **1.7.14** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Warm-Up 暖車助手（繁體中文） `warmup` | 1.12.12 → **1.12.15** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Transmission Config 變速箱設定（繁體中文） `zf8hp` | 1.5.20 → **1.5.23** | [COLEMAN19850112/mgu-zh-tw-repo](https://github.com/COLEMAN19850112/mgu-zh-tw-repo) |
+| Meridian `meridian_cluster` | 0.1.1 → **0.1.14** | [Drake1804/meridian-cluster](https://github.com/Drake1804/meridian-cluster) |
+| Cat Clusters helper `cat-clusters-mirror` | 0.4.0 → **0.5.0** | [DrStranger/idrive7-apps](https://github.com/DrStranger/idrive7-apps) |
+| Cat Clusters `cat_clusters` | 0.36.0 → **0.37.0** | [DrStranger/idrive7-apps](https://github.com/DrStranger/idrive7-apps) |
+| Active Grille `active_grille` | 0.2.1 → **0.4.6** | [DzimaSh/Active-Grille](https://github.com/DzimaSh/Active-Grille) |
+| CarPlayCardsPro `carplay-cards-pro` | 1.4.4 → **1.5.0** | [EMUHUME/BMW-iD7-CarPlay-Cards-Pro](https://github.com/EMUHUME/BMW-iD7-CarPlay-Cards-Pro) |
+| Charge Curve `i4ev_charge` | 0.5.1 → **0.6.0** | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) |
+| Efficiency Coach `i4ev_coach` | 0.4.1 → **0.5.0** | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) |
+| Preconditioning `i4ev_precond` | 0.4.0 → **0.5.0** | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) |
+| Regeneration `i4ev_regen` | 0.4.0 → **0.5.0** | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) |
+| Cockpit+ FullView Companion `cockpit-fullview` | 1.2.21 → **1.2.23** | [Hyperionism/idrive7-cockpit-plus-test](https://github.com/Hyperionism/idrive7-cockpit-plus-test) |
+| Cockpit+ `id7_cockpit_plus` | 0.10.2 → **0.10.4** | [Hyperionism/idrive7-cockpit-plus-test](https://github.com/Hyperionism/idrive7-cockpit-plus-test) |
+| Hazway Cluster `hazway_cluster` | 2.6.5 → **3.4.1** | [inwoodharrison-cpu/Hazway-Cluster-](https://github.com/inwoodharrison-cpu/Hazway-Cluster-) |
+| Hazway Music `hazway_music` | 1.2.1 → **1.7.2** | [inwoodharrison-cpu/Hazway-Cluster-](https://github.com/inwoodharrison-cpu/Hazway-Cluster-) |
+| Live Adjustments `iteriodev_liveadjust` | 1.2.2 → **1.3.0** | [IterioDev/car-apps](https://github.com/IterioDev/car-apps) |
+| HUD Redline (한국어) `cluster_redline` | 1.6.62 → **1.6.72** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
+| HUD Redline (English) `cluster_redline_en` | 1.6.62 → **1.6.72** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
+| HUD Redline 앞차 도우미 `redline-lead` | 0.14.29 → **0.15.5** | [jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
+| Custom Cluster `custom_cluster` | 0.1.105 → **0.1.108** | [james10424/idrive7-custom](https://github.com/james10424/idrive7-custom) |
+| Media Client `media` | 0.6.9 → **0.6.12** | [leschi/mgu-media-client](https://github.com/leschi/mgu-media-client) |
+| Media Client AirPlay `mgu-media-airplay` | 0.3.6 → **0.3.8** | [leschi/mgu-media-client](https://github.com/leschi/mgu-media-client) |
+| Cluster Logo `cluster_logo` | 0.7.0 → **0.8.4** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
+| Drive Temps `drive_temps` | 0.2.0 → **0.3.0** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
+| Metil's HUD Apps `hud_romania` | 0.5.0 → **0.6.0** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
+| Speed Limit Romania `speed_limit` | 1.7.0 → **1.8.0** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
+| Waze ETA iOS `waze_eta_ro` | 0.5.0 → **0.6.0** | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) |
+| Paget96 Garage renderer `p96-renderd` | 0.3.13 → **0.3.16** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| Datalog `p96_datalog` | 1.3.259 → **1.3.273** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| Electric `p96_electric` | 0.1.175 → **0.1.188** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| Exhaust `p96_exhaust` | 1.2.210 → **1.2.224** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| Health `p96_health` | 1.5.62 → **1.5.78** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| HUD `p96_hud` | 0.1.251 → **0.1.269** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| Lights `p96_lights` | 0.6.229 → **0.6.242** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| Road Conditions `p96_roadconditions` | 1.0.112 → **1.0.125** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| Standby `p96_standby` | 1.1.215 → **1.1.228** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| Video `p96_video` | 0.0.86 → **0.0.101** | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) |
+| SpeedCam `speedcam` | 0.9.6 → **0.9.8** | [RomanZubriychuk/idrive7-speedcam](https://github.com/RomanZubriychuk/idrive7-speedcam) |
+| Schnimo `qm_motorsport` | 1.2.5 → **1.2.7** | [schnimo/qm-apps](https://github.com/schnimo/qm-apps) |
+| Sparner Cluster Themes `sparner_cluster_themes` | 0.2.4 → **0.4.0** | [sparner-iq/apps](https://github.com/sparner-iq/apps) |
+| Artura Cluster `artura_cluster` | 0.7.0 → **0.8.1** | [supercrossed/artura-cluster](https://github.com/supercrossed/artura-cluster) |
+| Pulse Диагностика `diag_hub` | 1.3.4 → **1.3.6** | [vladimi251077/m-vitals](https://github.com/vladimi251077/m-vitals) |
+| Blitzer `blitzer` | 0.9.0 → **0.9.1** | [vucko-adv/apps](https://github.com/vucko-adv/apps) |
+| Zeiger `zeiger` | 0.97.0 → **0.101.0** | [vucko-adv/apps](https://github.com/vucko-adv/apps) |
 
 ## 可能相关的新仓库（还没有 mgu-repo.json）(4)
 
-- [atlanteg/FULLMAP](https://github.com/atlanteg/FULLMAP) ★0 · Enhanced by Atlant \| Доработанные и протестированные полноэкранные карты CarPlay и Android Auto для приборки BMW iDrive 7. / Improved and tested fullscreen CarPlay and Android Auto maps for BMW iDrive
-- [dbforge/owldrive-diesel](https://github.com/dbforge/owldrive-diesel) ★0 · Diesel-Version (BMW B57) der OwlDrive-Apps für NBT Evo (iDrive 5/6): Live-Werte, xDrive, Fehlerspeicher, Beschleunigungsmessung, auf Deutsch
-- [nhocleopro/bmw-apps](https://github.com/nhocleopro/bmw-apps) ★0 · MGU Store source: HUD Widgets, Trợ lý BMW và các app iDrive 7 khác
-- [SoulfireHub/DADDA5-MGU](https://github.com/SoulfireHub/DADDA5-MGU) ★0 · DADDA 5 — BMW iDrive 7 MGU application distribution.
+- [BackerVacuum/ynxlcl](https://github.com/BackerVacuum/ynxlcl) ★0 · Gear, rev band, drive mode and turn indicators on the factory head-up display of BMW EntryNav2, with an iDrive app to switch them · 📡 https://194-242-56-10.sslip.io/m/gh
+- [bdangal/MDrive-DNA](https://github.com/bdangal/MDrive-DNA) ★0 · Turn every drive into a unique piece of generative art. A native, offline BMW iDrive 8 application for MGU Store.
+- [bmw-apps/faq-mgu-store](https://github.com/bmw-apps/faq-mgu-store) ★0 · Strona prezentująca możliwości sklepu MGU Store
+- [HXYerror/bmw-amap-hud](https://github.com/HXYerror/bmw-amap-hud) ★2 · BMW iDrive 7 (HU_MGU) 原厂 HUD 高德 CarPlay 增强套件（红绿灯读秒 / 限速预警 / 全屏&分屏多车道 / 底盘遥测；内置异步截屏仅供 Debug 排障使用，日常切勿开启）

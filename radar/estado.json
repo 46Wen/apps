@@ -8,7 +8,7 @@
      "description": "Receives HiCar from a Huawei phone: protocol, media and input for iDrive 7 head units",
      "kind": "tool",
      "title": "HiCar receiver",
-     "version": "0.1.2"
+     "version": "0.1.3"
     },
     "hicar7_app": {
      "description": "",
@@ -25,7 +25,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-16T14:24:28Z",
+   "pushed": "2026-12-24T03:39:27Z",
    "repo": "1031527554/id7HC",
    "source": true,
    "stars": 3,
@@ -199,7 +199,7 @@
    "pushed": "2026-12-22T22:00:41Z",
    "repo": "7amoody1985/mgu-apps",
    "source": false,
-   "stars": 4,
+   "stars": 5,
    "url": "https://github.com/7amoody1985/mgu-apps"
   },
   "7amoody1985/mgu-apps-lab": {
@@ -546,9 +546,9 @@
      "description": "Phone screen and sound on iDrive 7: AirPlay for iPhone, DLNA for Android",
      "kind": "app",
      "manifest": "apps/base_player/app.json",
-     "sha": "8cc98a1b7c020fcff7167d247206234179c73602",
+     "sha": "3103cb5f6949b2821e9e04cc3f1ea7633c7796e8",
      "title": "Base Player",
-     "version": "0.4.19"
+     "version": "0.4.20"
     },
     "xdrive_off": {
      "description": "Standalone xDrive-off for BMW MGU ID7 (DSC LMV_FUNKTION, DBE1). Sends xDrive to RWD over the car's own diagnostic link while stationary (no Park required - standstill is the gate). Experimental, behin",
@@ -567,7 +567,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T11:56:19Z",
+   "pushed": "2026-12-23T14:49:40Z",
    "repo": "alex-base-pr/base-player",
    "source": true,
    "stars": 1,
@@ -604,21 +604,29 @@
    "archived": false,
    "branch": "main",
    "components": {
+    "arcana": {
+     "description": "Bande coloree gratuite sur les arceaux du compteur d'origine F40 : palettes Presets, une couleur ou degrade De vers Vers (roulette 24), calibration, menu BC droit temporaire design natif BMW d'origine",
+     "kind": "app",
+     "manifest": "apps/arcana/app.json",
+     "sha": "3290c9a7fc1ed5ca84e894765ce356dfc37d3c26",
+     "title": "ARCANA",
+     "version": "0.4.2"
+    },
     "f40_widgets": {
-     "description": "ID8 Road et ID8 M gratuits pour F40 manuelle : hexagone bleu/rouge, carte Waze au centre, remplissage montant, galerie ecran central avec retour BMW d'origine. Lecture seule, aucun VIN, aucune telemet",
+     "description": "ID8 Road et mode Couleurs gratuits pour F40 manuelle : compteur plein ecran Waze au centre, ou bande coloree sur les arceaux d'origine sans toucher au compteur BMW. Galerie ecran central, retour BMW d",
      "kind": "app",
      "manifest": "apps/f40_widgets/app.json",
-     "sha": "a011dcaecb4e4945675d589245b5c37ccd294dff",
+     "sha": "6352359fd756dfdde3dfece21487ea78bde03d91",
      "title": "F40 Widgets",
-     "version": "0.7.4"
+     "version": "0.9.1"
     },
     "f40_widgets_auto": {
-     "description": "ID8 Road gratuit pour F40 automatique : hexagone bleu/rouge, carte Waze au centre, rapport P/R/N/D reel seulement, galerie ecran central avec retour BMW d'origine. Lecture seule, aucun VIN, aucune tel",
+     "description": "ID8 Road Automatique et mode Couleurs gratuits pour F40 automatique : rapport reel seulement, ou bande coloree sur les arceaux d'origine sans toucher au compteur BMW. Galerie ecran central, retour BMW",
      "kind": "app",
      "manifest": "apps/f40_widgets_auto/app.json",
-     "sha": "f04dd4fbd486bec46312d2031f9a84badaed683e",
+     "sha": "ab36f412828db738d1cbf6f1c14bc11cd6227cf1",
      "title": "F40 Widgets Auto",
-     "version": "0.1.1"
+     "version": "0.3.1"
     }
    },
    "description": "F40 Widgets — designs de compteur BMW F40 (mgu Store)",
@@ -628,7 +636,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T08:47:22Z",
+   "pushed": "2026-12-24T12:22:11Z",
    "repo": "alexbxl666/f40-cluster-widgets",
    "source": true,
    "stars": 0,
@@ -639,28 +647,28 @@
    "branch": "main",
    "components": {
     "cluster_light_keeper": {
-     "description": "Interactive 740Ld home screen with driver settings, rear comfort, battery monitor, ConnectedDrive logs and parked shutdown.",
+     "description": "Formerly Cockpit Tools. DPF Monitor with Sport gauges, both batteries, rear comfort, cluster settings, ConnectedDrive and parked shutdown.",
      "kind": "app",
      "manifest": "apps/cluster_light_keeper/app.json",
-     "sha": "f5a250e558a36c08edcc67441c22cebcfda7b3e5",
-     "title": "Cockpit Tools",
-     "version": "0.7.0"
+     "sha": "48d0fd2c0463632a2c838980126a710ad0920757",
+     "title": "THE 7",
+     "version": "0.8.4"
     },
     "dpf_monitor": {
-     "description": "Sport gauges, DPF regeneration status, progress, history and next-regeneration estimates. Add Cockpit Tools for cluster and HUD alerts.",
+     "description": "Standalone Sport dashboard with regeneration progress, history and estimates. Also included in THE 7, which adds cluster and HUD alerts.",
      "kind": "app",
      "manifest": "apps/dpf_monitor/app.json",
-     "sha": "4ea2f8b342c2a188ac6309854dd3360d93b95e25",
+     "sha": "31000d318f0ff80d225702f0bdacc10c5644c363",
      "title": "DPF Monitor",
-     "version": "0.5.0"
+     "version": "0.5.1"
     },
     "mgu-cluster-light-keeper": {
-     "description": "Camera colours, BMW gong, instrument cluster pages, battery sharing, DPF alerts and ConnectedDrive history for Cockpit Tools",
+     "description": "Camera colours, BMW gong, instrument cluster pages, battery sharing, DPF alerts and private app reports for THE 7",
      "kind": "tool",
      "manifest": "components/cluster-light-keeper-helper/component.json",
-     "sha": "5de3251741449307e9fe733362e4ec5968d5ce03",
-     "title": "Cockpit Tools background check",
-     "version": "0.7.0"
+     "sha": "4fd8c4f5f5b3250d015ed5a281a589fa675c6503",
+     "title": "THE 7 background check",
+     "version": "0.8.4"
     },
     "rear_comfort": {
      "description": "G12 Executive Lounge control for rear climate, comfort seats, massage, shades and entertainment",
@@ -679,7 +687,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T13:19:42Z",
+   "pushed": "2026-12-24T13:49:31Z",
    "repo": "alexp50/bmw-apps",
    "source": true,
    "stars": 29,
@@ -1794,13 +1802,13 @@
    "archived": false,
    "branch": "main",
    "components": {},
-   "description": "Enhanced by Atlant | Доработанные и протестированные полноэкранные карты CarPlay и Android Auto для приборки BMW iDrive 7. / Improved and tested fullscreen CarPlay and Android Auto maps for BMW iDrive",
+   "description": "Enhanced by Atlant | Improved and tested fullscreen CarPlay and Android Auto maps for BMW iDrive 7 instrument clusters. / Доработанные и протестированные полноэкранные карты CarPlay и Android Auto для",
    "first_seen": "2026-12-23",
    "fork": false,
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-23T13:33:35Z",
+   "pushed": "2026-12-24T12:47:50Z",
    "repo": "atlanteg/FULLMAP",
    "source": false,
    "stars": 0,
@@ -2040,6 +2048,22 @@
    "stars": 0,
    "url": "https://github.com/Avie932/big-cluster-map"
   },
+  "backervacuum/ynxlcl": {
+   "archived": false,
+   "branch": "main",
+   "components": {},
+   "description": "Gear, rev band, drive mode and turn indicators on the factory head-up display of BMW EntryNav2, with an iDrive app to switch them · 📡 https://194-242-56-10.sslip.io/m/gh",
+   "first_seen": "2026-12-24",
+   "fork": false,
+   "how": [
+    "nombre"
+   ],
+   "pushed": "2026-12-23T16:22:24Z",
+   "repo": "BackerVacuum/ynxlcl",
+   "source": false,
+   "stars": 0,
+   "url": "https://github.com/BackerVacuum/ynxlcl"
+  },
   "bali-lang/vdrive": {
    "archived": false,
    "branch": "main",
@@ -2109,7 +2133,7 @@
    "how": [
     "catálogo JackieZ123430"
    ],
-   "pushed": "2026-12-23T10:21:13Z",
+   "pushed": "2026-12-24T05:56:15Z",
    "repo": "bcs-asia/app-store",
    "source": false,
    "stars": 2,
@@ -2155,6 +2179,22 @@
    "stars": 0,
    "url": "https://github.com/bdangal/g80-apps"
   },
+  "bdangal/mdrive-dna": {
+   "archived": false,
+   "branch": "main",
+   "components": {},
+   "description": "Turn every drive into a unique piece of generative art. A native, offline BMW iDrive 8 application for MGU Store.",
+   "first_seen": "2026-12-24",
+   "fork": false,
+   "how": [
+    "nombre"
+   ],
+   "pushed": "2026-12-23T19:43:56Z",
+   "repo": "bdangal/MDrive-DNA",
+   "source": false,
+   "stars": 0,
+   "url": "https://github.com/bdangal/MDrive-DNA"
+  },
   "beam-v/mgu-apps": {
    "archived": false,
    "branch": "main",
@@ -2170,6 +2210,32 @@
    "source": false,
    "stars": 0,
    "url": "https://github.com/beam-v/mgu-apps"
+  },
+  "beartdsgn/bmw-m-individual-edition": {
+   "archived": false,
+   "branch": "main",
+   "components": {
+    "rb_apex": {
+     "description": "RB Apex | Individual Edition for iDrive 7. Experimental bench build, based on Cluster Themes.",
+     "kind": "app",
+     "manifest": "apps/rb_apex/app.json",
+     "sha": "298cbac923b21f50eadc4036b06bf1bd18347eff",
+     "title": "RB Apex",
+     "version": "0.3.2"
+    }
+   },
+   "description": "RB Apex 0.3.2 alpha · Individual Edition for BMW iDrive 7, based on bimmer-lab/apps. Bench testing only. Do not install on a vehicle.",
+   "first_seen": "2026-12-24",
+   "fork": false,
+   "how": [
+    "nombre"
+   ],
+   "path": "mgu-repo.json",
+   "pushed": "2026-12-24T11:58:57Z",
+   "repo": "beartdsgn/bmw-m-individual-edition",
+   "source": true,
+   "stars": 0,
+   "url": "https://github.com/beartdsgn/bmw-m-individual-edition"
   },
   "beele/eldrive": {
    "archived": false,
@@ -2395,6 +2461,22 @@
    "source": true,
    "stars": 1,
    "url": "https://github.com/bimmerservice/bimmerservice-id7"
+  },
+  "bmw-apps/faq-mgu-store": {
+   "archived": false,
+   "branch": "main",
+   "components": {},
+   "description": "Strona prezentująca możliwości sklepu MGU Store",
+   "first_seen": "2026-12-24",
+   "fork": false,
+   "how": [
+    "nombre"
+   ],
+   "pushed": "2026-12-24T12:52:20Z",
+   "repo": "bmw-apps/faq-mgu-store",
+   "source": false,
+   "stars": 0,
+   "url": "https://github.com/bmw-apps/faq-mgu-store"
   },
   "bmw-repos/doodle-jump-mgu": {
    "archived": false,
@@ -4002,16 +4084,16 @@
    "archived": false,
    "branch": "main",
    "components": {},
-   "description": "Custom ID6 Apps: fourteen native iDrive apps (MBoost, MShift, MHDLive, MCodes, MService, MStrobe, MTemps, MLaunch, MTools, Airplay, BM3, MGFlasher, MHybrid, Save Diagnostics), plus M Apps (five of the",
+   "description": "Custom ID6 Apps: seventeen native iDrive apps (MBoost, MShift, MHDLive, MCodes, MService, MStrobe, MTemps, MLaunch, MTools, MDrive, MxDrive, MDPF, Airplay, BM3, MGFlasher, MHybrid, Save Diagnostics), ",
    "first_seen": "2026-12-03",
    "fork": false,
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-22T04:14:31Z",
+   "pushed": "2026-12-24T10:08:04Z",
    "repo": "CalgonDD/Custom-ID6-Apps",
    "source": false,
-   "stars": 205,
+   "stars": 216,
    "url": "https://github.com/CalgonDD/Custom-ID6-Apps"
   },
   "callan280/kombikraft": {
@@ -4175,7 +4257,7 @@
    "pushed": "2026-12-01T18:57:26Z",
    "repo": "cauliflowermossgrape/idrive7-8-ssh-root",
    "source": false,
-   "stars": 764,
+   "stars": 772,
    "url": "https://github.com/cauliflowermossgrape/idrive7-8-ssh-root"
   },
   "cauliflowermossgrape/idrive7-apps": {
@@ -4266,9 +4348,9 @@
      "description": "Engine Config for BMW MGU ID7. Exhaust Flap: OEM, OPEN and CLOSE over the car's own diagnostic link, or following the driving mode (Sport open, Eco Pro closed); held against the DME's timeout, Close h",
      "kind": "app",
      "manifest": "apps/live_adjustments/app.json",
-     "sha": "a4e36ba5a6dc310ff7e4762b5e2e6dc16066f216",
+     "sha": "d6aa1ed4caa190a5f6fc24c3b2ddc6f9c7836075",
      "title": "Engine Config",
-     "version": "0.9.30"
+     "version": "0.9.32"
     },
     "live_data": {
      "description": "Read-only live values from the car and its control units, a trip computer with fuel cost, and gauge screens of your own, one of them as the home-screen widget",
@@ -4290,17 +4372,17 @@
      "description": "Full-screen rev tach with shift lights, gear, shift scoring and cold-engine rev guard; shift times, pull per gear and kickdowns; HUD by @biscotit",
      "kind": "app",
      "manifest": "apps/redline/app.json",
-     "sha": "0eaaa263561b83d8d108c58d09f07475c293c884",
+     "sha": "654d1580af325a6bea8addf232df0f032f9de814",
      "title": "Redline",
-     "version": "2.2.5"
+     "version": "2.2.7"
     },
     "service": {
      "description": "Service requirements from the instrument cluster: oil, brakes, brake fluid, vehicle check, inspection - distance, date, details; brake fluid and vehicle check reset; your own intervals, wheels, the 12",
      "kind": "app",
      "manifest": "apps/service/app.json",
-     "sha": "8afb9053883796e069f5a318af0de4437cd7bbd2",
+     "sha": "4101f555969725ace5f8b7404fd55f2b160cefa6",
      "title": "Service",
-     "version": "1.7.13"
+     "version": "1.7.14"
     },
     "warmup": {
      "description": "Oil and coolant warm-up calculator (time to ready), ready for harder driving, safe rev limit, turbo cool-down, a cold start counter, and each drive summed up, compared and before / after a change",
@@ -4327,10 +4409,10 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T12:51:38Z",
+   "pushed": "2026-12-24T11:59:23Z",
    "repo": "cauliflowermossgrape/idrive7-apps",
    "source": true,
-   "stars": 912,
+   "stars": 914,
    "url": "https://github.com/cauliflowermossgrape/idrive7-apps"
   },
   "cauliflowermossgrape/idrive7-privacy-audit": {
@@ -4959,105 +5041,105 @@
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/brake_test/app.json",
-     "sha": "b2b29ec47c6680f5d397cfcc3bf0c343c096c6e9",
+     "sha": "597f7f04e17205c6577bd161a176f9e3b2082f66",
      "title": "Brake Test 煞車效能測試（繁體中文）",
-     "version": "1.5.34"
+     "version": "1.5.35"
     },
     "car_vitals": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/car_vitals/app.json",
-     "sha": "6865fbd3879ea841c5880396d754e95616fc26bb",
+     "sha": "1d5df969c63994d9ca9fe1e21dadc5c7a472c5d1",
      "title": "M Vitals 車況儀表（繁體中文）",
-     "version": "2.28.7"
+     "version": "2.28.18"
     },
     "draggy": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/draggy/app.json",
-     "sha": "703969f8076213bf5435a8088a488b6043c62d67",
+     "sha": "34d96cd66bff2baa65b1d814a49aa11e3527ac24",
      "title": "Drag Timer 直線加速計時（繁體中文）",
-     "version": "2.7.14"
+     "version": "2.7.17"
     },
     "dtc_scanner": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/dtc_scanner/app.json",
-     "sha": "7bc005f819759d46d835c5c47d53c2620797147d",
+     "sha": "9f52be8ea42e6266198de3ed523a10e2ffe59e66",
      "title": "Fault Scanner 故障碼掃描（繁體中文）",
-     "version": "2.15.9"
+     "version": "2.15.12"
     },
     "dyno": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/dyno/app.json",
-     "sha": "e85603f732d6e165b0223175695ca9b20e70b8eb",
+     "sha": "e073937cc533737c7be02796de32efc220e9b689",
      "title": "Virtual Dyno 虛擬馬力機（繁體中文）",
-     "version": "1.6.15"
+     "version": "1.7.3"
     },
     "edrive": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/edrive/app.json",
-     "sha": "c493c9a49f8511b6ded1e3f1a1c858137b1baa17",
+     "sha": "7c44c7e7c640721e31174cc83fbba4e8901e0616",
      "title": "eDrive 電能助手（繁體中文）",
-     "version": "2.11.23"
+     "version": "2.11.26"
     },
     "gforce": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/gforce/app.json",
-     "sha": "671ec119c1ced7ae0cc5c61cee160675f0484f1f",
+     "sha": "49ad2a2f428832ad2ec0aacf8b1d91310774ffcd",
      "title": "G-Force G值儀表（繁體中文）",
-     "version": "1.7.8"
+     "version": "1.7.9"
     },
     "live_adjustments": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/live_adjustments/app.json",
-     "sha": "b578a9af43d07243717121b21c12b771cd62e786",
+     "sha": "d6aa1ed4caa190a5f6fc24c3b2ddc6f9c7836075",
      "title": "Engine Config 引擎設定（繁體中文）",
-     "version": "0.9.25"
+     "version": "0.9.32"
     },
     "live_data": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/live_data/app.json",
-     "sha": "9daa8e015480fe55de4041217fb8d1c85c429d36",
+     "sha": "fb7eedd63869f23746d29ba999e828a6df20d9cd",
      "title": "Live Data 即時車輛資料（繁體中文）",
-     "version": "1.2.16"
+     "version": "1.2.27"
     },
     "redline": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/redline/app.json",
-     "sha": "57897a983db598b5c8830d91a9b2ac8ff47143d8",
+     "sha": "114dd14e8400b1dae8a47ee420c5677a7db23ce2",
      "title": "Redline 換檔轉速儀表（繁體中文）",
-     "version": "2.1.15"
+     "version": "2.2.6"
     },
     "service": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/service/app.json",
-     "sha": "393cd1c081664356a32ab4776f1cdacf60afdc56",
+     "sha": "4101f555969725ace5f8b7404fd55f2b160cefa6",
      "title": "Service 保養資訊（繁體中文）",
-     "version": "1.7.8"
+     "version": "1.7.14"
     },
     "warmup": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/warmup/app.json",
-     "sha": "050acd4dcea258ff5b5176aef9bb420c267c623a",
+     "sha": "a7ffb4b5eaaf1b1fae88ee60d78ad5d67a393fc8",
      "title": "Warm-Up 暖車助手（繁體中文）",
-     "version": "1.12.12"
+     "version": "1.12.15"
     },
     "zf8hp": {
      "description": "繁體中文（台灣用語）版，車機端本地建置。繁中製作者：CW；保留原作者與簡中譯者署名。",
      "kind": "app",
      "manifest": "apps/zf8hp/app.json",
-     "sha": "7219819608dc3ee111bde65b3781b5e99d026d94",
+     "sha": "50ffc698555d275f6de4e06b35a2107d6e36ae5f",
      "title": "Transmission Config 變速箱設定（繁體中文）",
-     "version": "1.5.20"
+     "version": "1.5.23"
     }
    },
    "description": "MGU Store 用的繁體中文來源（原作者 cauliflowermossgrape/idrive7-apps，MIT）。非官方，僅提供繁中版本。",
@@ -5067,7 +5149,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-08T10:32:02Z",
+   "pushed": "2026-12-24T09:51:07Z",
    "repo": "COLEMAN19850112/mgu-zh-tw-repo",
    "source": true,
    "stars": 0,
@@ -5881,7 +5963,7 @@
    "pushed": "2026-12-23T00:41:45Z",
    "repo": "dbforge/owldrive-diesel",
    "source": false,
-   "stars": 0,
+   "stars": 1,
    "url": "https://github.com/dbforge/owldrive-diesel"
   },
   "deathwalker80/nbt-evo-apps": {
@@ -6236,9 +6318,9 @@
      "description": "A map-first gauge cluster theme for the X5: the phone's map across the screen, speed and revs on two glass panels, oil and water temperature, the song and the next turn. Needs the cluster renderer and",
      "kind": "app",
      "manifest": "apps/meridian_cluster/app.json",
-     "sha": "6158ad8f82e51dbf7506ca7221bf56db44dc27ca",
+     "sha": "f2aa2e2357c5347290dfa96e629ba9e0640ec618",
      "title": "Meridian",
-     "version": "0.1.1"
+     "version": "0.1.14"
     }
    },
    "description": "Meridian: a map-first gauge cluster theme for BMW iDrive 7, installed through mgu-store",
@@ -6248,10 +6330,10 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T05:15:16Z",
+   "pushed": "2026-12-23T23:54:44Z",
    "repo": "Drake1804/meridian-cluster",
    "source": true,
-   "stars": 1,
+   "stars": 3,
    "url": "https://github.com/Drake1804/meridian-cluster"
   },
   "driver4f-ui/asa-repo-mgu-updates": {
@@ -6301,20 +6383,20 @@
    "branch": "main",
    "components": {
     "cat-clusters-mirror": {
-     "description": "No longer needed: a dormant build of Cat Clusters' root helper. Its checks (the centre-screen grabber, CarPlay's screen state, a read-only Bluetooth probe) are done, so it runs nothing and only tidies",
+     "description": "Cat Clusters' root helper: parked after a drive, it asks the Store's internet uplink to look for your saved Wi-Fi networks at once, so the drive reaches your own server before iDrive sleeps. It joins,",
      "kind": "tool",
      "manifest": "tools/carplay-mirror/component.json",
-     "sha": "ac71b21890c660aa0373000f3fe9a2568739111e",
-     "title": "Cat Clusters CarPlay mirror",
-     "version": "0.4.0"
+     "sha": "a45b07262b828c2309e917161226b6da9e734f06",
+     "title": "Cat Clusters helper",
+     "version": "0.5.0"
     },
     "cat_clusters": {
      "description": "Cluster themes and HUD layouts in one app. The instrument cluster in GT3, M, M view, Vector (with a music panel), Sport, Minimal, Track (a G-ball in SPORT and SPORT+), Drag, Rally, Retro 80s, Cruise, ",
      "kind": "app",
      "manifest": "apps/cat_clusters/app.json",
-     "sha": "bc373aeae42f91682682a155020ff801f3d49f85",
+     "sha": "898f44dd56a7be5e78ccd0de0fa5b95b5456cb94",
      "title": "Cat Clusters",
-     "version": "0.36.0"
+     "version": "0.37.0"
     }
    },
    "description": "Cluster Themes (bimmer-lab/apps fork) for BMW iDrive 7 / MGU Store: Track with now playing and Cyrillic song titles",
@@ -6324,7 +6406,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T10:30:48Z",
+   "pushed": "2026-12-24T13:33:12Z",
    "repo": "DrStranger/idrive7-apps",
    "source": true,
    "stars": 0,
@@ -6417,12 +6499,12 @@
    "branch": "master",
    "components": {
     "active_grille": {
-     "description": "Активные жалюзи радиатора BMW. Только чтение. Нужны iDrive 7 и профиль DME8FF_R с индексом 0F 25 A2.",
+     "description": "BMW radiator shutter monitor and individual SP18 tests. Requires iDrive 7 and DME8FF_R (19 indexes incl. 0F 25 A2).",
      "kind": "app",
      "manifest": "apps/active_grille/app.json",
-     "sha": "c45ef337349d86bf865f60dfc3fff1dd5040b8d5",
+     "sha": "7b598a135764a4df7dcebe83d86b80154e08d17d",
      "title": "Active Grille",
-     "version": "0.2.1"
+     "version": "0.4.6"
     }
    },
    "description": "Read-only diagnostics for BMW active grille shutters on iDrive 7. View DME readings, fault codes and check history.",
@@ -6432,10 +6514,10 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T09:16:08Z",
+   "pushed": "2026-12-23T22:12:31Z",
    "repo": "DzimaSh/Active-Grille",
    "source": true,
-   "stars": 0,
+   "stars": 1,
    "url": "https://github.com/DzimaSh/Active-Grille"
   },
   "dzooky/bmrmodz": {
@@ -6538,7 +6620,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-22T22:54:24Z",
+   "pushed": "2026-12-23T23:10:55Z",
    "repo": "dzooky/bmrmodz",
    "source": true,
    "stars": 5,
@@ -6818,7 +6900,7 @@
    "pushed": "2026-12-17T11:07:43Z",
    "repo": "elsi06/entrynav2_store",
    "source": false,
-   "stars": 3,
+   "stars": 2,
    "url": "https://github.com/elsi06/entrynav2_store"
   },
   "emoyap/bmw-e87-idrive": {
@@ -6845,7 +6927,7 @@
      "description": "BMW iDrive 7 CarPlay cluster lane guidance, adaptive frosted navigation cards & fullscreen sport speed overlay (Amap + Baidu Maps, Author: Benn)",
      "kind": "tool",
      "title": "CarPlayCardsPro",
-     "version": "1.4.4"
+     "version": "1.5.0"
     }
    },
    "description": "BMW iDrive 7 CarPlay 仪表车道级引导 & 昼夜磨砂导航卡增强版（高德/百度全兼容）| Lane Guidance & Adaptive Frosted Cards",
@@ -6855,7 +6937,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-19T19:43:17Z",
+   "pushed": "2026-12-23T16:56:01Z",
    "repo": "EMUHUME/BMW-iD7-CarPlay-Cards-Pro",
    "source": true,
    "stars": 31,
@@ -7213,36 +7295,36 @@
    "branch": "main",
    "components": {
     "i4ev_charge": {
-     "description": "Zeichnet jede Ladung auf, solange die Headunit an ist: Leistung über dem Ladestand, Zelltemperatur, Energie, Zeit je 10 % und Kosten, verglichen mit deiner besten Ladung; lernt, was dein Auto bei welc",
+     "description": "Record AC and DC sessions, compare charging curves and track cell temperature, energy, estimated cost and time to target.",
      "kind": "app",
      "manifest": "apps/i4ev_charge/app.json",
-     "sha": "d5a5886c916d993e9d6ecef7be7036ad6ecbf304",
-     "title": "Ladekurve",
-     "version": "0.5.1"
+     "sha": "850f99b8a2bb641ffe6fe060b6c8c8aaea129544",
+     "title": "Charge Curve",
+     "version": "0.6.0"
     },
     "i4ev_coach": {
-     "description": "Live-Verbrauch aus Akkuleistung und Tempo, Durchschnitt über die letzten 2, 5 oder 10 km und geschätzte Reichweite. Vergleiche deine Fahrten nach Tempo, Außentemperatur, Fahrmodus und Klima.",
+     "description": "Track live consumption, recent averages and estimated range. Compare trips by speed, outside temperature, driving mode and climate control.",
      "kind": "app",
      "manifest": "apps/i4ev_coach/app.json",
-     "sha": "4c1d1dfee7666d926b1a9734d982b520ed290647",
-     "title": "Effizienz-Coach",
-     "version": "0.4.1"
+     "sha": "fb2b023cb9cfb4e9ed93b897c54bae8aaf0f571c",
+     "title": "Efficiency Coach",
+     "version": "0.5.0"
     },
     "i4ev_precond": {
-     "description": "Ist der Akku warm genug zum Schnellladen? Zelltemperatur, wie schnell sie steigt, die zu erwartende DC-Leistung und Zeit bis 80 % jetzt und bei warmem Akku, und was eine Ankunft in 10, 20 oder 30 Minu",
+     "description": "Check battery temperature and estimate DC charging power and time to target on arrival. This monitor cannot switch on battery heating.",
      "kind": "app",
      "manifest": "apps/i4ev_precond/app.json",
-     "sha": "a9c5e9e737e0d4a8ad536622a743696cff71a8d3",
-     "title": "Vorkonditionierung",
-     "version": "0.4.0"
+     "sha": "e25a39ac088d5c395a1d067d0cb0fb1d0cfca23d",
+     "title": "Preconditioning",
+     "version": "0.5.0"
     },
     "i4ev_regen": {
-     "description": "Was Bremsen und Rollenlassen zurückbringen: zurückgewonnene Energie je Fahrt und insgesamt, ihr Anteil am Verbrauch und die gewonnene Reichweite, und für jede Bremsung, wie viel der Bewegungsenergie z",
+     "description": "See energy recovered while slowing down, estimated range gained and the share of kinetic energy recovered for each braking event.",
      "kind": "app",
      "manifest": "apps/i4ev_regen/app.json",
-     "sha": "b4b34da5370f6d987c5b1d582d34ecf7821988ba",
-     "title": "Rekuperation",
-     "version": "0.4.0"
+     "sha": "dadb80a37c1706d42bbff0a412a25a41058f87d5",
+     "title": "Regeneration",
+     "version": "0.5.0"
     }
    },
    "description": "",
@@ -7252,7 +7334,7 @@
     "catálogo JackieZ123430"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-22T22:49:54Z",
+   "pushed": "2026-12-24T01:09:47Z",
    "repo": "Freeway6/BMWeDriveApps",
    "source": true,
    "stars": 0,
@@ -7268,7 +7350,7 @@
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-19T20:08:17Z",
+   "pushed": "2026-12-24T08:07:59Z",
    "repo": "funcerthehikikomori/MGU-STORE-app-catalog",
    "source": false,
    "stars": 3,
@@ -8135,6 +8217,22 @@
    "stars": 0,
    "url": "https://github.com/hubertpacholek/Bmw-airplay"
   },
+  "hxyerror/bmw-amap-hud": {
+   "archived": false,
+   "branch": "main",
+   "components": {},
+   "description": "BMW iDrive 7 (HU_MGU) 原厂 HUD 高德 CarPlay 增强套件（红绿灯读秒 / 限速预警 / 全屏&分屏多车道 / 底盘遥测；内置异步截屏仅供 Debug 排障使用，日常切勿开启）",
+   "first_seen": "2026-12-24",
+   "fork": false,
+   "how": [
+    "nombre"
+   ],
+   "pushed": "2026-12-24T11:09:44Z",
+   "repo": "HXYerror/bmw-amap-hud",
+   "source": false,
+   "stars": 2,
+   "url": "https://github.com/HXYerror/bmw-amap-hud"
+  },
   "hyperionism/idrive7-cockpit-plus": {
    "archived": false,
    "branch": "main",
@@ -8162,7 +8260,7 @@
    "pushed": "2026-12-23T11:55:24Z",
    "repo": "Hyperionism/idrive7-cockpit-plus",
    "source": true,
-   "stars": 112,
+   "stars": 113,
    "url": "https://github.com/Hyperionism/idrive7-cockpit-plus"
   },
   "hyperionism/idrive7-cockpit-plus-test": {
@@ -8173,13 +8271,13 @@
      "description": "Keeps legacy waze-on-cluster 2.x forks in pure FullView mode without overlapping C++ pods cleanly and reversibly",
      "kind": "tool",
      "title": "Cockpit+ FullView Companion",
-     "version": "1.2.21"
+     "version": "1.2.23"
     },
     "id7_cockpit_plus": {
      "description": "Cockpit+ for BMW iDrive 7 (KOMBI4 + HUD): calibrated KOMBI4 bezel SDF FullView with 340/7 halo & custom fade width, symmetric Center Small Map (0x203), Pure Stock 0x100+0x200 mode, smooth BC card cycl",
      "kind": "app",
      "title": "Cockpit+",
-     "version": "0.10.2"
+     "version": "0.10.4"
     }
    },
    "description": "【测试版仓库】开源的iDrive7仪表全屏地图及显示增强软件，这里是Cockpit Plus的测试版仓库，高频更新，稳定后会同步至正式版仓库[Beta Repository] Open-source iDrive7 instrument full-screen map and display enhancement software. This is the Cockpit Plus beta r",
@@ -8189,10 +8287,10 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T09:02:11Z",
+   "pushed": "2026-12-24T11:17:17Z",
    "repo": "Hyperionism/idrive7-cockpit-plus-test",
    "source": true,
-   "stars": 9,
+   "stars": 10,
    "url": "https://github.com/Hyperionism/idrive7-cockpit-plus-test"
   },
   "iabadia/idrive-games": {
@@ -8305,21 +8403,45 @@
    "archived": false,
    "branch": "main",
    "components": {
+    "hazway_ambient": {
+     "description": "Hazway Ambient: the cabin's ambient light in 120 colours or any you mix, 50 animated looks, 10 that follow the car (revs, speed, corners, engine warm-up, weather, music, your Hazway Cluster theme), a ",
+     "kind": "app",
+     "manifest": "apps/hazway_ambient/app.json",
+     "sha": "2bed5fa4c9ea3f7203dbd078aa49c2bcb2ed79b1",
+     "title": "Hazway Ambient",
+     "version": "1.2.4"
+    },
+    "hazway_arcade": {
+     "description": "Hazway Arcade: three games for when you're parked, on the iDrive knob or the touchscreen. Motorway (weave through the traffic, save up for nitro), Deep space and Brick breaker. Keeps your best scores.",
+     "kind": "app",
+     "manifest": "apps/hazway_arcade/app.json",
+     "sha": "43690bb9caa76f83c1b8c5ed2635477ab5a539db",
+     "title": "Hazway Arcade",
+     "version": "1.0.0"
+    },
     "hazway_cluster": {
-     "description": "Hazway: an original instrument cluster in black, white and Portimao Blue with the Hazway logo, for iDrive 7 (MGU). Hazway for everyday, Hazway Track (torque in Nm, power in bhp, 0-60 timer, boost) in ",
+     "description": "Hazway: seven original instrument clusters with the Hazway logo, for iDrive 7 (MGU). Hazway and Hazway Track in black, white and Portimao Blue, and five drawn live by the display, each in eight colour",
      "kind": "app",
      "manifest": "apps/hazway_cluster/app.json",
-     "sha": "2f2f3e286d725aa159f92cb9ffb854b934d9e375",
+     "sha": "69d08019fac8fa1196e297dcabe832aecd783b53",
      "title": "Hazway Cluster",
-     "version": "2.6.5"
+     "version": "3.4.1"
     },
     "hazway_music": {
      "description": "Hazway Music: what plays (Spotify through CarPlay, or the car's own sources) with its lyrics timed to the song, and with your Spotify linked: album art, play, pause and skip, and your playlists.",
      "kind": "app",
      "manifest": "apps/hazway_music/app.json",
-     "sha": "eb5b95ee0b3bbaa5bd591dffc3e1e02ee828b887",
+     "sha": "4ebc9ba61c392acd9a12608b4d906a51433aa6e8",
      "title": "Hazway Music",
-     "version": "1.2.1"
+     "version": "1.7.2"
+    },
+    "jap_ridetube": {
+     "description": "YouTube in the car. HazTube is RideTube by JustAnotherPU (GPL-3.0) with a new name and icon: search, your Home, Subscriptions, Watch later, History and playlists, downloads to watch offline; the sound",
+     "kind": "app",
+     "manifest": "haztube/apps/jap_ridetube/app.json",
+     "sha": "fcca667f4cb7fd401b2246966c389d8ef2cf1c72",
+     "title": "HazTube",
+     "version": "0.7.4"
     }
    },
    "description": "ID7 cluster",
@@ -8329,7 +8451,7 @@
     "catálogo JackieZ123430"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T08:22:52Z",
+   "pushed": "2026-12-24T08:18:45Z",
    "repo": "inwoodharrison-cpu/Hazway-Cluster-",
    "source": true,
    "stars": 0,
@@ -8521,9 +8643,9 @@
      "description": "Live adjustments for an MHD- or MG Flasher-tuned DME, one tab per tune: switch engine maps at any time, also while driving (MHD maps 1-4, MG Flasher maps 1-5), MG Flasher burble slots 0-5, Max Cooling",
      "kind": "app",
      "manifest": "apps/iteriodev_liveadjust/app.json",
-     "sha": "663f0d9d28ba9247e0782065b94a9059087727ee",
+     "sha": "d6a4969b331b96c72642498c4a5233f95e5319be",
      "title": "Live Adjustments",
-     "version": "1.2.2"
+     "version": "1.3.0"
     },
     "iteriodev_overlays": {
      "description": "Set up the Overlays strip in the climate bar: what each of the four shortcuts opens (BMW screens or apps) and its icon (any of the head unit's own, with a search), the seat heating / ventilation and s",
@@ -8589,7 +8711,7 @@
     "catálogo JackieZ123430"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T13:25:33Z",
+   "pushed": "2026-12-23T19:38:11Z",
    "repo": "IterioDev/car-apps",
    "source": true,
    "stars": 149,
@@ -8901,6 +9023,32 @@
    "stars": 0,
    "url": "https://github.com/JackieZ123430/mgu-cn-akakingj-myapp-id7"
   },
+  "jackiez123430/mgu-cn-m1abramyan-m1cluster": {
+   "archived": false,
+   "branch": "main",
+   "components": {
+    "manuk_retro_cluster": {
+     "description": "Самостоятельная приборная панель Retro с настройками iDrive, русским и английским интерфейсом и раздельными единицами измерения.",
+     "kind": "app",
+     "manifest": "apps/manuk_retro_cluster/app.json",
+     "sha": "4173f5278166c63efcd53c6b09c3c0c65864fabd",
+     "title": "Retro Cluster",
+     "version": "0.3.4"
+    }
+   },
+   "description": "Retro Cluster for BMW iDrive 7 — source app for MGU Store, local bench and parked testing.",
+   "first_seen": "2026-12-24",
+   "fork": false,
+   "how": [
+    "nombre"
+   ],
+   "path": "mgu-repo.json",
+   "pushed": "2026-12-03T09:30:05Z",
+   "repo": "JackieZ123430/mgu-cn-m1abramyan-m1cluster",
+   "source": true,
+   "stars": 0,
+   "url": "https://github.com/JackieZ123430/mgu-cn-m1abramyan-m1cluster"
+  },
   "jackiez123430/mgu-cn-marilykinson-glitch-bimmer-drive": {
    "archived": false,
    "branch": "main",
@@ -8999,7 +9147,7 @@
    "pushed": "2026-12-06T08:35:00Z",
    "repo": "JackieZ123430/MGU-CN-XIAOBAI",
    "source": false,
-   "stars": 16,
+   "stars": 15,
    "url": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI"
   },
   "jackiez123430/mgu-music-apps": {
@@ -9026,17 +9174,17 @@
      "description": "HUD Redline 한국어판 · BMW HUD에 다양한 기능을 더하는 앱(계기판도 지원) · 회전수, 변속 알림, 기어, 부스트·토크·오일 온도 · HUD 길안내(3D·형광 아이콘), 차량 알림, 앞차 간격과 출발 알림, 차선 표시 · HUD 디자인 18종, 계기판 디자인 19종 · 운전자별 설정과 즐겨찾기 · 실제 차에서 확인됨 · ID8 미검증",
      "kind": "app",
      "manifest": "apps/cluster_redline/app.json",
-     "sha": "d572e506e2802dee87591bfb77b5cd441c980f45",
+     "sha": "c5852d99f0e1372a50cad51ee09dcb09a2f5450c",
      "title": "HUD Redline (한국어)",
-     "version": "1.6.62"
+     "version": "1.6.72"
     },
     "cluster_redline_en": {
      "description": "Adds a wide range of features to the BMW HUD (and the instrument cluster) · rpm, shift alerts, the gear, boost, torque and oil temperature · HUD navigation with 3D or neon icons, vehicle alerts, lead-",
      "kind": "app",
      "manifest": "store/apps/cluster_redline_en/app.json",
-     "sha": "93eb1354137acced0fca8fe953f2f21c3b53f263",
+     "sha": "33489e57d031d8377ac2532280935a42bc270b82",
      "title": "HUD Redline (English)",
-     "version": "1.6.62"
+     "version": "1.6.72"
     },
     "gif_home_ko": {
      "description": "GIF Player 한국어판 · 휴대폰에서 QR로 연결해 올린 GIF를 홈 화면 큰 위젯과 애니메이션 화면에 재생 · 그룹과 재생 목록 · HUD Redline 애니메이션에서도 사용 · iDrive 7 전용 · GPU 렌더러, 컨트롤러 연결, GIF 네트워크 도우미 함께 설치",
@@ -9086,7 +9234,7 @@
      "description": "HUD Redline 앞차 도우미 · HUD Redline이 앞차 간격, 차선, 주변 물체를 그릴 수 있게 앞 카메라와 레이더 값을 루트 권한으로 읽기만 함 · GPS 위치, 주차 레이더, 신호등 색, QR 로그 값은 그 기능을 켰을 때만 읽음 · 위치는 저장하지 않음 · 우리 코드(MIT) · ID8 미검증",
      "kind": "tool",
      "title": "HUD Redline 앞차 도우미",
-     "version": "0.14.29"
+     "version": "0.15.5"
     },
     "seats-helper": {
      "description": "Seats Helper · Seats Easy Access 0.18.0부터 쓰지 않으니 지워도 됨 · 0.17.0까지 기록 받기와 착좌 확인에 쓰던 루트 도우미 · 없어도 시트 이동은 모두 됨",
@@ -9132,7 +9280,7 @@
     "catálogo JackieZ123430"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T13:42:47Z",
+   "pushed": "2026-12-24T14:03:23Z",
    "repo": "jaimeen77-cmyk/apps",
    "source": true,
    "stars": 9,
@@ -9162,9 +9310,9 @@
      "description": "Redraws the instrument cluster: a 1987 Grand National dash, or a Sport view round BMW's map while navigating",
      "kind": "app",
      "manifest": "apps/custom_cluster/app.json",
-     "sha": "21baafea8976d4bbff332276df0583276e66a2f6",
+     "sha": "3b4f7440afb50673642d5668ce96ca0abdd2bffc",
      "title": "Custom Cluster",
-     "version": "0.1.105"
+     "version": "0.1.108"
     },
     "custom_hud": {
      "description": "Speed, gear, shift bar, boost, oil and coolant on the windshield HUD, in Classic, M or Night themes",
@@ -9191,7 +9339,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T04:04:06Z",
+   "pushed": "2026-12-23T22:00:42Z",
    "repo": "james10424/idrive7-custom",
    "source": true,
    "stars": 5,
@@ -9241,7 +9389,7 @@
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-23T13:01:04Z",
+   "pushed": "2026-12-23T22:20:48Z",
    "repo": "Jeksan332/BNW-App",
    "source": false,
    "stars": 1,
@@ -9783,10 +9931,10 @@
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-23T07:40:38Z",
+   "pushed": "2026-12-24T07:13:56Z",
    "repo": "kdrcoding/bmw-headunit-carplay",
    "source": false,
-   "stars": 427,
+   "stars": 522,
    "url": "https://github.com/kdrcoding/bmw-headunit-carplay"
   },
   "kemochen/idrive-apps-hud-test": {
@@ -10096,7 +10244,7 @@
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-23T08:18:42Z",
+   "pushed": "2026-12-24T09:50:29Z",
    "repo": "kurabachewkebede12-eng/mgu-apps-store",
    "source": false,
    "stars": 172,
@@ -10299,17 +10447,17 @@
      "description": "Videos and music from your Jellyfin server: video on the instrument cluster (middle or whole) or the HUD - the picture only while parked, the sound through the car's speakers also while driving. Enter",
      "kind": "app",
      "manifest": "apps/media/app.json",
-     "sha": "5d895d1f97fb51ee1543c920f2879c78237746a7",
+     "sha": "0b54658dc1532bec9a8675a242504a77ef61c9c5",
      "title": "Media Client",
-     "version": "0.6.9"
+     "version": "0.6.12"
     },
     "mgu-media-airplay": {
      "description": "The AirPlay receiver of Media Client (screen mirroring, YouTube, music from an iPhone, iPad or Mac) and the sound of the films",
      "kind": "tool",
      "manifest": "tools/airplay/component.json",
-     "sha": "cba8500f26a18d6f09c101cc69308a1bc254adbb",
+     "sha": "654cd6719f94b3986ed1dfda5e1b1f3f094efc60",
      "title": "Media Client AirPlay",
-     "version": "0.3.6"
+     "version": "0.3.8"
     }
    },
    "description": "Media Client for MGU",
@@ -10319,7 +10467,7 @@
     "catálogo JackieZ123430"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-08T14:31:36Z",
+   "pushed": "2026-12-23T21:46:47Z",
    "repo": "leschi/mgu-media-client",
    "source": true,
    "stars": 5,
@@ -10961,7 +11109,7 @@
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-23T14:05:25Z",
+   "pushed": "2026-12-24T14:06:51Z",
    "repo": "Matusov/mgu-catalog",
    "source": false,
    "stars": 0,
@@ -11122,25 +11270,33 @@
      "description": "Adjustable satin-silver M badges on the full iDrive 7 instrument cluster.",
      "kind": "app",
      "manifest": "projects/sound-drive/apps/cluster_logo/app.json",
-     "sha": "091edc2794cfb16e7d6af3b0ef228424576782f5",
+     "sha": "39891200d87db984406efaa2d91e140e8336eb32",
      "title": "Cluster Logo",
-     "version": "0.7.0"
+     "version": "0.8.4"
     },
     "drive_temps": {
      "description": "Engine oil, coolant and gearbox oil temperatures on the HUD or cluster.",
      "kind": "app",
      "manifest": "projects/sound-drive/apps/drive_temps/app.json",
-     "sha": "db4f1a15962875e1a3d18594e4c92602acbbe69c",
+     "sha": "03d29130fc70702cb49f1bd5cb233cf0f071c7e4",
      "title": "Drive Temps",
-     "version": "0.2.0"
+     "version": "0.3.0"
     },
     "hud_romania": {
      "description": "Turn signals and CarPlay arrival on HUD, media on HUD and the instrument cluster, and the NAV and MAP keys opening CarPlay.",
      "kind": "app",
      "manifest": "projects/sound-drive/apps/hud_romania/app.json",
-     "sha": "5cdd886511cb9edab2af5e4e879a405ca19e48ad",
+     "sha": "c8ea19acce66e2d798f1c49b1e2122efbd474054",
      "title": "Metil's HUD Apps",
-     "version": "0.5.0"
+     "version": "0.6.0"
+    },
+    "mode_buttons": {
+     "description": "Plug-in hybrids: choose which driving modes the SPORT and HYBRID buttons go through, for example only XtraBoost and Sport Individual. It asks the car for the mode, as its own switch does, right after ",
+     "kind": "app",
+     "manifest": "projects/sound-drive/apps/mode_buttons/app.json",
+     "sha": "94a58482a73c48a7faa5417da3b8af3fd992921f",
+     "title": "M1 M2 Buttons",
+     "version": "0.2.0"
     },
     "nav_probe": {
      "description": "Temporary test: shows whether the phone's navigation app sends turns to the car. Reads only.",
@@ -11162,9 +11318,9 @@
      "description": "Offline speed limits, priority and no-overtaking signs from OpenStreetMap and Mapillary.",
      "kind": "app",
      "manifest": "projects/speed-limit/apps/speed_limit/app.json",
-     "sha": "965767ae686b3a5f9104b5913319ca3225b5ed91",
+     "sha": "8b78e128b10b275ba2d856e3c28305a2cef1e4cd",
      "title": "Speed Limit Romania",
-     "version": "1.7.0"
+     "version": "1.8.0"
     },
     "waze-eta-reader": {
      "description": "Local reader for Waze ETA and maneuvers on iOS CarPlay.",
@@ -11178,9 +11334,9 @@
      "description": "Waze arrival time and maneuvers on the HUD and cluster.",
      "kind": "app",
      "manifest": "projects/sound-drive/apps/waze_eta_ro/app.json",
-     "sha": "cbe518a00338b40a7a60fcccd9b853f844a75362",
+     "sha": "ee7f40dd871174b48f7560c35c48364bfe5f7add",
      "title": "Waze ETA iOS",
-     "version": "0.5.0"
+     "version": "0.6.0"
     }
    },
    "description": "Aplicații în limba română pentru BMW iDrive 7, într-o singură sursă MGU Store",
@@ -11191,7 +11347,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-22T22:36:03Z",
+   "pushed": "2026-12-24T11:52:10Z",
    "repo": "metil31/idrive-apps",
    "source": true,
    "stars": 1,
@@ -11954,7 +12110,7 @@
    "pushed": "2026-12-23T12:52:54Z",
    "repo": "NamelsMissing/mgu-apps",
    "source": true,
-   "stars": 60,
+   "stars": 61,
    "url": "https://github.com/NamelsMissing/mgu-apps"
   },
   "namelsmissing/mgu-apps-beta": {
@@ -12636,84 +12792,100 @@
      "description": "The GPU renderer of Paget96 Garage. Needed for every Garage app to work well: full screen, touch on every button, smooth 60 fps. Installed with any Garage app.",
      "kind": "tool",
      "manifest": "renderer/prebuilt/component.json",
-     "sha": "3c2e3a358319ac046b1da18905242b045ba9e060",
+     "sha": "9e6058a43f67af5b207e79d5789ba6ef7e7ee6b9",
      "title": "Paget96 Garage renderer",
-     "version": "0.3.13"
+     "version": "0.3.16"
+    },
+    "p96-sound": {
+     "description": "Makes the engine sound of the Garage app Active Sound, live from the engine's own speed. Installed with Active Sound.",
+     "kind": "tool",
+     "manifest": "sound/prebuilt/component.json",
+     "sha": "34552e817789a90530d64264ba85bccaee0aa84c",
+     "title": "Paget96 Garage engine sound",
+     "version": "0.1.1"
+    },
+    "p96_activesound": {
+     "description": "The sound of another engine through your car's speakers, made live from your engine's own speed and torque: eight engines to choose from, over your music. Off until you switch it on, quiet for calls, ",
+     "kind": "app",
+     "manifest": "apps/p96_activesound/app.json",
+     "sha": "6efa414f5e62f8d73def267d345162563e0f2aad",
+     "title": "Active Sound",
+     "version": "0.0.6"
     },
     "p96_datalog": {
      "description": "Paget96 Garage: 402 m runs with splits and weather corrected times, lap timer that learns any track, dyno sheet, boost and wastegate, air, tyres, temperatures, fuel mix and E85 blend, run log and comp",
      "kind": "app",
      "manifest": "apps/p96_datalog/app.json",
-     "sha": "323e3891a1fdca40f5fa82d3ccf81fbd8ffae79a",
+     "sha": "f2f04fccc7aed898bd2f3a92f8588e6abb97fb88",
      "title": "Datalog",
-     "version": "1.3.259"
+     "version": "1.3.273"
     },
     "p96_electric": {
      "description": "The high-voltage battery of a plug-in hybrid or an electric car: real electric range that learns your driving, electric and engine km per drive, where the power goes, regen, cells, temperature and hea",
      "kind": "app",
      "manifest": "apps/p96_electric/app.json",
-     "sha": "d4c795375983e6665a5fe69667d00ebda880bd3a",
+     "sha": "a5b5fd9fd4fc56d0acc1d140ca0837a17cdc81ea",
      "title": "Electric",
-     "version": "0.1.175"
+     "version": "0.1.188"
     },
     "p96_exhaust": {
      "description": "Paget96 Garage: the exhaust from the engine to the tail pipe. The exhaust flap with your own rules, the particulate filter and its regenerations, short drives and ash, the catalyst warm-up, how the so",
      "kind": "app",
      "manifest": "apps/p96_exhaust/app.json",
-     "sha": "7773fa80fd4aa6158edd86c332107d092348877e",
+     "sha": "b9a528da5d3c9bbfa9c69f55f4e6754397acf5b6",
      "title": "Exhaust",
-     "version": "1.2.210"
+     "version": "1.2.224"
     },
     "p96_health": {
      "description": "Paget96 Garage: one look at the whole car. Faults by unit with their history, the emission readiness and a clear, the 12 V battery, the car's service items with reset, tyres, fluids, a score from 0 to",
      "kind": "app",
      "manifest": "apps/p96_health/app.json",
-     "sha": "fb3ac25bc1bc4594228542a8827724a770441264",
+     "sha": "c595348559c40d55ef7e8bbd1a8a4c747ab64283",
      "title": "Health",
-     "version": "1.5.62"
+     "version": "1.5.78"
     },
     "p96_hud": {
      "description": "The head-up display in the OS X look: the gear, your values and the revs with a shift point, shift lights for the track, the next turn; shown here as the driver sees it",
      "kind": "app",
      "manifest": "apps/p96_hud/app.json",
-     "sha": "d541449ddfdb161467152f9ca3b22cd008b4087b",
+     "sha": "b2ece86ec2e3d23f4912e3ebad48c3687616ba7b",
      "title": "HUD",
-     "version": "0.1.251"
+     "version": "0.1.269"
     },
     "p96_lights": {
      "description": "The car's lights: any colour on the ambient light, light sequences and high beam flashes while parked",
      "kind": "app",
      "manifest": "apps/p96_lights/app.json",
-     "sha": "e348b8c201f2e827109b9340efc4f360b6db6183",
+     "sha": "7efa4aff6fde6c47d5e00c86c9e8f42c1bc183e3",
      "title": "Lights",
-     "version": "0.6.229"
+     "version": "0.6.242"
     },
     "p96_roadconditions": {
      "description": "Ice risk from the outside temperature and its last 30 minutes, and an estimate of the side wind from your steering on straight roads. Read only",
      "kind": "app",
      "manifest": "apps/p96_roadconditions/app.json",
-     "sha": "c8d67e77b3135c6d081ed0f5ac2651ba609cbd09",
+     "sha": "96347bf86989ff978b3aef5eb5d62ce8d7e81955",
      "title": "Road Conditions",
-     "version": "1.0.112"
+     "version": "1.0.125"
     },
     "p96_standby": {
      "description": "A calm clock for waiting and night drives: digits that never move, outside with an ice warning, 12 V battery, range, doors, seat and wheel heating, climate, this drive and today, and a trip book: ever",
      "kind": "app",
      "manifest": "apps/p96_standby/app.json",
-     "sha": "efdeb642744ce9358e7a756c6d2f7d1fc03f070c",
+     "sha": "b1b2fd7d1a90925f3da7659a3901e7dc0efe2577",
      "title": "Standby",
-     "version": "1.1.215"
+     "version": "1.1.228"
     },
     "p96_video": {
      "description": "Your video links kept in the car: video files, live streams (m3u8), whole lists (m3u) and YouTube, added from your phone by a QR code. The picture shows while parked and the sound goes on while drivin",
      "kind": "app",
      "manifest": "apps/p96_video/app.json",
-     "sha": "fcabd5f62459e10eb54001b50b5a9b72cc052c71",
+     "sha": "a8a53f2950926d898131c9459a3b6c7efdf34fd4",
      "title": "Video",
-     "version": "0.0.86"
+     "version": "0.0.101"
     }
    },
-   "description": "BMW iDrive 7 and 8 (MGU) apps by Paget96, in the BMW OS X look with a 3D car: Datalog (live boost, steering and throttle, 402 m runs, dyno), Exhaust (flap control with your own rules, filter care), He",
+   "description": "Free apps for BMW iDrive 7 and 8 (MGU) by Paget96, with a 3D car, day and night looks and your own wheel keys: Datalog, Health, Exhaust, HUD (head-up display and cluster), Lights, Standby, Electric an",
    "first_seen": "2026-12-03",
    "fork": false,
    "how": [
@@ -12721,7 +12893,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T12:48:55Z",
+   "pushed": "2026-12-24T13:16:39Z",
    "repo": "Paget96/Paget96-Garage",
    "source": true,
    "stars": 26,
@@ -12893,7 +13065,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-11T04:24:19Z",
+   "pushed": "2026-12-24T01:40:43Z",
    "repo": "pinguinooo/idrive7-apps",
    "source": true,
    "stars": 21,
@@ -13195,7 +13367,7 @@
    "pushed": "2026-12-14T02:08:07Z",
    "repo": "Raslin777/Cluster-Github-Themes",
    "source": false,
-   "stars": 0,
+   "stars": 1,
    "url": "https://github.com/Raslin777/Cluster-Github-Themes"
   },
   "raslin777/mgu-private-apps": {
@@ -13209,7 +13381,7 @@
     "catálogo JackieZ123430",
     "nombre"
    ],
-   "pushed": "2026-12-22T20:32:59Z",
+   "pushed": "2026-12-23T22:25:39Z",
    "repo": "Raslin777/mgu-private-apps",
    "source": false,
    "stars": 10,
@@ -13326,10 +13498,10 @@
     "catálogo JackieZ123430",
     "nombre"
    ],
-   "pushed": "2026-12-23T13:28:28Z",
+   "pushed": "2026-12-23T18:36:38Z",
    "repo": "robertnisipeanu/idrive-apps",
    "source": false,
-   "stars": 583,
+   "stars": 584,
    "url": "https://github.com/robertnisipeanu/idrive-apps"
   },
   "robertnisipeanu/mgu-store": {
@@ -13351,10 +13523,10 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-22T08:06:09Z",
+   "pushed": "2026-12-24T13:27:55Z",
    "repo": "robertnisipeanu/mgu-store",
    "source": true,
-   "stars": 1233,
+   "stars": 1238,
    "url": "https://github.com/robertnisipeanu/mgu-store"
   },
   "rogynator/mgu-carplay-wifi": {
@@ -13397,9 +13569,9 @@
      "description": "Offline speed camera warnings on the HUD, the instrument cluster and inside the Waze / Google map: Europe and the USA (OpenStreetMap), Ukraine (the police's official list), 8 languages, database updat",
      "kind": "app",
      "manifest": "apps/speedcam/app.json",
-     "sha": "6827b9fffba421e388a7800dab46e692a1630ee5",
+     "sha": "0263793e67d6737aeb0a10db4ae4bd35f7bbabc7",
      "title": "SpeedCam",
-     "version": "0.9.6"
+     "version": "0.9.8"
     }
    },
    "description": "Offline speed camera warnings for the BMW iDrive 7 HUD, instrument cluster and map, installed through MGU Store",
@@ -13409,10 +13581,10 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-22T22:06:15Z",
+   "pushed": "2026-12-23T20:21:50Z",
    "repo": "RomanZubriychuk/idrive7-speedcam",
    "source": true,
-   "stars": 0,
+   "stars": 1,
    "url": "https://github.com/RomanZubriychuk/idrive7-speedcam"
   },
   "romeoatoyandeveloper/sakura-cluster": {
@@ -13847,9 +14019,9 @@
      "description": "Race dash with live boost, custom clusters, HUD, shift lights and Zuzu, your animated co-pilot. Light shows and Light Music (parked, private property), cabin lights that follow boost, exhaust flap and",
      "kind": "app",
      "manifest": "apps/qm_motorsport/app.json",
-     "sha": "e0aa75244864e7f65a8e8f9e102095f26236cd29",
+     "sha": "6924ed4920bcb60053e9140a1161847f7c69fd17",
      "title": "Schnimo",
-     "version": "1.2.5"
+     "version": "1.2.7"
     }
    },
    "description": "Queensland Motorsport App for iDrive 8.",
@@ -13860,7 +14032,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T09:31:40Z",
+   "pushed": "2026-12-24T04:40:54Z",
    "repo": "schnimo/qm-apps",
    "source": true,
    "stars": 2,
@@ -14139,7 +14311,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T12:48:28Z",
+   "pushed": "2026-12-24T00:17:33Z",
    "repo": "shakhid/idrive7-apps",
    "source": true,
    "stars": 2,
@@ -14338,7 +14510,7 @@
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-23T08:29:50Z",
+   "pushed": "2026-12-23T14:16:58Z",
    "repo": "skalitov-bit/logger-test",
    "source": false,
    "stars": 0,
@@ -14386,7 +14558,7 @@
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-23T14:02:14Z",
+   "pushed": "2026-12-24T14:05:26Z",
    "repo": "skalitov-bit/speedcam-id8-beta",
    "source": false,
    "stars": 1,
@@ -14547,9 +14719,9 @@
      "description": "Our own instrument cluster themes for iDrive 7. First set: four Evangelion-inspired designs (unofficial fan work)",
      "kind": "app",
      "manifest": "apps/sparner_cluster_themes/app.json",
-     "sha": "5b071b4e762a20387675192fdc18700d9e67c399",
+     "sha": "663740e0deadbb4a4ea0a07251352e00fb296ad8",
      "title": "Sparner Cluster Themes",
-     "version": "0.2.4"
+     "version": "0.4.0"
     }
    },
    "description": "Our apps for BMW iDrive 7 head units, installed through the MGU Store",
@@ -14559,7 +14731,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T12:53:32Z",
+   "pushed": "2026-12-23T22:00:10Z",
    "repo": "sparner-iq/apps",
    "source": true,
    "stars": 0,
@@ -15054,9 +15226,9 @@
      "description": "A McLaren Artura style instrument cluster with a look for every drive mode: Electric for Eco Pro, calm for Comfort, a comet dial for Sport, and an M-coloured race dash with shift lights for Sport Plus",
      "kind": "app",
      "manifest": "apps/artura_cluster/app.json",
-     "sha": "5d338f7c2a4cd376fdfd97810578a0ebe2db1507",
+     "sha": "3b6370c3d94c2584b96ce960b78a94dd7810bd00",
      "title": "Artura Cluster",
-     "version": "0.7.0"
+     "version": "0.8.1"
     }
    },
    "description": "McLaren Artura style instrument cluster for BMW iDrive 7: a look for every drive mode, 37 gauges, one-tap setups",
@@ -15066,7 +15238,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-20T03:58:01Z",
+   "pushed": "2026-12-24T00:10:12Z",
    "repo": "supercrossed/artura-cluster",
    "source": true,
    "stars": 10,
@@ -15354,10 +15526,10 @@
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-22T12:33:38Z",
+   "pushed": "2026-12-24T12:12:25Z",
    "repo": "TBogdanE/CIC-Hub-Ultimate",
    "source": false,
-   "stars": 14,
+   "stars": 18,
    "url": "https://github.com/TBogdanE/CIC-Hub-Ultimate"
   },
   "tensai011/idrive8spotify": {
@@ -18270,7 +18442,7 @@
    "how": [
     "nombre"
    ],
-   "pushed": "2026-12-22T11:37:13Z",
+   "pushed": "2026-12-24T12:22:29Z",
    "repo": "uda-nbtevo/uda",
    "source": false,
    "stars": 3,
@@ -18471,7 +18643,7 @@
    "pushed": "2026-12-20T15:13:37Z",
    "repo": "vertetigr/nbt-performance-panel",
    "source": false,
-   "stars": 3,
+   "stars": 4,
    "url": "https://github.com/vertetigr/nbt-performance-panel"
   },
   "viptipsbg-star/mgu-youtube": {
@@ -18600,9 +18772,9 @@
      "description": "Диагностика в стиле BMW M, только чтение: ошибки всех блоков, датчики, АКБ 12 В, температуры, шины, ТО, перегрузки и виджет главного экрана. Без записи в автомобиль.",
      "kind": "app",
      "manifest": "apps/diag_hub/app.json",
-     "sha": "aa007433789f80edab92703f312eee53ec95d774",
+     "sha": "386172fab35b31c8e818ec55c28e3d85512ccb88",
      "title": "Pulse Диагностика",
-     "version": "1.3.4"
+     "version": "1.3.6"
     },
     "idrive7-renderd": {
      "description": "The apps' own GPU renderer (mgu-render): draws them at 60 fps, beside the MGU Store's Renderer; installed with the apps (iDrive 7 and iDrive 8)",
@@ -18634,7 +18806,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-22T08:44:50Z",
+   "pushed": "2026-12-24T09:48:29Z",
    "repo": "vladimi251077/m-vitals",
    "source": true,
    "stars": 0,
@@ -18766,17 +18938,17 @@
      "description": "Blitzer is in beta: speed camera warnings on the BMW instrument cluster. Fixed cameras, red-light cameras and average-speed sections for Serbia and its neighbours, from OpenStreetMap (ODbL, (c) OpenSt",
      "kind": "app",
      "manifest": "apps/blitzer/app.json",
-     "sha": "b21b82f1682cc59bdba4673a40a2edd1ce6227e2",
+     "sha": "4de16653be2be115f15f1d5631e23bfb1d095b30",
      "title": "Blitzer",
-     "version": "0.9.0"
+     "version": "0.9.1"
     },
     "zeiger": {
      "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the ",
      "kind": "app",
      "manifest": "apps/zeiger/app.json",
-     "sha": "2ac9cf2c299e59940d093e79e1c5b1d0acfef4cb",
+     "sha": "fd613dacce545576c3ccce57a7cfe756149ff631",
      "title": "Zeiger",
-     "version": "0.97.0"
+     "version": "0.101.0"
     }
    },
    "description": "Zeiger: custom digital instrument cluster themes for BMW iDrive 7 (G20 and other G-series with Live Cockpit Professional), for MGU Store and cluster-render. Classic, sport and photo themes, live gauge",
@@ -18787,7 +18959,7 @@
     "nombre"
    ],
    "path": "mgu-repo.json",
-   "pushed": "2026-12-23T13:49:26Z",
+   "pushed": "2026-12-24T13:34:41Z",
    "repo": "vucko-adv/apps",
    "source": true,
    "stars": 12,
@@ -19517,7 +19689,7 @@
    "pushed": "2026-12-22T12:54:35Z",
    "repo": "yuangr/carbridge",
    "source": false,
-   "stars": 3,
+   "stars": 5,
    "url": "https://github.com/yuangr/carbridge"
   },
   "zakh294/bmw-sugar-apps": {
@@ -19575,7 +19747,7 @@
    "pushed": "2026-12-15T10:40:01Z",
    "repo": "Zakh294/bmw-sugar-apps",
    "source": true,
-   "stars": 5,
+   "stars": 6,
    "url": "https://github.com/Zakh294/bmw-sugar-apps"
   },
   "zhangwk/idrive7-mgu-sideview-dual": {
@@ -21869,7 +22041,7 @@
    "pushed": "2026-12-23T06:44:51Z",
    "repo": "zhanyce/mgu-apps-zh",
    "source": true,
-   "stars": 13,
+   "stars": 12,
    "url": "https://github.com/zhanyce/mgu-apps-zh"
   },
   "zhen623/idrive-apps-update": {
@@ -21922,5 +22094,5 @@
    "url": "https://github.com/zukica/entrynav2-hud-screens"
   }
  },
- "updated": "2026-12-23 14:11 UTC"
+ "updated": "2026-12-24 14:11 UTC"
 }
